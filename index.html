@@ -125,7 +125,8 @@ td.tot{font-weight:800;border-left:1px solid var(--line)}
 .pin:focus,.fin:focus{outline:2px solid var(--tint3);border-color:var(--hana)}
 .hint{font-size:11.5px;color:var(--muted);line-height:1.6;margin:12px 0 0}
 .act{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-.oform{display:grid;grid-template-columns:90px 80px 1.3fr 1.3fr 1.1fr auto;gap:8px;align-items:end}
+.oform{display:grid;grid-template-columns:86px 72px minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1.1fr) auto;gap:8px;align-items:end}
+.oform label{min-width:0}.oform .fin{min-width:0;width:100%;box-sizing:border-box}
 .oform label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--ink2);font-weight:500}
 .fin{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:13px;background:#fff;min-width:0}
 .fin.n{text-align:right;font-weight:700}
@@ -156,13 +157,16 @@ td.tot{font-weight:800;border-left:1px solid var(--line)}
 'use strict';
 const $=(s,e)=>(e||document).querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const MC={tv:'#1f5f73',catv:'#4f97a8',radio:'#9cc7b8',dvideo:'#e3923f',dbanner:'#f3c48c',news:'#b5a993',mag:'#ddd5c8',ooh:'#8a63c8'};
-const MO=['tv','catv','radio','dvideo','dbanner','ooh','news','mag'];
-const MDESC={tv:'KBS·MBC·SBS 본채널',catv:'지상파 외 채널(케이블·종편)',radio:'',dvideo:'리서치애드',dbanner:'리서치애드 · PC+MO',news:'공보비 합산',mag:'공보비 합산',ooh:'설정에서 직접 입력'};
+const MC={tv:'#1f5f73',catv:'#4f97a8',radio:'#9cc7b8',dvideo:'#e3923f',dbanner:'#f3c48c',news:'#b5a993',mag:'#ddd5c8',ooh:'#8a63c8',ott:'#c2611a'};
+const MO=['tv','catv','radio','ott','dvideo','dbanner','ooh','news','mag'];
+/* 직접 입력 매체: 설정에서 광고비를 넣을 때만 화면에 나옴 */
+const MAN={ott:{name:'OTT',ph:'예: 티빙'},ooh:{name:'옥외',ph:'예: 강남역 미디어폴'}};
+const hasM=m=>!MAN[m]||S.man[m].length;
+const MDESC={tv:'KBS·MBC·SBS 본채널',catv:'지상파 외 채널(케이블·종편)',radio:'',dvideo:'리서치애드',dbanner:'리서치애드 · PC+MO',news:'공보비 합산',mag:'공보비 합산',ooh:'설정에서 직접 입력',ott:'설정에서 직접 입력'};
 const GRAY=['#5b6672','#76808b','#929ba5','#adb4bc','#c4cad0','#d8dce0'];
 const YG=['#b3bac1','#959ea6','#76808a','#4f5a64'], YH=['#7cc3c3','#3aa5a6','#008485','#005557'];
 const LS='fin.settings.v2';
-const S={med:new Set(['tv','catv','radio','dvideo','dbanner','ooh']),open:new Set(),rankM:0};
+const S={med:new Set(['tv','catv','radio','ott','dvideo','dbanner','ooh']),open:new Set(),rankM:0};
 const XL_ICON='<svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="13" height="13" rx="3" stroke="currentColor" stroke-width="1.4"/><path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
 /* 금액 표기 (억원) */
 const eok=v=>{const e=v/1e8;if(!e)return '0';return e>=100?Math.round(e).toLocaleString():e>=10?e.toFixed(1):e>=.01?String(+e.toFixed(2)):'<0.01'};
@@ -177,8 +181,9 @@ async function load(){
   Object.assign(S,{meta,spend,cfg});
   let sv={};try{sv=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
   S.years=[...new Set(spend.map(r=>r[0]))].sort();S.y=S.years[S.years.length-1];
+  Object.keys(MAN).forEach(k=>{if(!meta.media[k])meta.media[k]=MAN[k].name;if(cfg.adjDefault[k]==null)cfg.adjDefault[k]=100});
   S.adj={};S.years.forEach(y=>S.adj[y]=Object.assign({},cfg.adjDefault,(cfg.adj||{})[y],(sv.adj||{})[y]));
-  S.ooh=(cfg.ooh||[]).map(o=>Object.assign({repo:1},o)).concat(sv.ooh||[]);
+  S.man={};Object.keys(MAN).forEach(k=>S.man[k]=(cfg[k]||[]).map(o=>Object.assign({repo:1},o)).concat(sv[k]||[]));
   $('#ySel').innerHTML=S.years.slice().reverse().map(y=>`<option value="${y}">${y}년${closed(y)<12?' (1~'+closed(y)+'월)':''}</option>`).join('');
   $('#ySel').onchange=e=>{S.y=+e.target.value;S.rankM=0;render()};
   $('#bSet').onclick=()=>openSet('adj');
@@ -189,9 +194,9 @@ async function load(){
   if(document.fonts)document.fonts.ready.then(()=>{drawTrend()});
   if(window.ResizeObserver){let rq;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{const b=$('#trendW');if(b&&(+b.dataset.w!==b.clientWidth||+b.dataset.h!==Math.max(300,b.clientHeight)))drawTrend()})}).observe(document.body)}
 }
-const saveSet=()=>{try{const own=S.ooh.filter(o=>!o.repo);localStorage.setItem(LS,JSON.stringify({adj:S.adj,ooh:own}))}catch(e){}};
+const saveSet=()=>{try{const o={adj:S.adj};Object.keys(MAN).forEach(k=>o[k]=S.man[k].filter(x=>!x.repo));localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
 const closed=y=>S.cfg.closed[y]||12;
-const rows=()=>S.spend.concat(S.ooh.map(o=>[o.y,o.m,o.b,'ooh',o.v]));
+const rows=()=>S.spend.concat(...Object.keys(MAN).map(k=>S.man[k].map(o=>[o.y,o.m,o.b,k,o.v])));
 const adjOf=(y,md)=>((S.adj[y]||S.cfg.adjDefault)[md]??100)/100;
 function agg(y,maxM){
   const by={};rows().forEach(([yy,m,b,md,v])=>{if(yy!==y||!S.med.has(md)||(maxM&&m>maxM)||!S.meta.brands[b])return;
@@ -210,7 +215,7 @@ const ownFirst=arr=>arr.slice().sort((a,b)=>(isOwn(b)?1:0)-(isOwn(a)?1:0));
 
 function render(){
   $('#ySel').value=S.y;
-  const avail=MO.filter(m=>m!=='ooh'||S.ooh.length);
+  const avail=MO.filter(hasM);
   $('#chips').innerHTML=avail.map(m=>`<button class="chip${S.med.has(m)?' on':''}" data-m="${m}"><i style="background:${S.med.has(m)?MC[m]:''}"></i>${S.meta.media[m]}</button>`).join('');
   document.querySelectorAll('#chips .chip').forEach(b=>b.onclick=()=>{const m=b.dataset.m;S.med.has(m)?S.med.size>1&&S.med.delete(m):S.med.add(m);render()});
   const cm=closed(S.y);
@@ -236,7 +241,7 @@ function kpis(){
   </section>`;
 }
 const xlBtn=k=>`<button class="xl" data-xl="${k}" title="엑셀 다운로드">${XL_ICON}엑셀</button>`;
-const legendMedia=()=>`<div class="legend">${MO.filter(m=>S.med.has(m)&&(m!=='ooh'||S.ooh.length)).map(m=>`<span><i style="background:${MC[m]}"></i>${S.meta.media[m]}</span>`).join('')}</div>`;
+const legendMedia=()=>`<div class="legend">${MO.filter(m=>S.med.has(m)&&hasM(m)).map(m=>`<span><i style="background:${MC[m]}"></i>${S.meta.media[m]}</span>`).join('')}</div>`;
 function row1(){
   const opts=`<option value="0">${S.cm<12?'1~'+S.cm+'월 누적':'연간 누적'}</option>`+Array.from({length:S.cm},(_,i)=>`<option value="${i+1}"${S.rankM===i+1?' selected':''}>${i+1}월</option>`).join('');
   return `<div class="row1">
@@ -421,22 +426,23 @@ const XLSPEC={
 };
 /* ── 설정 ── */
 function openSet(tab){
-  const ys=S.years;let h=`<div class="md-h"><h3>설정</h3><div class="tabs"><button data-t="adj" class="${tab==='adj'?'on':''}">매체별 보정치</button><button data-t="ooh" class="${tab==='ooh'?'on':''}">옥외 광고비 입력</button></div><button class="x" aria-label="닫기">×</button></div><div class="md-b">`;
+  const ys=S.years;let h=`<div class="md-h"><h3>설정</h3><div class="tabs"><button data-t="adj" class="${tab==='adj'?'on':''}">매체별 보정치</button>${Object.keys(MAN).map(k=>`<button data-t="${k}" class="${tab===k?'on':''}">${MAN[k].name} 광고비 입력</button>`).join('')}</div><button class="x" aria-label="닫기">×</button></div><div class="md-b">`;
   if(tab==='adj'){
     h+=`<table class="adjT"><thead><tr><th style="text-align:left">매체</th>${ys.map(y=>`<th>${y}년</th>`).join('')}</tr></thead><tbody>${MO.map(m=>`<tr><td class="l"><i style="background:${MC[m]}"></i>${S.meta.media[m]}${MDESC[m]?`<small>${MDESC[m]}</small>`:''}</td>${ys.map(y=>`<td style="text-align:center"><input class="pin" inputmode="decimal" data-m="${m}" data-y="${y}" value="${S.adj[y][m]}"> %</td>`).join('')}</tr>`).join('')}</tbody></table>
     <p class="hint">화면 금액 = 조사 금액 × 보정치. 연도마다 다르게 넣을 수 있습니다. 기본값: 지상파 18% · 케이블·종편 35% · 디지털 125% · 그 외 100% (모든 연도 같음).<br>이 설정은 이 브라우저에만 저장됩니다.</p>
     <div class="act"><button class="btn" id="sCopy">${ys[ys.length-1]}년 값을 모든 연도에</button><button class="btn" id="sR">기본값</button><button class="btn pri" id="sS">적용</button></div>`;
   }else{
+    const L=S.man[tab],nm=MAN[tab].name;
     const gs=ownFirst(Object.keys(S.meta.groups));
     const bopt=gs.map(g=>`<optgroup label="${esc(gName(g))}">${Object.keys(S.meta.brands).filter(b=>S.meta.brands[b].g===g).sort((a,b)=>S.meta.brands[a].o-S.meta.brands[b].o||a.localeCompare(b)).map(b=>`<option>${esc(b)}</option>`).join('')}</optgroup>`).join('');
     h+=`<div class="oform"><label>집행 연도<select class="fin" id="oY">${ys.slice().reverse().map(y=>`<option>${y}</option>`).join('')}</select></label>
       <label>월<select class="fin" id="oM">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}월</option>`).join('')}</select></label>
       <label>광고주(계열사)<select class="fin" id="oB">${bopt}</select></label>
-      <label>매체 이름<input class="fin" id="oN" placeholder="예: 강남역 미디어폴"></label>
+      <label>매체 이름<input class="fin" id="oN" placeholder="${MAN[tab].ph}"></label>
       <label>광고비(원)<input class="fin n" id="oV" inputmode="numeric" placeholder="0"></label>
       <button class="btn pri" id="oAdd" style="height:34px">추가</button></div>
-    <div class="olist">${S.ooh.length?`<table><thead><tr><th>연도</th><th>월</th><th class="l">광고주</th><th class="l">매체 이름</th><th>광고비</th><th></th></tr></thead><tbody>${S.ooh.map((o,i)=>`<tr><td style="text-align:center">${o.y}</td><td style="text-align:center">${o.m}월</td><td class="l">${esc(o.b)}</td><td class="l" style="font-weight:500">${esc(o.n||'')}</td><td class="num">${o.v.toLocaleString()}원</td><td>${o.repo?'<span style="color:var(--muted);font-size:11px">공용</span>':`<button data-del="${i}">삭제</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">입력한 옥외 광고비가 없습니다.</div>'}</div>
-    <p class="hint">추가하면 '옥외' 매체로 모든 그래프·표·엑셀에 바로 반영됩니다(보정치 탭의 옥외 % 적용). 이 브라우저에만 저장됩니다.</p>`;
+    <div class="olist">${L.length?`<table><thead><tr><th>연도</th><th>월</th><th class="l">광고주</th><th class="l">매체 이름</th><th>광고비</th><th></th></tr></thead><tbody>${L.map((o,i)=>`<tr><td style="text-align:center">${o.y}</td><td style="text-align:center">${o.m}월</td><td class="l">${esc(o.b)}</td><td class="l" style="font-weight:500">${esc(o.n||'')}</td><td class="num">${o.v.toLocaleString()}원</td><td>${o.repo?'<span style="color:var(--muted);font-size:11px">공용</span>':`<button data-del="${i}">삭제</button>`}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">입력한 ${nm} 광고비가 없습니다.</div>`}</div>
+    <p class="hint">추가하면 '${nm}' 매체로 모든 그래프·표·엑셀에 바로 반영됩니다(보정치 탭의 ${nm} % 적용). 입력한 금액이 없으면 화면에 나오지 않습니다. 이 브라우저에만 저장됩니다.</p>`;
   }
   $('#mdS').innerHTML=h+'</div>';
   $('#mdS .x').onclick=()=>$('#ovS').classList.remove('on');
@@ -448,8 +454,8 @@ function openSet(tab){
     $('#sS').onclick=()=>{ins.forEach(i=>{const n=parseFloat(i.value);if(n>=0)S.adj[i.dataset.y][i.dataset.m]=n});saveSet();$('#ovS').classList.remove('on');render()};
   }else{
     const oV=$('#oV');oV.oninput=()=>{const n=oV.value.replace(/[^0-9]/g,'');oV.value=n?Number(n).toLocaleString():''};
-    $('#oAdd').onclick=()=>{const v=Number(oV.value.replace(/[^0-9]/g,''));if(!v){oV.focus();return}S.ooh.push({y:+$('#oY').value,m:+$('#oM').value,b:$('#oB').value,n:$('#oN').value.trim(),v});S.med.add('ooh');saveSet();render();openSet('ooh')};
-    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.ooh.splice(+b.dataset.del,1);saveSet();render();openSet('ooh')});
+    $('#oAdd').onclick=()=>{const v=Number(oV.value.replace(/[^0-9]/g,''));if(!v){oV.focus();return}S.man[tab].push({y:+$('#oY').value,m:+$('#oM').value,b:$('#oB').value,n:$('#oN').value.trim(),v});S.med.add(tab);saveSet();render();openSet(tab)};
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.man[tab].splice(+b.dataset.del,1);saveSet();render();openSet(tab)});
   }
   $('#ovS').classList.add('on');
 }
