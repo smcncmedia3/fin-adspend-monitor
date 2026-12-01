@@ -160,7 +160,7 @@ const MC={tv:'#1f5f73',catv:'#4f97a8',radio:'#9cc7b8',dvideo:'#e3923f',dbanner:'
 const MO=['tv','catv','radio','dvideo','dbanner','ooh','news','mag'];
 const MDESC={tv:'KBS·MBC·SBS 본채널',catv:'지상파 외 채널(케이블·종편)',radio:'',dvideo:'리서치애드',dbanner:'리서치애드 · PC+MO',news:'공보비 합산',mag:'공보비 합산',ooh:'설정에서 직접 입력'};
 const GRAY=['#5b6672','#76808b','#929ba5','#adb4bc','#c4cad0','#d8dce0'];
-const YG=['#d9dde1','#b7bec4','#8e979f','#5b6672'], YH=['#c7e6e6','#8fcfcf','#3fa7a8','#00696a'];
+const YG=['#b3bac1','#959ea6','#76808a','#4f5a64'], YH=['#7cc3c3','#3aa5a6','#008485','#005557'];
 const LS='fin.settings.v2';
 const S={med:new Set(['tv','catv','radio','dvideo','dbanner','ooh']),open:new Set(),rankM:0};
 const XL_ICON='<svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="13" height="13" rx="3" stroke="currentColor" stroke-width="1.4"/><path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
@@ -187,6 +187,7 @@ async function load(){
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{drawTrend();shelfNav()},120)});
   render();
   if(document.fonts)document.fonts.ready.then(()=>{drawTrend()});
+  if(window.ResizeObserver){let rq;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{const b=$('#trendW');if(b&&(+b.dataset.w!==b.clientWidth||+b.dataset.h!==Math.max(300,b.clientHeight)))drawTrend()})}).observe(document.body)}
 }
 const saveSet=()=>{try{const own=S.ooh.filter(o=>!o.repo);localStorage.setItem(LS,JSON.stringify({adj:S.adj,ooh:own}))}catch(e){}};
 const closed=y=>S.cfg.closed[y]||12;
@@ -266,20 +267,24 @@ function trendData(){
 function drawTrend(){
   const box=$('#trendW');if(!box)return;const {ys,GY,gs}=trendData();
   $('#yLeg').innerHTML=ys.map((y,i)=>`<span><i style="background:${YG[i]}"></i>${y}년${closed(y)<12?' (1~'+closed(y)+'월)':''}</span>`).join('')+`<span style="margin-left:6px;color:var(--hana-d)"><i style="background:${YH[3]}"></i>하나금융그룹</span>`;
-  const W=Math.max(320,box.clientWidth),H=Math.max(300,box.clientHeight),L=8,R=8,T=58,B=40;
+  if(!box.clientWidth)return;const W=box.clientWidth,H=Math.max(300,box.clientHeight),L=4,R=4,T=86,B=40;
   const vals=gs.map(g=>ys.map(y=>(GY[y][g]||{}).t||0)),mx=Math.max(1,...vals.flat()),sy=v=>T+(H-T-B)*(1-v/(mx*1.03));
   const cw=(W-L-R)/gs.length,bw=Math.min(26,cw*.82/ys.length),last=ys[ys.length-1],lf=12/closed(last);let s='';
   s+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#c9d2d5"/>`;
   gs.forEach((g,i)=>{const own=isOwn(g),x0=L+cw*i+(cw-bw*ys.length)/2,ramp=own?YH:YG;
-    vals[i].forEach((v,j)=>{const y=sy(v),h=H-B-y,x=x0+j*bw;s+=`<rect x="${x+1}" y="${y}" width="${bw-2}" height="${Math.max(0,h)}" rx="3" fill="${ramp[j]}" data-tip="tr:${g}:${ys[j]}:${v}"/>`;
-      const tx=eok(v),need=tx.length*6.4+8;if(v>0){if(h>=need)s+=`<text transform="translate(${x+bw/2+3.6},${y+5}) rotate(90)" font-size="10.5" font-weight="700" fill="${j<2&&!own?'#3b4a4d':'#fff'}" class="num">${tx}</text>`;else s+=`<text transform="translate(${x+bw/2+3.6},${y-need-1}) rotate(90)" font-size="10.5" font-weight="700" fill="#55666a">${tx}</text>`}});
+    let hi=H-B;
+    vals[i].forEach((v,j)=>{const y=sy(v),h=H-B-y,x=x0+j*bw;s+=`<rect x="${x+1}" y="${y}" width="${bw-2}" height="${Math.max(0,h)}" rx="3" fill="${ramp[j]}" data-tip="tr:${g}:${ys[j]}:${v}"/>`;hi=Math.min(hi,y);
+      const tx=eok(v),need=tx.length*6.6+10,fs=bw>=15?10.5:9.5;if(v>0&&bw>=11){const tx0=x+bw/2+fs*.36;if(h>=need)s+=`<text transform="translate(${tx0},${y+6}) rotate(-90)" text-anchor="end" font-size="${fs}" font-weight="700" fill="#fff" class="num">${tx}</text>`;else{hi=Math.min(hi,y-need);s+=`<text transform="translate(${tx0},${y-4}) rotate(-90)" font-size="${fs}" font-weight="700" fill="#3b4a4d" class="num">${tx}</text>`}}});
     const full=vals[i].map((v,j)=>ys[j]===last?v*lf:v),avg=vals[i].reduce((a,b)=>a+b,0)/ys.length,n=ys.length-1,cagr=full[0]>0&&full[n]>0?(Math.pow(full[n]/full[0],1/n)-1)*100:null;
-    const top=Math.min(...vals[i].map(sy)),cx=L+cw*i+cw/2,pw=Math.min(cw-6,104),py=Math.max(4,top-50);
-    s+=`<g data-tip="av:${g}:${avg}:${cagr==null?'':cagr.toFixed(1)}"><rect x="${cx-pw/2}" y="${py}" width="${pw}" height="36" rx="9" fill="${own?'#00696a':'#43535a'}"/><text x="${cx}" y="${py+15}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">평균 ${eok(avg)}억</text><text x="${cx}" y="${py+29}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${cagr==null?'#cfe':cagr>=0?'#ffd1d9':'#cfe3ff'}">${cagr==null?'–':(cagr>=0?'▲':'▼')+' 연 '+Math.abs(cagr).toFixed(0)+'%'}</text></g>`;
-    s+=`<text x="${cx}" y="${H-B+18}" text-anchor="middle" font-size="12" font-weight="${own?800:700}" fill="${own?'#00696a':'#1c2b2d'}">${esc(gName(g).replace('그룹',''))}</text>`;
-    s+=`<text x="${cx}" y="${H-B+33}" text-anchor="middle" font-size="10.5" fill="#8b999d">합계 ${eok(vals[i].reduce((a,b)=>a+b,0))}억</text>`;
+    const l1='평균 '+eok(avg)+'억',l2=cagr==null?'–':(cagr>=0?'▲':'▼')+' 연 '+Math.abs(cagr).toFixed(0)+'%',pf=cw>=86?11:9.5;
+    const pw=Math.min(cw-4,Math.max(l1.length,l2.length)*pf*.72+16),cx=Math.min(W-R-pw/2,Math.max(L+pw/2,L+cw*i+cw/2)),py=Math.max(2,hi-44);
+    s+=`<g data-tip="av:${g}:${avg}:${cagr==null?'':cagr.toFixed(1)}"><rect x="${cx-pw/2}" y="${py}" width="${pw}" height="36" rx="9" fill="${own?'#00696a':'#43535a'}"/><text x="${cx}" y="${py+15}" text-anchor="middle" font-size="${pf}" font-weight="700" fill="#fff">${l1}</text><text x="${cx}" y="${py+29}" text-anchor="middle" font-size="${pf-.5}" font-weight="700" fill="${cagr==null?'#cfe':cagr>=0?'#ffd1d9':'#cfe3ff'}">${l2}</text></g>`;
+    const gx=L+cw*i+cw/2;
+    const gn=gName(g).replace('그룹',''),gf=cw>=80?12:cw>=64?11:10;
+    s+=`<text x="${gx}" y="${H-B+18}" text-anchor="middle" font-size="${gf}" font-weight="${own?800:700}" fill="${own?'#00696a':'#1c2b2d'}">${esc(gn)}</text>`;
+    s+=`<text x="${gx}" y="${H-B+33}" text-anchor="middle" font-size="${gf-1.5}" fill="#8b999d">합계 ${eok(vals[i].reduce((a,b)=>a+b,0))}억</text>`;
   });
-  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;position:absolute;inset:0">${s}</svg>`;
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;position:absolute;inset:0;overflow:hidden">${s}</svg>`;box.dataset.w=W;box.dataset.h=H;
   bindTips(box);
 }
 /* 도넛 진열대 — 그룹별 계열사 유형 구성 */
