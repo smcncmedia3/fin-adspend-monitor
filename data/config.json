@@ -1,0 +1,66 @@
+{
+ "adjDefault": {
+  "tv": 18,
+  "catv": 35,
+  "radio": 100,
+  "dvideo": 125,
+  "dbanner": 125,
+  "news": 100,
+  "mag": 100,
+  "ooh": 100
+ },
+ "adj": {
+  "2023": {
+   "tv": 18,
+   "catv": 35,
+   "radio": 100,
+   "dvideo": 125,
+   "dbanner": 125,
+   "news": 100,
+   "mag": 100,
+   "ooh": 100
+  },
+  "2024": {
+   "tv": 18,
+   "catv": 35,
+   "radio": 100,
+   "dvideo": 125,
+   "dbanner": 125,
+   "news": 100,
+   "mag": 100,
+   "ooh": 100
+  },
+  "2025": {
+   "tv": 18,
+   "catv": 35,
+   "radio": 100,
+   "dvideo": 125,
+   "dbanner": 125,
+   "news": 100,
+   "mag": 100,
+   "ooh": 100
+  },
+  "2026": {
+   "tv": 18,
+   "catv": 35,
+   "radio": 100,
+   "dvideo": 125,
+   "dbanner": 125,
+   "news": 100,
+   "mag": 100,
+   "ooh": 100
+  }
+ },
+ "closed": {
+  "2023": 12,
+  "2024": 12,
+  "2025": 12,
+  "2026": 10
+ },
+ "updatedAt": "2026-12-01",
+ "source": {
+  "adex": "Nielsen ADEX 월별집계가로 · 닐슨추정보너스율[NB] · 광고주 단위",
+  "digital": "리서치애드(연동 전 — 임시로 아덱스 디지털 금액)"
+ },
+ "ooh": []
+}
