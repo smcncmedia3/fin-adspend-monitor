@@ -105,8 +105,8 @@ td.l{text-align:left;font-weight:500}
 td.l small{font-weight:500;color:var(--muted);font-size:11px;margin-left:3px}
 td.g{text-align:center;font-weight:700;color:var(--ink);border-right:1px solid var(--line);background:#fff;vertical-align:middle;white-space:normal;line-height:1.35}
 tr.own td.g{color:var(--hana-d)}
-tr.gt td{background:#f2f6f6;font-weight:700;border-bottom:1px solid var(--line)}
-tr.gt.own td{background:var(--tint)}
+tr.gt td{background:#eceff1!important;color:#2b3135!important;font-weight:700;border-top:2px solid #b9c2c7;border-bottom:1px solid #d5dbde}tr.gt td.l{color:#2b3135}
+tr.gt.own td{background:#e3ecec!important}
 tr.mdr td{color:var(--ink2);font-size:12px;background:#fbfcfc}
 tr.mdr td.l{font-weight:500;padding-left:24px}
 td.fut{color:var(--faint)}
@@ -269,7 +269,7 @@ label.btn.off{opacity:.45;pointer-events:none}
 .foot .src{display:block;font-size:10.5px;color:var(--faint);margin-top:6px}
 .pop .pr3{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;font-size:11.5px;color:var(--ink2)}.pop .ph span{display:flex;gap:4px}
 #popP{min-width:270px}
-.ownr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border:1px solid var(--tint3);background:var(--tint);border-radius:10px;font-size:12.5px}.ownr b{font-weight:700;color:var(--hana-d)}.ownr small{color:var(--ink2);font-size:11.5px}
+.ownr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border:1px solid var(--tint3);background:var(--tint);border-radius:10px;font-size:12.5px}.ownr b{font-weight:700;color:var(--hana-d)}.ownr small{color:var(--ink2);font-size:11.5px}.gbr{flex-direction:column;align-items:flex-start;gap:6px}.gbl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:12.5px}.gbl b{display:inline-block;min-width:44px;color:var(--hana-d)}.gbn{color:var(--hana-d)!important}
 .gate{max-width:420px;margin:12vh auto 0;padding:34px 34px 30px;text-align:center}.gate .lg{height:24px;width:122px;display:block;margin:0 auto 16px}.gate h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.3px}.gate p{margin:8px 0 18px;font-size:12.5px;color:var(--ink2)}
 .gate form{display:flex;gap:8px}.gate .fin{flex:1;height:38px}.gate .btn{height:38px}.gate em{display:block;min-height:18px;margin-top:10px;font-style:normal;font-size:12px;color:var(--up)}
 body.locked .hb .dd,body.locked .hb>.btn{display:none}
@@ -382,8 +382,8 @@ async function gate(){
 async function load(){
   await gate();S.unlocked=true;S.codeSet=true;
   const g=p=>fetch(p+'?t='+Date.now()).then(r=>r.json());
-  const [meta,spend,cfg]=await Promise.all([g('data/meta.json'),g('data/spend.json'),g('data/config.json')]);
-  Object.assign(S,{meta,spend,cfg});
+  const [meta,spend,cfg,pc]=await Promise.all([g('data/meta.json'),g('data/spend.json'),g('data/config.json'),g('data/ra_pc.json').catch(()=>[])]);
+  Object.assign(S,{meta,spend,cfg,pc});
   let sv={};try{sv=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
   S.years=[...new Set(spend.map(r=>r[0]))].sort();S.y=S.years[S.years.length-1];
   Object.keys(MAN).forEach(k=>{if(!meta.media[k])meta.media[k]=MAN[k].name;if(cfg.adjDefault[k]==null)cfg.adjDefault[k]=100});
@@ -404,7 +404,13 @@ async function load(){
 }
 /* 보정치 = config.json 기본값 위에 공용 저장값(S.shared)을 덮음. 자사·경쟁사 같은 값 */
 const legacyAdj=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');return v&&v.adj?v:null}catch(e){return null}}; // 공용 저장 전, 이 브라우저에만 저장해 둔 값
-function applyAdj(){const c=S.cfg,lg=S.shared?null:legacyAdj(),sh=S.shared||lg||{};S.localAdj=!!lg;S.adj={};S.years.forEach(y=>S.adj[y]=Object.assign({},c.adjDefault,(c.adj||{})[y],(sh.adj||{})[y]));S.own=null;S.gb=sh.gb&&sh.gb.w>0&&sh.gb.h>0?{w:+sh.gb.w,h:+sh.gb.h}:null}
+function applyAdj(){const c=S.cfg,lg=S.shared?null:legacyAdj(),sh=S.shared||lg||{};S.localAdj=!!lg;S.adj={};S.years.forEach(y=>S.adj[y]=Object.assign({},c.adjDefault,(c.adj||{})[y],(sh.adj||{})[y]));S.own=null;pcApply()}
+/* PC 디지털 공보비(리서치애드 PC 배너 사이즈 기준) — 아래 두 조건 중 하나라도 맞으면 공보비로 보고 화면·엑셀·PDF 금액에서 뺌(원본 ra_pc.json은 그대로).
+   ※ 조건을 바꿔야 하면 Claude에게 '공보비 조건 수정'을 요청할 것(설정 화면에서는 바꾸지 않음).
+   조건1: 너비 800px 이하 그리고 높이 125px 이하 / 조건2: 너비 300px 이하 그리고 정방형(가로=세로) */
+const GB_RULE=[{t:'너비 800px 이하 그리고 높이 125px 이하',f:(w,h)=>w<=800&&h<=125},{t:'너비 300px 이하 그리고 정방형(1:1)',f:(w,h)=>w<=300&&w===h}];
+const isGb=z=>{const m=String(z).toLowerCase().match(/(\d+)\s*[x×*]\s*(\d+)/);return !!m&&GB_RULE.some(r=>r.f(+m[1],+m[2]))};
+function pcApply(){const pc=S.pc||[];S.pcRows=pc.filter(r=>!isGb(r[3])).map(r=>[r[0],r[1],r[2],'dbanner',r[4]]);S.pcGb=pc.reduce((t,r)=>t+(isGb(r[3])?r[4]:0),0)}
 /* ── 공용 저장소(Supabase teamcal 프로젝트의 fin_manual 표) — OTT·옥외는 모두가 같은 데이터를 바로 고침 ── */
 const SB='https://eabjlszntlvjkctuyapb.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhYmpsc3pudGx2amtjdHV5YXBiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwNTMwNTIsImV4cCI6MjEwNTYyOTA1Mn0.T_IG_QbFcg-vc-uOOA4yCDNN3cKR8TogWxLxD7f1SbY';
 const sbH={apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'};
@@ -435,7 +441,7 @@ function trendYears(){
 }
 const trendTitle=()=>multi()?'연도별 추이':S.years.length+'개년 추이';
 const trendSub=()=>multi()?'선택한 기간 안의 연도별 합계 · 억 원':sameWin()?`그룹별 ${mTxt(S.ms,S.me)} 합계(같은 기간끼리 비교) · 억 원`:'그룹별 연간 합계 · 억 원';
-const rows=()=>S.spend.concat(...Object.keys(MAN).map(k=>S.man[k].map(o=>[o.y,o.m,o.b,k,o.v])));
+const rows=()=>S.spend.concat(S.pcRows||[],...Object.keys(MAN).map(k=>S.man[k].map(o=>[o.y,o.m,o.b,k,o.v])));
 const coreSet=()=>new Set(S.cfg.core||Object.keys(S.meta.groups)); // 순위·추이·주요 지표에 넣는 그룹(5대 금융그룹)
 /* 자사 그룹 추가 보정: config.own = {g,from,pct,media} — 해당 그룹 관계사의 from년 이후 지정 매체에 한 번 더 곱함 */
 const ownK=(y,md,b)=>{const o=S.own,br=b&&S.meta.brands[b];return o&&br&&br.g===o.g&&y>=o.from&&o.media.includes(md)?o.pct/100:1};
@@ -469,7 +475,7 @@ function render(){
   rank.forEach(g=>{const o=G[g];AVG.t+=o.t/NA;for(const k in o.types){AVG.types[k]=(AVG.types[k]||0)+o.types[k]/NA;const tm=AVG.tmd[k]||(AVG.tmd[k]={});for(const m in o.tmd[k])tm[m]=(tm[m]||0)+o.tmd[k][m]/NA}});
   Object.assign(S,{by,G,PG,rank,rk,AVG,gcol,P});
   $('#app').innerHTML=ctxLine()+kpis()+row1()+donutSec()+tableSec()+monthSec()+`<div class="foot">· 신문·잡지는 공보비용이 합산된 금액이라 기본 화면에서는 빼고 봅니다(위쪽 매체 선택에서 포함). 순위·추이·주요 지표는 5대 금융그룹만 비교합니다. 추이는 한 해만 볼 때 모든 연도를 함께 보여 주며, 일부 월만 고르면 모든 연도를 같은 월 구간으로 비교합니다.
-   <span class="src">출처 · Nielsen ADEX(지상파·케이블·종편·라디오·신문·잡지, 닐슨추정보너스율) · 디지털 동영상·배너(PC+MO)는 리서치애드 — 연동 전까지 임시로 아덱스 디지털 금액 · 옥외·OTT는 집행 내역 직접 입력 · 화면 금액 = 조사 금액 × 연도·매체별 보정치(설정)${S.gb?` · PC 디지털 공보비 제외 조건: PC 광고 가로 ${S.gb.w}px 이하·세로 ${S.gb.h}px 이하(리서치애드 반영 시 적용)`:''} · 단위 억 원(VAT 별도) · ${esc(S.cfg.updatedAt)} 업데이트</span></div>`;
+   <span class="src">출처 · Nielsen ADEX(지상파·케이블·종편·라디오·신문·잡지, 닐슨추정보너스율) · 디지털 동영상·배너(PC+MO)는 리서치애드 — 연동 전까지 임시로 아덱스 디지털 금액 · 옥외·OTT는 집행 내역 직접 입력 · 화면 금액 = 조사 금액 × 연도·매체별 보정치(설정)${S.pc&&S.pc.length?` · PC 배너 공보비(800×125 이하 · 300px 이하 정방형) 제외`:''} · 단위 억 원(VAT 별도) · ${esc(S.cfg.updatedAt)} 업데이트</span></div>`;
   bind();drawTrend();drawMonthly();shelfNav();document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px');
 }
 /* 상단 카드 */
@@ -971,7 +977,7 @@ async function openSet(tab,keep){
   if(tab==='adj'){
     if(S.localAdj)h+=`<div class="oprev">지금 보이는 값은 <b>이 브라우저에만</b> 저장해 둔 설정입니다. [모두에게 적용]을 누르면 공용으로 저장되어 모든 컴퓨터에서 똑같이 적용됩니다.</div>`;
     h+=`<table class="adjT"><thead><tr><th style="text-align:left">매체</th>${ys.map(y=>`<th>${y}년</th>`).join('')}</tr></thead><tbody>${MO.map(m=>`<tr><td class="l"><i style="background:${MC[m]}"></i>${S.meta.media[m]}${MDESC[m]?`<small>${MDESC[m]}</small>`:''}</td>${ys.map(y=>`<td style="text-align:center"><input class="pin" inputmode="decimal" data-m="${m}" data-y="${y}" value="${S.adj[y][m]}"${dis}> %</td>`).join('')}</tr>`).join('')}</tbody></table>
-    <div class="ownr"><b>PC 디지털 공보비 제외 조건</b><span>리서치애드 PC 광고 가운데 가로 <input class="pin" id="gbW" inputmode="numeric" value="${S.gb?S.gb.w:''}"${dis}> px 이하 그리고 세로 <input class="pin" id="gbH" inputmode="numeric" value="${S.gb?S.gb.h:''}"${dis}> px 이하</span><small>두 조건을 모두 만족하는 PC 광고비는 공보비로 보고 원본 데이터에서 뺍니다(둘 다 비우면 빼지 않음). 조건을 바꾸면 다음 리서치애드 데이터 업데이트 때 원본에 반영됩니다.</small></div>
+    <div class="ownr gbr"><b>PC 디지털 공보비 제외 조건</b><small>리서치애드 PC 배너 가운데 아래 조건 중 하나에 해당하는 광고비는 공보비로 보고 금액에서 뺍니다.</small><ol class="gbl">${GB_RULE.map((r,i)=>`<li><b>조건${i+1}</b> PC 배너 중 ${r.t}</li>`).join('')}</ol><small class="gbn">※ 조건 수정이 필요하면 Claude에게 요청해 주세요(이 화면에서는 바꿀 수 없습니다).</small></div>
     <p class="hint">화면 금액 = 조사 금액 × 보정치. 연도마다 다르게 넣을 수 있습니다. 기본값: 모든 매체 100%(조사 금액 그대로). 자사와 경쟁사에 같은 보정치를 씁니다.<br>이 설정은 공용으로 저장되어 누가 어느 컴퓨터로 접속해도 똑같이 적용됩니다. 원본 조사 금액은 바뀌지 않습니다.</p>
     <div class="act"><em id="sMsg" style="font-style:normal;color:var(--up);font-size:12px;margin-right:auto"></em><button class="btn" id="sCopy"${dis}>${ys[ys.length-1]}년 값을 모든 연도에</button><button class="btn" id="sR"${dis}>기본값</button><button class="btn pri" id="sS"${dis}>모두에게 적용</button></div>`;
   }else{
@@ -1001,10 +1007,10 @@ async function openSet(tab,keep){
   if($('#cRe'))$('#cRe').onclick=()=>openSet(tab);
   if(tab==='adj'){
     const ins=[...document.querySelectorAll('#mdS .pin[data-m]')];
-    const saveAdj=async btn=>{btn.disabled=true;$('#sMsg').textContent='저장 중…';const x={adj:S.adj,gb:S.gb};try{await rpc('fin_save',{code:getCode(),rows:[{id:'cfg-adj',kind:'cfg',y:2000,m:1,b:'-',n:'보정치',v:0,x}]});S.shared=JSON.parse(JSON.stringify(x));S.localAdj=false;try{localStorage.removeItem(LS)}catch(e){}$('#ovS').classList.remove('on');render()}catch(e){applyAdj();btn.disabled=false;$('#sMsg').textContent='저장 실패: '+e.message}};
+    const saveAdj=async btn=>{btn.disabled=true;$('#sMsg').textContent='저장 중…';const x={adj:S.adj};try{await rpc('fin_save',{code:getCode(),rows:[{id:'cfg-adj',kind:'cfg',y:2000,m:1,b:'-',n:'보정치',v:0,x}]});S.shared=JSON.parse(JSON.stringify(x));S.localAdj=false;try{localStorage.removeItem(LS)}catch(e){}$('#ovS').classList.remove('on');render()}catch(e){applyAdj();btn.disabled=false;$('#sMsg').textContent='저장 실패: '+e.message}};
     $('#sCopy').onclick=()=>{const ly=ys[ys.length-1];MO.forEach(m=>{const v=$(`#mdS .pin[data-m="${m}"][data-y="${ly}"]`).value;ins.filter(i=>i.dataset.m===m).forEach(i=>i.value=v)})};
     $('#sR').onclick=()=>{ys.forEach(y=>S.adj[y]=Object.assign({},S.cfg.adjDefault,(S.cfg.adj||{})[y]));saveAdj($('#sR'))};
-    $('#sS').onclick=()=>{ins.forEach(i=>{const n=parseFloat(i.value);if(n>=0)S.adj[i.dataset.y][i.dataset.m]=n});const gw=parseInt($('#gbW').value),gh=parseInt($('#gbH').value);S.gb=gw>0&&gh>0?{w:gw,h:gh}:null;saveAdj($('#sS'))};
+    $('#sS').onclick=()=>{ins.forEach(i=>{const n=parseFloat(i.value);if(n>=0)S.adj[i.dataset.y][i.dataset.m]=n});saveAdj($('#sS'))};
   }else{
     const L=S.man[tab],oV=$('#oV'),fmt=el=>{const n=el.value.replace(/[^0-9]/g,'');el.value=n?Number(n).toLocaleString():''};
     const msg=(t,bad)=>{const s=$('#oSt');if(s){s.textContent=t;s.className=bad?'bad':''}};
