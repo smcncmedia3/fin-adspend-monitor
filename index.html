@@ -260,6 +260,19 @@ label.btn.off{opacity:.45;pointer-events:none}
 .pop .pr3{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;font-size:11.5px;color:var(--ink2)}.pop .ph span{display:flex;gap:4px}
 #popP{min-width:270px}
 .ownr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border:1px solid var(--tint3);background:var(--tint);border-radius:10px;font-size:12.5px}.ownr b{font-weight:700;color:var(--hana-d)}.ownr small{color:var(--ink2);font-size:11.5px}
+.gate{max-width:420px;margin:12vh auto 0;padding:34px 34px 30px;text-align:center}.gate .lg{height:24px;width:122px;display:block;margin:0 auto 16px}.gate h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.3px}.gate p{margin:8px 0 18px;font-size:12.5px;color:var(--ink2)}
+.gate form{display:flex;gap:8px}.gate .fin{flex:1;height:38px}.gate .btn{height:38px}.gate em{display:block;min-height:18px;margin-top:10px;font-style:normal;font-size:12px;color:var(--up)}
+body.locked .hb .dd,body.locked .hb>.btn{display:none}
+.btn.on{border-color:var(--hana);color:var(--hana-d)}.btn.on svg{color:var(--hana-d)}
+.bk{margin-bottom:22px}.bkh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px}.bkh b{font-weight:700}.bkh span{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2)}.bkh i{width:9px;height:9px;border-radius:3px;background:#5b6672;margin-left:8px}.bkh i.b{background:#d5dade}
+.bkg{display:grid;grid-template-columns:132px 1fr 96px;gap:7px 14px;align-items:center;font-size:12.5px}.bkn{white-space:nowrap}.bkn.own{color:var(--hana-d);font-weight:700}
+.bkb{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--gline)}.bkb i{font-style:normal;display:flex;align-items:center;justify-content:center;font-size:11px;white-space:nowrap;overflow:hidden}
+.bkb i.a{background:#5b6672;color:#fff}.bkb i.b{background:#dfe4e8;color:#3b4a4d}.bkb.own i.a{background:var(--hana)}.bkb.own i.b{background:var(--tint2)}
+.bkv{text-align:right;white-space:nowrap}.bkv em{font-style:normal;color:var(--muted)}
+.pg-dn .bk{margin:0;padding:12px 26px!important;display:flex;flex-direction:column;align-items:stretch!important;justify-content:center!important;min-height:0}.pg-dn .bk .bkh{margin-bottom:7px}.pg-dn .bk .bkg{gap:4px 12px;font-size:11px;grid-template-columns:104px 1fr 78px}.pg-dn .bk .bkb{height:14px;border-radius:4px}.pg-dn .bk .bkb i{font-size:9.5px}
+/* 히트맵 머리줄: 스크롤해도 헤더 바로 아래에 붙어 있음(좁은 화면은 가로 스크롤 우선) */
+.tbw{overflow:clip}.tbw th{top:var(--hh,55px)}
+@media (max-width:1150px){.tbw{overflow:auto}.tbw th{top:0}}
 /* 하나2.0 실제 굵기(L·R·M·B)만 사용 — 가짜 볼드 없음. 제목 B(700), 강조 M(500) */
 *{font-synthesis:none}b,strong{font-weight:500}h1 b,h2 b,h3 b{font-weight:inherit}
 </style>
@@ -272,7 +285,7 @@ label.btn.off{opacity:.45;pointer-events:none}
   <span class="ttl">경쟁사 광고비 모니터 대시보드</span>
   <span class="sp"></span>
   <div class="dd" id="ddM"><button class="btn car" id="bMed" aria-haspopup="true"><span id="medLb">매체 전체</span></button><div class="pop" id="popM"></div></div>
-  <div class="dd" id="ddP"><button class="btn ic" id="bPer" aria-haspopup="true">기간</button><div class="pop" id="popP"></div></div>
+  <div class="dd" id="ddP"><button class="btn ic" id="bPer" aria-haspopup="true"><span id="perLb">기간</span></button><div class="pop" id="popP"></div></div>
   <button class="btn ic" id="bXl" title="원본 데이터를 엑셀로 내려받기">엑셀다운</button>
   <button class="btn ic" id="bPdf">PDF다운</button>
   <button class="btn ic" id="bSet">설정</button>
@@ -294,14 +307,6 @@ const MAN={ott:{name:'OTT',ph:'예: 티빙',title:'OTT Media Execution Data',
  ooh:{name:'옥외',ph:'예: 강남역 미디어폴',title:'OOH Media Execution Data',
   cols:[['Brand',16,'g'],['Category',9,'cat'],['Campaign',18,'c'],['년도',7,'y'],['집행월',7,'m'],['집행기간',23,'per'],['매체타입',13,'t'],['지역',10,'reg'],['매체명',22,'n'],['집행구좌',9,'slot'],['단가/ 월',11,'unit'],['Total',12,'v'],['비고',16,'note']],
   sample:['KB금융그룹','금융','KB자산운용',2026,1,'2026.01.13~2026.02.12','지하철_DOOH','서울','엔스퀘어 올인원',1,45000,45000,'']}};
-/* 실광고비: 넣은 계열사·월은 조사 금액(아덱스·리서치애드) 대신 이 금액만 씀(보정치 미적용). 옥외·OTT는 각자 탭 */
-const REALMD=['tv','catv','radio','dvideo','dbanner','news','mag'];
-const REAL={name:'실광고비',tab:'실광고비 입력',title:'Actual Media Spend',
-  cols:[['Brand',16,'g'],['Campaign',18,'c'],['년도',7,'y'],['집행월',7,'m'],['매체',14,'n'],['실광고비',14,'v'],['비고',22,'note']],
-  sample:['하나금융그룹','하나금융지주',2026,1,'지상파',120000,'']};
-const INP=Object.assign({},MAN,{real:REAL});
-const mdKey=t=>{const k=nz(t);if(!k)return null;const hit=REALMD.find(m=>nz(S.meta.media[m])===k);if(hit)return hit;
-  return (([[/^(tv|지상파|공중파)/,'tv'],[/케이블|종편|catv/,'catv'],[/라디오|radio/,'radio'],[/배너|banner|da$/,'dbanner'],[/동영상|영상|video|디지털/,'dvideo'],[/신문|news/,'news'],[/잡지|mag/,'mag']].find(([r])=>r.test(k)))||[])[1]||null};
 /* 엑셀 머리글 → 항목 (다른 이름도 받기) */
 const HDR={g:['brand','그룹','금융그룹'],cat:['category','구분','카테고리'],c:['campaign','캠페인','계열사','광고주'],y:['년도','연도','year'],m:['집행월','월','month'],per:['집행기간','기간'],n:['매체명','매체','매체이름','매체 이름'],p:['광고상품명','상품명','광고상품'],t:['매체타입','매체유형','타입'],reg:['지역'],slot:['집행구좌','구좌'],unit:['단가/월','단가'],imp:['노출','노출수','impression','imp'],view:['조회','조회수','view','views'],clk:['클릭','클릭수','click','clicks'],v:['total','소진광고비','광고비','집행금액','금액','소진금액'],note:['비고','메모']};
 const GKEY=[['hana',/하나/],['shinhan',/신한/],['kb',/kb|국민/i],['woori',/우리/],['nh',/nh|농협/i],['mirae',/미래에셋/],['samsung',/삼성/]];
@@ -331,14 +336,28 @@ const GREEN={yh:['#8fd0bd','#4db39a','#009178','#00604f'],ramp:['#006b58','#0091
 let TH=TEAL;
 const LS='fin.settings.v3';
 const S={med:new Set(['tv','catv','radio','ott','dvideo','dbanner','ooh']),open:new Set()};
-/* 금액 표기 (억원) */
+/* 금액 표기 (억 원) */
 const eok=v=>{const e=v/1e8;if(!e)return '0';return e>=100?Math.round(e).toLocaleString():e>=10?e.toFixed(1):e>=.01?String(+e.toFixed(2)):'<0.01'};
 const cel=v=>v>0?eok(v):'·';
-const won=v=>eok(v)+'억';
+const won=v=>eok(v)+'억 원';
 const pct=(a,b)=>b?Math.round((a/b-1)*100):0;
 const dl=(a,b)=>!b?'':`<span class="d ${a>=b?'u':'w'}">${a>=b?'▲':'▼'} ${Math.abs(pct(a,b))}%</span>`;
 
+/* 팀 코드 확인 전에는 데이터를 불러오지 않음(코드는 서버에서 확인, 이 브라우저에 기억) */
+async function gate(){
+  const ok=async c=>!!(await rpc('fin_ok',{code:c}));
+  if(getCode()){try{if(await ok(getCode()))return}catch(e){}}
+  return new Promise(res=>{
+    $('#app').innerHTML=`<div class="gate card"><svg class="lg" viewBox="0 0 12.8438 2.5195" role="img" aria-label="하나금융그룹"><use href="#hfg"/></svg><h2>경쟁사 광고비 모니터 대시보드</h2><p>팀 비밀번호를 입력하면 데이터를 볼 수 있습니다.</p>
+      <form id="gF"><input class="fin" id="gIn" type="password" autocomplete="off" placeholder="비밀번호" aria-label="비밀번호"><button class="btn pri" id="gGo">확인</button></form><em id="gMsg"></em></div>`;
+    document.body.classList.add('locked');$('#gIn').focus();
+    $('#gF').onsubmit=async e=>{e.preventDefault();const c=$('#gIn').value.trim();if(!c)return;$('#gGo').disabled=true;$('#gMsg').textContent='확인 중…';
+      try{if(await ok(c)){setCode(c);document.body.classList.remove('locked');$('#app').innerHTML='';res();return}$('#gMsg').textContent='비밀번호가 맞지 않습니다.'}catch(err){$('#gMsg').textContent='확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'}
+      $('#gGo').disabled=false;$('#gIn').select()};
+  });
+}
 async function load(){
+  await gate();S.unlocked=true;S.codeSet=true;
   const g=p=>fetch(p+'?t='+Date.now()).then(r=>r.json());
   const [meta,spend,cfg]=await Promise.all([g('data/meta.json'),g('data/spend.json'),g('data/config.json')]);
   Object.assign(S,{meta,spend,cfg});
@@ -346,7 +365,7 @@ async function load(){
   S.years=[...new Set(spend.map(r=>r[0]))].sort();S.y=S.years[S.years.length-1];
   Object.keys(MAN).forEach(k=>{if(!meta.media[k])meta.media[k]=MAN[k].name;if(cfg.adjDefault[k]==null)cfg.adjDefault[k]=100});
   applyAdj();
-  S.man={};Object.keys(INP).forEach(k=>S.man[k]=[]);await sbLoad();
+  S.man={};Object.keys(MAN).forEach(k=>S.man[k]=[]);await sbLoad();
   S.ys=S.ye=S.years[S.years.length-1];S.ms=1;S.me=closedRaw(S.ye);
   $('#bPer').insertAdjacentHTML('afterbegin',IC.cal);$('#bXl').insertAdjacentHTML('afterbegin',IC.xl);$('#bPdf').insertAdjacentHTML('afterbegin',IC.pdf);$('#bSet').insertAdjacentHTML('afterbegin',IC.gear);
   $('#bMed').onclick=openMed;$('#bPer').onclick=openPer;$('#bXl').onclick=e=>exportRaw(e.currentTarget);
@@ -360,15 +379,15 @@ async function load(){
   if(document.fonts)document.fonts.ready.then(()=>{drawTrend()});
   if(window.ResizeObserver){let rq;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{const b=$('#trendW');if(b&&(+b.dataset.w!==b.clientWidth||+b.dataset.h!==Math.max(300,b.clientHeight)))drawTrend()})}).observe(document.body)}
 }
-/* 보정치 = config.json 기본값 위에 공용 저장값(S.shared)을 덮음 */
+/* 보정치 = config.json 기본값 위에 공용 저장값(S.shared)을 덮음. 자사·경쟁사 같은 값 */
 const legacyAdj=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');return v&&v.adj?v:null}catch(e){return null}}; // 공용 저장 전, 이 브라우저에만 저장해 둔 값
-function applyAdj(){const c=S.cfg,lg=S.shared?null:legacyAdj(),sh=S.shared||lg||{};S.localAdj=!!lg;S.adj={};S.years.forEach(y=>S.adj[y]=Object.assign({},c.adjDefault,(c.adj||{})[y],(sh.adj||{})[y]));S.own=c.own?Object.assign({},c.own,sh.own>=0&&sh.own!==null?{pct:sh.own}:{}):null}
+function applyAdj(){const c=S.cfg,lg=S.shared?null:legacyAdj(),sh=S.shared||lg||{};S.localAdj=!!lg;S.adj={};S.years.forEach(y=>S.adj[y]=Object.assign({},c.adjDefault,(c.adj||{})[y],(sh.adj||{})[y]));S.own=null;S.gb=sh.gb&&sh.gb.w>0&&sh.gb.h>0?{w:+sh.gb.w,h:+sh.gb.h}:null}
 /* ── 공용 저장소(Supabase teamcal 프로젝트의 fin_manual 표) — OTT·옥외는 모두가 같은 데이터를 바로 고침 ── */
 const SB='https://eabjlszntlvjkctuyapb.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhYmpsc3pudGx2amtjdHV5YXBiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwNTMwNTIsImV4cCI6MjEwNTYyOTA1Mn0.T_IG_QbFcg-vc-uOOA4yCDNN3cKR8TogWxLxD7f1SbY';
 const sbH={apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'};
 async function sbLoad(){
   try{const r=await fetch(SB+'/rest/v1/fin_manual?select=*&order=y.desc,m.desc',{headers:sbH,cache:'no-store'});if(!r.ok)throw new Error(r.status);
-    const d=await r.json();Object.keys(INP).forEach(k=>S.man[k]=d.filter(o=>o.kind===k&&(k!=='real'||REALMD.includes((o.x||{}).md))).map(o=>({id:o.id,y:o.y,m:o.m,b:o.b,n:o.n||'',v:+o.v,x:o.x||{}})));const cf=d.find(o=>o.kind==='cfg'&&o.id==='cfg-adj');S.shared=cf?cf.x||{}:null;applyAdj();S.sbErr=null}
+    const d=await r.json();Object.keys(MAN).forEach(k=>S.man[k]=d.filter(o=>o.kind===k).map(o=>({id:o.id,y:o.y,m:o.m,b:o.b,n:o.n||'',v:+o.v,x:o.x||{}})));const cf=d.find(o=>o.kind==='cfg'&&o.id==='cfg-adj');S.shared=cf?cf.x||{}:null;applyAdj();S.sbErr=null}
   catch(e){console.error(e);S.sbErr='공용 데이터를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'}
 }
 async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:sbH,body:JSON.stringify(body)});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
@@ -392,19 +411,16 @@ function trendYears(){
   return S.years.filter(y=>y>=S.ys&&y<=S.ye).map(y=>({y,a:y===S.ys?S.ms:1,b:y===S.ye?S.me:closedRaw(y)}));
 }
 const trendTitle=()=>multi()?'연도별 추이':S.years.length+'개년 추이';
-const trendSub=()=>multi()?'선택한 기간 안의 연도별 합계 · 억원':sameWin()?`그룹별 ${mTxt(S.ms,S.me)} 합계(같은 기간끼리 비교) · 억원`:'그룹별 연간 합계 · 억원';
-const realKey=()=>new Set((S.man.real||[]).map(o=>o.y*100+o.m+'|'+o.b));
-/* [연,월,계열사,매체,금액,출처] — 출처: 0 조사(보정치 적용) · 1 실광고비 · 2 직접 입력(옥외·OTT) */
-function rows(){const R=S.man.real||[],K=realKey();
-  return (K.size?S.spend.filter(([y,m,b])=>!K.has(y*100+m+'|'+b)):S.spend).concat(R.map(o=>[o.y,o.m,o.b,o.x.md,o.v,1]),...Object.keys(MAN).map(k=>S.man[k].map(o=>[o.y,o.m,o.b,k,o.v,2])))}
-const realBrands=()=>[...new Set((S.man.real||[]).filter(o=>S.P&&S.P.some(([y,m])=>y===o.y&&m===o.m)).map(o=>o.b))];
+const trendSub=()=>multi()?'선택한 기간 안의 연도별 합계 · 억 원':sameWin()?`그룹별 ${mTxt(S.ms,S.me)} 합계(같은 기간끼리 비교) · 억 원`:'그룹별 연간 합계 · 억 원';
+const rows=()=>S.spend.concat(...Object.keys(MAN).map(k=>S.man[k].map(o=>[o.y,o.m,o.b,k,o.v])));
+const coreSet=()=>new Set(S.cfg.core||Object.keys(S.meta.groups)); // 순위·추이·주요 지표에 넣는 그룹(5대 금융그룹)
 /* 자사 그룹 추가 보정: config.own = {g,from,pct,media} — 해당 그룹 계열사의 from년 이후 지정 매체에 한 번 더 곱함 */
 const ownK=(y,md,b)=>{const o=S.own,br=b&&S.meta.brands[b];return o&&br&&br.g===o.g&&y>=o.from&&o.media.includes(md)?o.pct/100:1};
 const adjOf=(y,md,b)=>((S.adj[y]||S.cfg.adjDefault)[md]??100)/100*ownK(y,md,b);
 function agg(P){ // P = [[연,월]…] → 계열사별 합계·월 배열(P 순서)
   const ix=new Map(P.map(([y,m],i)=>[y*100+m,i])),N=P.length,by={};
-  rows().forEach(([y,m,b,md,v,src])=>{const i=ix.get(y*100+m);if(i===undefined||!S.med.has(md)||!S.meta.brands[b])return;
-    const o=by[b]||(by[b]={t:0,m:Array(N).fill(0),md:{},mm:{}});const a=src===1?v:v*adjOf(y,md,b);o.t+=a;o.m[i]+=a;o.md[md]=(o.md[md]||0)+a;(o.mm[md]=o.mm[md]||Array(N).fill(0))[i]+=a});
+  rows().forEach(([y,m,b,md,v])=>{const i=ix.get(y*100+m);if(i===undefined||!S.med.has(md)||!S.meta.brands[b])return;
+    const o=by[b]||(by[b]={t:0,m:Array(N).fill(0),md:{},mm:{}});const a=v*adjOf(y,md,b);o.t+=a;o.m[i]+=a;o.md[md]=(o.md[md]||0)+a;(o.mm[md]=o.mm[md]||Array(N).fill(0))[i]+=a});
   return by;
 }
 function groupAgg(by){
@@ -418,7 +434,7 @@ const isOwn=g=>!!S.meta.groups[g].own;
 const ownFirst=arr=>arr.slice().sort((a,b)=>(isOwn(b)?1:0)-(isOwn(a)?1:0));
 
 function ctxLine(){const av=MO.filter(hasM),on=av.filter(m=>S.med.has(m)),mx=closedRaw(S.ye);
-  return `<div class="ctx"><b>${perTxt()}</b><span>${on.length===av.length?'매체 전체':on.map(m=>S.meta.media[m]).join(' · ')}</span>${mx<12?`<span>${S.ye}년은 ${mx}월 마감분까지</span>`:''}${realBrands().length?`<span>실광고비 반영 · ${realBrands().map(esc).join(', ')}</span>`:''}<span>단위 억원 · VAT 별도</span></div>`}
+  return `<div class="ctx"><b>${perTxt()}</b><span>${on.length===av.length?'매체 전체':on.map(m=>S.meta.media[m]).join(' · ')}</span>${mx<12?`<span>${S.ye}년은 ${mx}월 마감분까지</span>`:''}<span>단위 억 원 · VAT 별도</span></div>`}
 function normPer(){const Y=S.years,y0=Y[0],y1=Y[Y.length-1];S.ye=Math.min(Math.max(S.ye||y1,y0),y1);S.ys=Math.min(Math.max(S.ys||S.ye,y0),S.ye);
   S.me=Math.min(Math.max(1,S.me||12),closedRaw(S.ye));S.ms=Math.min(Math.max(1,S.ms||1),S.ys===S.ye?S.me:closedRaw(S.ys))}
 function render(){
@@ -426,22 +442,24 @@ function render(){
   const P=perList(S.ys,S.ms,S.ye,S.me),k=S.ye-S.ys+1,by=agg(P),G=groupAgg(by),PG=S.ys-k>=S.years[0]?groupAgg(agg(P.map(([y,m])=>[y-k,m]))):{};
   const rank=Object.keys(G).filter(g=>G[g].t>0).sort((a,b)=>G[b].t-G[a].t);
   const gcol={};let gi=0;rank.forEach(g=>gcol[g]=isOwn(g)?'var(--hana)':GRAY[Math.min(gi++,GRAY.length-1)]);
-  Object.assign(S,{by,G,PG,rank,gcol,P});
-  $('#app').innerHTML=ctxLine()+kpis()+row1()+donutSec()+tableSec()+`<div class="foot">· 신문·잡지는 공보비용이 합산된 금액이라 기본 화면에서는 빼고 봅니다(위쪽 매체 선택에서 포함). 추이는 한 해만 볼 때 모든 연도를 함께 보여 주며, 일부 월만 고르면 모든 연도를 같은 월 구간으로 비교합니다.
-   <span class="src">출처 · Nielsen ADEX(지상파·케이블·종편·라디오·신문·잡지, 닐슨추정보너스율) · 디지털 동영상·배너(PC+MO)는 리서치애드 — 연동 전까지 임시로 아덱스 디지털 금액 · 옥외·OTT는 집행 내역 직접 입력 · 실광고비를 넣은 계열사·월은 그 금액 그대로 · 화면 금액 = 조사 금액 × 연도·매체별 보정치(설정) · 단위 억원(VAT 별도) · ${esc(S.cfg.updatedAt)} 업데이트</span></div>`;
-  bind();drawTrend();shelfNav();
+  const cs=coreSet(),rk=rank.filter(g=>cs.has(g)),NA=rank.length||1,AVG={t:0,types:{},tmd:{},brands:[],n:rank.length};
+  rank.forEach(g=>{const o=G[g];AVG.t+=o.t/NA;for(const k in o.types){AVG.types[k]=(AVG.types[k]||0)+o.types[k]/NA;const tm=AVG.tmd[k]||(AVG.tmd[k]={});for(const m in o.tmd[k])tm[m]=(tm[m]||0)+o.tmd[k][m]/NA}});
+  Object.assign(S,{by,G,PG,rank,rk,AVG,gcol,P});
+  $('#app').innerHTML=ctxLine()+kpis()+row1()+donutSec()+tableSec()+`<div class="foot">· 신문·잡지는 공보비용이 합산된 금액이라 기본 화면에서는 빼고 봅니다(위쪽 매체 선택에서 포함). 순위·추이·주요 지표는 5대 금융그룹만 비교합니다. 추이는 한 해만 볼 때 모든 연도를 함께 보여 주며, 일부 월만 고르면 모든 연도를 같은 월 구간으로 비교합니다.
+   <span class="src">출처 · Nielsen ADEX(지상파·케이블·종편·라디오·신문·잡지, 닐슨추정보너스율) · 디지털 동영상·배너(PC+MO)는 리서치애드 — 연동 전까지 임시로 아덱스 디지털 금액 · 옥외·OTT는 집행 내역 직접 입력 · 화면 금액 = 조사 금액 × 연도·매체별 보정치(설정)${S.gb?` · 공보비 제외 조건: PC 광고 가로 ${S.gb.w}px 이하·세로 ${S.gb.h}px 이하(리서치애드 반영 시 적용)`:''} · 단위 억 원(VAT 별도) · ${esc(S.cfg.updatedAt)} 업데이트</span></div>`;
+  bind();drawTrend();shelfNav();document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px');
 }
 /* 상단 카드 */
 function kpis(nx=4){
-  const {G,PG,rank}=S,N=rank.length||1,total=rank.reduce((s,g)=>s+G[g].t,0),avg=total/N,ptotal=Object.values(PG).reduce((s,o)=>s+o.t,0);
+  const {G,PG}=S,rank=S.rk,N=rank.length||1,total=rank.reduce((s,g)=>s+G[g].t,0),avg=total/N,ptotal=rank.reduce((s,g)=>s+((PG[g]||{}).t||0),0);
   const h=G.hana||{t:0,m:Array(S.P.length).fill(0)},hr=rank.indexOf('hana')+1,hd=pct(h.t,avg);
   const md={};rank.forEach(g=>{for(const k in G[g].md)md[k]=(md[k]||0)+G[g].md[k]});const mr=Object.entries(md).sort((a,b)=>b[1]-a[1]);
   const mon=S.P.length-1,cm=(S.P[mon]||[0,S.me])[1],mtot=rank.reduce((s,g)=>s+G[g].m[mon],0),mavg=mtot/N,hm=h.m[mon];
   return `<section class="kpis">
-   <div class="card kpi"><div class="l">주요 금융그룹 광고비 합계</div><div class="v num">${eok(total)}<small>억원</small></div><div class="s">그룹 평균 <b>${won(avg)}</b> (${N}개 그룹)${ptotal?` · ${prevLb()} 대비 ${dl(total,ptotal)}`:''}</div></div>
+   <div class="card kpi"><div class="l">${S.cfg.core?N+"대":"주요"} 금융그룹 광고비 합계</div><div class="v num">${eok(total)}<small>억 원</small></div><div class="s">그룹 평균 <b>${won(avg)}</b> (${N}개 그룹)${ptotal?` · ${prevLb()} 대비 ${dl(total,ptotal)}`:''}</div></div>
    <div class="card kpi"><div class="l">하나금융그룹 순위</div><div class="v num">${hr||'–'}<small>위 / ${N}</small><em class="d ${hd>=0?'u':'w'}">평균 대비 ${hd>=0?'+':''}${hd}%</em></div><div class="s">하나 <b>${won(h.t)}</b> · 그룹 평균 ${won(avg)} 대비 ${hd>=0?won(h.t-avg)+' 많음':won(avg-h.t)+' 적음'}</div></div>
    <div class="card kpi"><div class="l">평균 집행 비중 1위 매체</div>${mr[0]?`<div class="v">${S.meta.media[mr[0][0]]}<em style="color:var(--hana-d)">${Math.round(mr[0][1]/total*100)}%</em></div><div class="s">그룹 평균 ${won(mr[0][1]/N)} · ${mr.slice(1,nx).map(([k,v])=>`${S.meta.media[k]} ${Math.round(v/total*100)}%`).join(' · ')}</div>`:'<div class="v">–</div>'}</div>
-   <div class="card kpi"><div class="l">${cm}월 광고비 (최근 월)</div><div class="v num">${eok(mavg)}<small>억원</small><em style="color:var(--ink2)">그룹 평균</em></div><div class="s">하나금융그룹 <b>${won(hm)}</b> · 평균의 <b style="color:var(--hana-d)">${mavg?Math.round(hm/mavg*100):0}%</b></div></div>
+   <div class="card kpi"><div class="l">${cm}월 광고비 (최근 월)</div><div class="v num">${eok(mavg)}<small>억 원</small><em style="color:var(--ink2)">그룹 평균</em></div><div class="s">하나금융그룹 <b>${won(hm)}</b> · 평균의 <b style="color:var(--hana-d)">${mavg?Math.round(hm/mavg*100):0}%</b></div></div>
   </section>`;
 }
 const legendMedia=()=>`<div class="legend">${MO.filter(m=>S.med.has(m)&&hasM(m)).map(m=>`<span><i style="background:${MC[m]}"></i>${S.meta.media[m]}</span>`).join('')}</div>`;
@@ -453,7 +471,7 @@ function row1(){
      <div class="card pad"><div class="legend" id="yLeg"></div><div class="trendW" id="trendW"></div></div></div>
   </div>`;
 }
-function rankData(){const {G,rank}=S;return rank.map(g=>({g,t:G[g].t,md:G[g].md,types:G[g].types}))}
+function rankData(){const {G}=S,rank=S.rk;return rank.map(g=>({g,t:G[g].t,md:G[g].md,types:G[g].types}))}
 function leader(){
   const d=rankData(),mx=Math.max(1,...d.map(x=>x.t)),ht=(d.find(x=>x.g==='hana')||{}).t||0;
   return `<div class="lb">${d.map((x,i)=>{const own=isOwn(x.g),p=(S.PG[x.g]||{}).t;
@@ -465,7 +483,7 @@ function leader(){
 /* 4개년: 그룹별 묶음 · 연도별 막대 */
 function trendData(){
   const W=trendYears(),ys=W.map(w=>w.y),GY={};W.forEach(w=>GY[w.y]=groupAgg(agg(perList(w.y,w.a,w.y,w.b))));
-  const gs=ownFirst(Object.keys(S.meta.groups).filter(g=>ys.some(y=>(GY[y][g]||{}).t>0)));
+  const cs=coreSet(),gs=ownFirst(Object.keys(S.meta.groups).filter(g=>cs.has(g)&&ys.some(y=>(GY[y][g]||{}).t>0)));
   return {ys,GY,gs,W};
 }
 function drawTrend(box=$('#trendW'),leg=$('#yLeg'),FW,FH){
@@ -480,30 +498,39 @@ function drawTrend(box=$('#trendW'),leg=$('#yLeg'),FW,FH){
     vals[i].forEach((v,j)=>{const y=sy(v),h=H-B-y,x=x0+j*bw;s+=`<rect x="${x+1}" y="${y}" width="${bw-2}" height="${Math.max(0,h)}" rx="3" fill="${ramp[ci(j)]}" data-tip="tr:${g}:${ys[j]}:${v}"/>`;hi=Math.min(hi,y);
       const tx=eok(v),need=tx.length*6.6+10,fs=bw>=15?10.5:9.5;if(v>0&&bw>=11){const tx0=x+bw/2+fs*.36;if(h>=need)s+=`<text transform="translate(${tx0},${y+6}) rotate(-90)" text-anchor="end" font-size="${fs}" font-weight="500" fill="#fff" class="num">${tx}</text>`;else{hi=Math.min(hi,y-need);s+=`<text transform="translate(${tx0},${y-4}) rotate(-90)" font-size="${fs}" font-weight="500" fill="#3b4a4d" class="num">${tx}</text>`}}});
     const full=vals[i].map((v,j)=>sw?v:v*12/Math.max(1,TW[j].b-TW[j].a+1)),avg=vals[i].reduce((a,b)=>a+b,0)/ys.length;
-    const l1='평균 '+eok(avg)+'억',pf=cw>=86?11:9.5;
+    const l1='평균 '+eok(avg)+'억 원',pf=cw>=86?11:9.5;
     const pw=Math.min(cw-4,l1.length*pf*.72+18),cx=Math.min(W-R-pw/2,Math.max(L+pw/2,L+cw*i+cw/2)),py=Math.max(2,hi-30);
     s+=`<g data-tip="av:${g}:${avg}"><rect x="${cx-pw/2}" y="${py}" width="${pw}" height="22" rx="9" fill="${own?TH.dk:'#43535a'}"/><text x="${cx}" y="${py+15}" text-anchor="middle" font-size="${pf}" font-weight="500" fill="#fff">${l1}</text></g>`;
     const gx=L+cw*i+cw/2;
     const gn=gName(g).replace('그룹',''),gf=cw>=80?12:cw>=64?11:10;
     s+=`<text x="${gx}" y="${H-B+18}" text-anchor="middle" font-size="${gf}" font-weight="${own?700:500}" fill="${own?TH.dk:'#1c2b2d'}">${esc(gn)}</text>`;
-    s+=`<text x="${gx}" y="${H-B+33}" text-anchor="middle" font-size="${gf-1.5}" fill="#8b999d">합계 ${eok(vals[i].reduce((a,b)=>a+b,0))}억</text>`;
+    s+=`<text x="${gx}" y="${H-B+33}" text-anchor="middle" font-size="${gf-1.5}" fill="#8b999d">합계 ${eok(vals[i].reduce((a,b)=>a+b,0))}억 원</text>`;
   });
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;position:absolute;inset:0;overflow:hidden">${s}</svg>`;box.dataset.w=W;box.dataset.h=H;
   bindTips(box);
 }
 /* 도넛 진열대 — 그룹별 계열사 유형 구성 */
 function donutSec(){
-  const gs=ownFirst(S.rank);
-  return `<div class="ct"><h2>그룹별 계열사 유형 구성</h2><span class="d2">${perTxt()} · 카드·증권·보험 등 계열사 유형별 광고비</span></div>
-  <div class="shelf" style="margin-bottom:22px"><button class="nav l" data-dir="-1" aria-label="이전">‹</button><div class="track" id="track">${gs.map(g=>`<div class="card dn">${donut3d(g)}</div>`).join('')}</div><button class="nav r" data-dir="1" aria-label="다음">›</button></div>`;
+  const gs=dnList();
+  return `<div class="ct"><h2>그룹별 계열사 유형 구성</h2><span class="d2">${perTxt()} · 카드·증권·보험 등 계열사 유형별 광고비 · 전체 평균은 자사 포함 ${S.AVG.n}개 그룹</span></div>
+  <div class="shelf" style="margin-bottom:13px"><button class="nav l" data-dir="-1" aria-label="이전">‹</button><div class="track" id="track">${gs.map(g=>`<div class="card dn">${donut3d(g)}</div>`).join('')}</div><button class="nav r" data-dir="1" aria-label="다음">›</button></div>${bankBar()}`;
+}
+/* 도넛 순서: 자사 → 전체 평균 → 경쟁사(많이 쓴 순) */
+function dnList(){const gs=ownFirst(S.rank);if(gs.length>1)gs.splice(isOwn(gs[0])?1:0,0,'_avg');return gs}
+/* 그룹별 은행과 그 외 계열사 비중(100% 가로 막대) */
+function bankBar(cls=''){
+  const gs=ownFirst(S.rank),row=(nm,t,b,own)=>{const p=t?Math.round(b/t*100):0,q=100-p;
+    return `<div class="bkn${own?' own':''}">${esc(nm)}</div><div class="bkb${own?' own':''}"><i class="a" style="width:${t?b/t*100:0}%">${p>=9?`은행 ${p}%`:''}</i><i class="b" style="width:${t?100-b/t*100:100}%">${q>=9?`그 외 ${q}%`:''}</i></div><div class="bkv num">${p}% <em>/ ${q}%</em></div>`};
+  const T=gs.reduce((s,g)=>s+S.G[g].t,0),B=gs.reduce((s,g)=>s+(S.G[g].types['은행']||0),0);
+  return `<div class="card pad bk ${cls}"><div class="bkh"><b>은행과 그 외 계열사 비중</b><span><i class="a"></i>은행<i class="b"></i>그 외(지주·증권·카드·보험 등)</span></div><div class="bkg">${row('전체',T,B)}${gs.map(g=>row(gName(g),S.G[g].t,S.G[g].types['은행']||0,isOwn(g))).join('')}</div></div>`;
 }
 function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return `rgb(${r},${g},${b})`}
 function donut3d(g,sfx=''){
-  const o=S.G[g],own=isOwn(g),tot=o.t;let parts=Object.entries(o.types).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([t,v])=>({t,v,md:o.tmd[t]}));
+  const av=g==='_avg',o=av?S.AVG:S.G[g],own=!av&&isOwn(g),tot=o.t;let parts=Object.entries(o.types).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([t,v])=>({t,v,md:o.tmd[t]}));
   const small=parts.filter(p=>p.v/tot<.04);if(small.length>=2){parts=parts.filter(p=>p.v/tot>=.04);const md={};small.forEach(p=>{for(const k in p.md)md[k]=(md[k]||0)+p.md[k]});parts.push({t:'기타 '+small.length+'개',v:small.reduce((s,p)=>s+p.v,0),md,etc:small.map(p=>p.t)})}
   const ramp=own?TH.ramp:['#3f4a54','#5b6672','#7c8691','#9ea7b0','#bfc6cc','#dde1e5'];
   parts.forEach((p,i)=>p.c=ramp[Math.min(i,ramp.length-1)]);
-  const W=530,H=272,cx=265,cy=132,R=84,r=R*.52,f=.56,D=18;
+  const W=580,H=272,cx=290,cy=132,R=84,r=R*.52,f=.56,D=18;
   const P=(a,rr,dy=0)=>[cx+rr*Math.cos(a),cy+rr*f*Math.sin(a)+dy];
   let a=-Math.PI/2;parts.forEach(p=>{p.a0=a;a+=p.v/tot*2*Math.PI;p.a1=a;p.am=(p.a0+p.a1)/2});
   const arc=(a0,a1,rr,dy,sweep)=>{const [x,y]=P(a1,rr,dy);return `A${rr} ${rr*f} 0 ${Math.abs(a1-a0)>Math.PI?1:0} ${sweep} ${x} ${y}`};
@@ -516,19 +543,19 @@ function donut3d(g,sfx=''){
   parts.forEach(p=>{const [x0,y0]=P(p.a0,R),[x2,y2]=P(p.a1,r);const full=p.a1-p.a0>=2*Math.PI-1e-6;
     const d=full?`M${cx-R} ${cy}A${R} ${R*f} 0 1 1 ${cx+R} ${cy}A${R} ${R*f} 0 1 1 ${cx-R} ${cy}ZM${cx-r} ${cy}A${r} ${r*f} 0 1 0 ${cx+r} ${cy}A${r} ${r*f} 0 1 0 ${cx-r} ${cy}Z`:`M${x0} ${y0}${arc(p.a0,p.a1,R,0,1)}L${x2} ${y2}${arc(p.a1,p.a0,r,0,0)}Z`;
     s+=`<path d="${d}" fill="${p.c}" fill-rule="evenodd" stroke="#fff" stroke-width=".8" data-tip="dn:${g}:${esc(p.t)}"/>`});
-  const nm=gName(g),tt=won(tot),pw=nm.length*12.5+tt.length*8+40;s+=`<rect x="${cx-pw/2}" y="2" width="${pw}" height="28" rx="14" fill="${own?TH.dk:'#2b3437'}"/><text x="${cx}" y="20.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">${esc(nm)}<tspan dx="8" font-weight="500" fill="${own?TH.lt:'#c9d2d5'}">${tt}</tspan></text>`;
-  const CW=166,CH=40,GAP=46;const side={L:[],R:[]};parts.forEach(p=>{const [x,y]=P(p.am,R);p.px=x;p.py=y;(Math.cos(p.am)>=0?side.R:side.L).push(p)});
+  const nm=av?`전체 평균(${o.n}개 그룹)`:gName(g),tt=won(tot),pw=nm.length*12.5+tt.length*8+40;s+=`<rect x="${cx-pw/2}" y="2" width="${pw}" height="28" rx="14" fill="${own?TH.dk:av?'#6b7680':'#2b3437'}"/><text x="${cx}" y="20.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">${esc(nm)}<tspan dx="8" font-weight="500" fill="${own?TH.lt:'#c9d2d5'}">${tt}</tspan></text>`;
+  const CW=188,CH=40,GAP=46;const side={L:[],R:[]};parts.forEach(p=>{const [x,y]=P(p.am,R);p.px=x;p.py=y;(Math.cos(p.am)>=0?side.R:side.L).push(p)});
   for(const k of ['L','R']){const arr=side[k].sort((a,b)=>a.py-b.py);const n=arr.length;if(!n)continue;let y0=cy-((n-1)*GAP)/2+8;arr.forEach((p,i)=>{p.ly=Math.max(36,Math.min(H-CH,y0+i*GAP))-CH/2})}
   parts.forEach(p=>{const right=Math.cos(p.am)>=0,cxl=right?W-CW-2:2,ex=right?cx+R+16:cx-R-16,ly=p.ly+CH/2;
-    const sub=Object.entries(p.md||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>`${S.meta.media[k].replace('디지털 ','')} ${eok(v)}억`).join(' · ');
+    const sub=Object.entries(p.md||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>`${S.meta.media[k].replace('디지털 ','')} ${eok(v)}억 원`).join(' · ');
     s+=`<polyline points="${p.px},${p.py} ${ex},${ly} ${right?cxl:cxl+CW},${ly}" fill="none" stroke="#9aa5a9" stroke-width=".9" opacity=".7"/>`;
-    s+=`<g data-tip="dn:${g}:${esc(p.t)}"><rect x="${cxl}" y="${p.ly}" width="${CW}" height="${CH}" rx="8" fill="#fff" stroke="#e3e8ea"/><rect x="${cxl+8}" y="${p.ly+9}" width="8" height="8" rx="2" fill="${p.c}"/><text x="${cxl+21}" y="${p.ly+16}" font-size="11.5" font-weight="700" fill="#1c2b2d">${esc(p.t)} <tspan font-weight="500" fill="#55666a">${eok(p.v)}억 · ${Math.round(p.v/tot*100)}%</tspan></text><text x="${cxl+8}" y="${p.ly+31}" font-size="10" fill="#8b999d">${esc(sub)}</text></g>`});
+    s+=`<g data-tip="dn:${g}:${esc(p.t)}"><rect x="${cxl}" y="${p.ly}" width="${CW}" height="${CH}" rx="8" fill="#fff" stroke="#e3e8ea"/><rect x="${cxl+8}" y="${p.ly+9}" width="8" height="8" rx="2" fill="${p.c}"/><text x="${cxl+21}" y="${p.ly+16}" font-size="11.5" font-weight="700" fill="#1c2b2d">${esc(p.t)} <tspan font-weight="500" fill="#55666a">${eok(p.v)}억 원 · ${Math.round(p.v/tot*100)}%</tspan></text><text x="${cxl+8}" y="${p.ly+31}" font-size="10" fill="#8b999d">${esc(sub)}</text></g>`});
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${s}</svg>`;
 }
 function shelfNav(){const t=$('#track');if(!t)return;const l=$('.nav.l'),r=$('.nav.r');const upd=()=>{l.disabled=t.scrollLeft<4;r.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4};upd();t.onscroll=upd;
   document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{const card=t.firstElementChild,step=card?card.offsetWidth+13:300;const n=Math.max(1,Math.floor(t.clientWidth*.85/step));t.scrollBy({left:+b.dataset.dir*n*step,behavior:'smooth'})})}
 /* 하단 표 */
-function tableSec(){return `<div class="ct"><h2>계열사 × 월 히트맵</h2><span class="d2">${perTxt()}${heatUnit()==='분기'?' · 분기별':''} · 억원 · 색이 진할수록 많이 집행 · ▸ 누르면 매체별로 펼침</span></div><div class="card">${heatTable()}</div>`}
+function tableSec(){return `<div class="ct"><h2>계열사 × 월 히트맵</h2><span class="d2">${perTxt()}${heatUnit()==='분기'?' · 분기별':''} · 억 원 · 색이 진할수록 많이 집행 · ▸ 누르면 매체별로 펼침</span></div><div class="card">${heatTable()}</div>`}
 function tableModel(){const {by,G,rank}=S;return ownFirst(rank).map(g=>({g,bs:G[g].brands.filter(b=>by[b].t>0).sort((a,b)=>by[b].t-by[a].t)}))}
 /* 표의 열: 18개월까지는 월, 그보다 길면 분기로 묶음 */
 const heatUnit=()=>S.P.length<=18?'월':'분기';
@@ -555,11 +582,11 @@ function bind(){
 }
 function bindTips(root){
   const tip=$('#tip');
-  root.querySelectorAll('[data-tip]').forEach(el=>{el.onmousemove=e=>{const [k,g,a,v]=el.dataset.tip.split(':');let h='';const nm=gName(g);
+  root.querySelectorAll('[data-tip]').forEach(el=>{el.onmousemove=e=>{const [k,g,a,v]=el.dataset.tip.split(':');let h='';const nm=g==='_avg'?'전체 평균':gName(g);
     if(k==='rk'){const x=rankData().find(z=>z.g===g);h=`<b>${esc(nm)} · ${perTxt()}</b>`+MO.filter(m=>x.md[m]>0).map(m=>`<div class="r"><span>${S.meta.media[m]}</span><span>${won(x.md[m])} (${Math.round(x.md[m]/x.t*100)}%)</span></div>`).join('')}
     else if(k==='tr')h=`<b>${esc(nm)} · ${a}년</b><div class="r"><span>광고비</span><span>${won(+v)}</span></div>`;
     else if(k==='av')h=`<b>${esc(nm)} · ${ys4()}</b><div class="r"><span>연평균</span><span>${won(+a)}</span></div>`;
-    else if(k==='dn'){const o=S.G[g],t=o.types[a]!=null?o.types[a]:null;const md=o.tmd[a]||{};h=`<b>${esc(nm)} · ${esc(a)}</b>`+(t!=null?`<div class="r"><span>광고비</span><span>${won(t)} (${Math.round(t/o.t*100)}%)</span></div>`:'')+Object.entries(md).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).map(([m,val])=>`<div class="r"><span>${S.meta.media[m]}</span><span>${won(val)}</span></div>`).join('')+(t!=null?`<div class="r"><span>계열사</span><span>${o.brands.filter(b=>S.meta.brands[b].type===a).join(', ')}</span></div>`:'')}
+    else if(k==='dn'){const o=g==='_avg'?S.AVG:S.G[g],t=o.types[a]!=null?o.types[a]:null;const md=o.tmd[a]||{};h=`<b>${esc(nm)} · ${esc(a)}</b>`+(t!=null?`<div class="r"><span>광고비</span><span>${won(t)} (${Math.round(t/o.t*100)}%)</span></div>`:'')+Object.entries(md).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).map(([m,val])=>`<div class="r"><span>${S.meta.media[m]}</span><span>${won(val)}</span></div>`).join('')+(t!=null&&o.brands.length?`<div class="r"><span>계열사</span><span>${o.brands.filter(b=>S.meta.brands[b].type===a).join(', ')}</span></div>`:'')}
     tip.innerHTML=h;tip.style.display='block';let x=e.clientX+14,y=e.clientY-tip.offsetHeight-10;if(x+tip.offsetWidth>innerWidth-8)x=e.clientX-tip.offsetWidth-14;if(y<8)y=e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px'};
     el.onmouseleave=()=>tip.style.display='none'});
 }
@@ -588,7 +615,7 @@ const XLTYPE='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 async function needXL(){if(!window.ExcelJS)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js')}
 async function manTemplate(tab,btn){
   const old=btn.innerHTML;btn.innerHTML='만드는 중…';btn.disabled=true;
-  try{await needXL();const M=INP[tab],F='맑은 고딕',cols=M.cols,n=cols.length,wb=new ExcelJS.Workbook();wb.creator='SM C&C Media3';
+  try{await needXL();const M=MAN[tab],F='맑은 고딕',cols=M.cols,n=cols.length,wb=new ExcelJS.Workbook();wb.creator='SM C&C Media3';
     const ws=wb.addWorksheet('입력',{views:[{state:'frozen',ySplit:5,showGridLines:false}]});
     ws.columns=cols.map(c=>({width:c[1]}));
     ws.getCell('A1').value='FINANCE';ws.getCell('A1').font={name:F,size:16,bold:true};
@@ -607,7 +634,6 @@ async function manTemplate(tab,btn){
     let r=2;gs.forEach(g=>Object.keys(S.meta.brands).filter(b=>S.meta.brands[b].g===g).forEach(b=>{ls.getCell(r,2).value=b;ls.getCell(r,3).value=S.meta.brands[b].type;r++}));
     const ci=k=>cols.findIndex(c=>c[2]===k)+1,colL=i=>String.fromCharCode(64+i);
     for(let rr=6;rr<=last;rr++){
-      if(tab==='real')ws.getCell(rr,ci('n')).dataValidation={type:'list',allowBlank:true,showErrorMessage:true,errorTitle:'매체',error:'목록에서 골라 주세요',formulae:['"'+REALMD.map(m=>S.meta.media[m]).join(',')+'"']};
       ws.getCell(rr,ci('g')).dataValidation={type:'list',allowBlank:true,showErrorMessage:false,formulae:[`'계열사 목록'!$A$2:$A$${gs.length+1}`]};
       ws.getCell(rr,ci('y')).dataValidation={type:'whole',operator:'between',allowBlank:true,showErrorMessage:true,errorTitle:'년도',error:'2000~2100 사이 숫자',formulae:[2000,2100]};
       ws.getCell(rr,ci('m')).dataValidation={type:'whole',operator:'between',allowBlank:true,showErrorMessage:true,errorTitle:'집행월',error:'1~12 사이 숫자',formulae:[1,12]};}
@@ -617,7 +643,6 @@ async function manTemplate(tab,btn){
      '1. [입력] 시트 6행부터 한 줄에 한 건씩 적습니다. 기존 파일의 표를 그대로 붙여 넣어도 됩니다(머리글 이름으로 열을 찾음).',
      '2. 꼭 필요한 칸: Brand(그룹) · Campaign(계열사·상품) · 년도 · 집행월 · '+cols.find(c=>c[2]==='v')[0]+'(천원). 나머지는 참고용으로 함께 저장됩니다.',
      '3. 금액은 천원 단위(gross, VAT 별도). 사이트에는 원 단위로 바꿔 들어갑니다.',
-     ...(tab==='real'?['※ 실광고비를 넣은 계열사·월은 조사 금액(아덱스 등) 대신 이 금액만 씁니다(보정치 미적용). 그 달에 집행한 매체를 모두 적어 주세요 — 적지 않은 매체는 0으로 봅니다. 매체: '+REALMD.map(m=>S.meta.media[m]).join(' / ')+' (옥외·OTT는 각 탭에서 입력)']:[]),
      '4. Campaign 글자로 사이트 계열사를 자동으로 찾습니다(예: 나라사랑카드 → 신한카드, 삼성자산운용 → 삼성자산운용). 못 찾으면 그룹 대표(지주)로 넣고, 올린 뒤 [수정]에서 바꿀 수 있습니다.',
      '5. 사이트 설정 > '+M.name+' 광고비 입력 > [엑셀 업로드] → 미리보기에서 [추가](기존 목록 유지) 또는 [바꾸기](지금 공용 목록을 이 파일 내용으로 교체)를 고릅니다.',
      '6. 올린 뒤에는 설정 화면의 목록에서 바로 고치거나 지울 수 있습니다.','',
@@ -634,7 +659,7 @@ async function manUpload(tab,file){
     const keyOf=t=>{const s=nz(t).replace(/\(.*$/,'');for(const k in HDR)if(HDR[k].some(a=>nz(a)===s))return k;return null};
     const SH=[]; // 머리글(년도·금액)이 있는 시트는 모두 읽음 (연도별 시트로 나뉜 파일)
     for(const w of wb.worksheets){for(let r=1;r<=Math.min(25,w.rowCount);r++){const m={};w.getRow(r).eachCell((c,ci)=>{const k=keyOf(cellV(c));if(k&&!(k in m))m[k]=ci});if('y' in m&&'v' in m){SH.push({ws:w,hr:r,map:m});break}}}
-    if(!SH.length)throw new Error('머리글(년도·'+INP[tab].cols.find(c=>c[2]==='v')[0]+')이 있는 줄을 찾지 못했습니다. 양식 머리글을 지우지 않았는지 확인해 주세요.');
+    if(!SH.length)throw new Error('머리글(년도·'+MAN[tab].cols.find(c=>c[2]==='v')[0]+')이 있는 줄을 찾지 못했습니다. 양식 머리글을 지우지 않았는지 확인해 주세요.');
     const ok=[],bad=[],guess=new Map(),units=new Set();
     for(const {ws,hr,map} of SH){
     let top='';for(let r=1;r<hr;r++)ws.getRow(r).eachCell(c=>top+=' '+cellV(c));
@@ -643,19 +668,19 @@ async function manUpload(tab,file){
     for(let r=hr+1;r<=ws.rowCount;r++){const row=ws.getRow(r),g={};for(const k in map)g[k]=cellV(row.getCell(map[k]));
       if(Object.values(g).every(v=>String(v).trim()===''))continue;
       const y=numV(g.y),m=numV(g.m),v=numV(g.v),why=[];
-      if(!(y>=2000&&y<=2100))why.push('년도');if(!(m>=1&&m<=12))why.push('집행월');if(!(tab==='real'?v>=0:v>0))why.push('금액');const mk=tab==='real'?mdKey(g.n):null;if(tab==='real'&&!mk)why.push('매체');
+      if(!(y>=2000&&y<=2100))why.push('년도');if(!(m>=1&&m<=12))why.push('집행월');if(!(v>0))why.push('금액');
       const[b,exact]=matchBrand(String(g.g||''),String(g.c||''));if(!b)why.push('그룹(Brand)');
       if(why.length){bad.push([tag+r,why.join('·')+' 확인']);continue}
       const x={};['g','cat','c','per','t','reg','slot','unit','note'].forEach(k=>{if(g[k]!==undefined&&String(g[k]).trim()!=='')x[k]=g[k] instanceof Date?g[k].toISOString().slice(0,10):g[k]});
       if(!exact||nz(g.c)!==nz(b)){const key=(g.c||g.g||'')+' → '+b+(exact?'':' (그룹 대표)');guess.set(key,(guess.get(key)||0)+1)}
-      if(mk)x.md=mk;ok.push({y:Math.round(y),m:Math.round(m),b,n:mk?S.meta.media[mk]:String(g.n||'').trim(),v:Math.round(v*mult),x})}}
-    const L=S.man[tab],nm=INP[tab].name,tot=ok.reduce((s,o)=>s+o.v,0),fall=[...guess.keys()].filter(k=>k.endsWith('(그룹 대표)')).length;
+      ok.push({y:Math.round(y),m:Math.round(m),b,n:String(g.n||'').trim(),v:Math.round(v*mult),x})}}
+    const L=S.man[tab],nm=MAN[tab].name,tot=ok.reduce((s,o)=>s+o.v,0),fall=[...guess.keys()].filter(k=>k.endsWith('(그룹 대표)')).length;
     box.innerHTML=`<div class="oprev"><div class="oph"><b>${esc(file.name)}</b> · 정상 <b>${ok.length}건</b>(합계 ${won(tot)}) ${bad.length?`· <span style="color:var(--up)">오류 ${bad.length}건(빼고 반영)</span>`:''} · 단위 ${[...units].join('/')}${SH.length>1?` · 시트 ${SH.length}개(${SH.map(x=>esc(x.ws.name)).join(', ')})`:''}</div>
       ${guess.size?`<div class="opg"><span>계열사 자동 연결${fall?` · 그룹 대표로 넣은 ${fall}종은 올린 뒤 [수정]에서 바꿀 수 있어요`:''}</span>${[...guess].slice(0,12).map(([k,c])=>`<i${k.endsWith('(그룹 대표)')?' class="w"':''}>${esc(k)} ${c}건</i>`).join('')}${guess.size>12?`<i>외 ${guess.size-12}종</i>`:''}</div>`:''}
       ${bad.length?`<div class="opg"><span>오류 줄(엑셀 행 번호)</span>${bad.slice(0,12).map(([r,w])=>`<i class="w">${r}행 ${w}</i>`).join('')}${bad.length>12?`<i>외 ${bad.length-12}줄</i>`:''}</div>`:''}
       <div class="act" style="margin-top:10px"><button class="btn" id="pCan">취소</button>${ok.length?`<button class="btn" id="pRep" title="지금 목록 ${L.length}건을 엑셀 내용으로 바꿉니다">바꾸기 (지금 ${L.length}건 → ${ok.length}건)</button><button class="btn pri" id="pAdd">추가 (${ok.length}건)</button>`:''}</div></div>`;
     $('#pCan').onclick=()=>box.innerHTML='';
-    const fin=async(mode)=>{box.querySelectorAll('button').forEach(b=>b.disabled=true);const rows=ok.map(o=>rowOut(tab,Object.assign({id:newId()},o)));try{if(mode==='rep')await rpc('fin_replace',{code:getCode(),k:tab,rows});else await rpc('fin_save',{code:getCode(),rows})}catch(e){box.insertAdjacentHTML('beforeend',`<div style="color:var(--up);margin-top:8px">저장하지 못했습니다: ${esc(e.message)}</div>`);box.querySelectorAll('button').forEach(b=>b.disabled=false);return}await sbLoad();if(MAN[tab])S.med.add(tab);render();await openSet(tab);$('#oPrev').innerHTML=`<div class="oprev okd">${ok.length}건을 반영했습니다. 모든 그래프·표에 들어갔습니다.</div>`};
+    const fin=async(mode)=>{box.querySelectorAll('button').forEach(b=>b.disabled=true);const rows=ok.map(o=>rowOut(tab,Object.assign({id:newId()},o)));try{if(mode==='rep')await rpc('fin_replace',{code:getCode(),k:tab,rows});else await rpc('fin_save',{code:getCode(),rows})}catch(e){box.insertAdjacentHTML('beforeend',`<div style="color:var(--up);margin-top:8px">저장하지 못했습니다: ${esc(e.message)}</div>`);box.querySelectorAll('button').forEach(b=>b.disabled=false);return}await sbLoad();S.med.add(tab);render();await openSet(tab);$('#oPrev').innerHTML=`<div class="oprev okd">${ok.length}건을 반영했습니다. 모든 그래프·표에 들어갔습니다.</div>`};
     if(ok.length){$('#pAdd').onclick=()=>fin('add');$('#pRep').onclick=()=>fin('rep')}
   }catch(e){console.error(e);box.innerHTML=`<div class="oprev" style="color:var(--up)">엑셀을 읽지 못했습니다: ${esc(e.message)}</div>`}
 }
@@ -665,7 +690,8 @@ const IC={cal:ICO('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d=
   pdf:ICO('<path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M13.5 3v5.5H19"/><path d="M12 11.5v5.5M9.5 14.6l2.5 2.5 2.5-2.5"/>'),
   xl:ICO('<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M3.5 15h17M9.5 4v16"/>'),
   gear:ICO('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>')};
-function hdrSync(){const av=MO.filter(hasM),on=av.filter(m=>S.med.has(m));$('#medLb').textContent=on.length===av.length?'매체 전체':`매체 ${on.length}개`}
+const perShort=()=>multi()?`${S.ys}.${S.ms} ~ ${S.ye}.${S.me}`:`${S.ye}년 ${mTxt(S.ms,S.me)}`;
+function hdrSync(){const ly=S.years[S.years.length-1],df=S.ys===ly&&S.ye===ly&&S.ms===1&&S.me===closedRaw(ly);$('#perLb').textContent=df?'기간':perShort();$('#bPer').classList.toggle('on',!df);$('#bPer').title=df?'기간 선택':'적용된 기간: '+perTxt();const av=MO.filter(hasM),on=av.filter(m=>S.med.has(m));$('#medLb').textContent=on.length===av.length?'매체 전체':`매체 ${on.length}개`}
 function closePops(){document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'))}
 function openMed(){
   const dd=$('#ddM');if(dd.classList.contains('open')){closePops();return}closePops();
@@ -695,17 +721,72 @@ function openPer(){
     $('#pOk').onclick=()=>{Object.assign(S,{ys,ms,ye,me});closePops();render()}};
   draw();dd.classList.add('open');
 }
+/* ── 엑셀: 원본 데이터 + 받은 엑셀과 같은 서식의 요약·브랜드별 시트 ── */
+const XF={B:'하나2.0 B',L:'하나2.0 L',M:'하나2.0 M'},XNF='_-* #,##0.00_-;\\-* #,##0.00_-;_-* "-"??_-;_-@_-',XNF1='_-* #,##0.0_-;\\-* #,##0.0_-;_-* "-"_-;_-@_-';
+const xbd=(l,r,t,b,st)=>{const o={},s={style:st||'thin'};if(l)o.left=s;if(r)o.right=s;if(t)o.top=s;if(b)o.bottom=s;return o};
+const colL=n=>{let s='';while(n>0){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26)}return s};
+const xput=(ws,r,c,v,o={})=>{const x=ws.getCell(r,c);if(v!==undefined)x.value=v;x.font={name:o.f||XF.L,size:o.sz||10,bold:!!o.b,color:{argb:o.col||'FF000000'}};x.alignment={horizontal:o.h,vertical:'middle'};if(o.nf)x.numFmt=o.nf;if(o.fill)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:o.fill}};if(o.bd)x.border=o.bd;return x};
+const xlMedia=()=>{const on=m=>S.med.has(m)&&hasM(m),R=[];if(on('tv'))R.push(['지상파',['tv']]);if(on('catv'))R.push(['케이블 및 종편',['catv']]);if(on('radio'))R.push(['라디오',['radio']]);
+  const dg=['dvideo','dbanner'].filter(on);if(dg.length)R.push([dg.length===2?'디지털 동영상(배너 포함)':S.meta.media[dg[0]],dg]);['ooh','ott','news','mag'].forEach(m=>{if(on(m))R.push([S.meta.media[m],[m]])});return R};
+const xlBasis=()=>!S.med.has('news')&&!S.med.has('mag')?'신문, 잡지 제외 순수매체비 기준':'선택 매체 기준';
+const XNOTE='* Nielsen ADEX 모니터링 시스템 상 금액 기준으로 보너스 내역이 포함되어, 실집행 금액과 다를 수 있습니다.';
+const e8=v=>+(v/1e8).toFixed(6);
+function sheetBrand(wb,y){ // 브랜드 × 미디어 × 월 (받은 엑셀의 'OO년 신문, 잡지 제외 순수매체비' 시트와 같은 서식)
+  const mx=closedRaw(y),by=agg(perList(y,1,y,mx)),MR=xlMedia(),ws=wb.addWorksheet(`${String(y).slice(2)}년 브랜드별 월별`,{views:[{showGridLines:false,zoomScale:70}]});
+  ws.columns=[{width:2.1},{width:19},{width:22.1},...Array.from({length:12},()=>({width:13.4})),{width:20.1}];
+  const all=xbd(1,1,1,1),G1='FFF2F2F2',G2='FFD9D9D9';
+  ws.getRow(2).height=44.25;xput(ws,2,2,`주요 금융 브랜드별 ${y}년 1월~${mx}월 광고비 집행 규모 요약(${xlBasis()})`,{f:XF.B,sz:20,col:'FF009178'});
+  ws.getRow(3).height=22.2;xput(ws,3,2,XNOTE,{sz:16});xput(ws,4,16,'(단위 : 억 원/VAT 별도)',{sz:11,b:1,h:'right'});
+  ['브랜드','미디어',...Array.from({length:12},(_,i)=>(i+1)+'월'),'총합계'].forEach((t,i)=>xput(ws,5,2+i,t,{f:XF.M,col:'FFFFFFFF',fill:'FF7F7F7F',h:'center',bd:all}));ws.getRow(5).height=15.75;
+  let r=6;
+  Object.keys(S.meta.groups).forEach(g=>{
+    const bs=Object.keys(S.meta.brands).filter(b=>S.meta.brands[b].g===g&&by[b]&&by[b].t>0).sort((a,b)=>S.meta.brands[a].o-S.meta.brands[b].o||a.localeCompare(b));if(!bs.length)return;
+    const tr=[],gm=Array(12).fill(0);
+    bs.forEach(b=>{const r0=r,bm=Array(12).fill(0);
+      MR.forEach(([lab,keys],k)=>{xput(ws,r,3,lab,{bd:xbd(1,1,k===0,0)});let sm=0;
+        for(let m=1;m<=12;m++){const v=m<=mx?e8(keys.reduce((s,md)=>s+((by[b].mm[md]||[])[m-1]||0),0)):0;sm+=v;bm[m-1]+=v;xput(ws,r,3+m,v,{sz:11,nf:XNF,bd:xbd(1,1,k===0,0)})}
+        xput(ws,r,16,{formula:`SUM(D${r}:O${r})`,result:sm},{f:XF.M,nf:XNF,fill:G1,bd:xbd(1,1,k===0,0)});ws.getRow(r).height=15.75;r++});
+      xput(ws,r,3,'TOTAL',{f:XF.M,fill:G2,bd:xbd(1,1,0,1)});
+      for(let c=4;c<=16;c++){const L=colL(c);xput(ws,r,c,{formula:`SUM(${L}${r0}:${L}${r-1})`,result:c<16?bm[c-4]:bm.reduce((a,b)=>a+b,0)},{f:XF.M,nf:XNF,fill:G2,bd:xbd(1,1,0,1)})}
+      for(let q=r0;q<=r;q++)xput(ws,q,2,q===r0?b:undefined,{h:'center',bd:all});ws.mergeCells(r0,2,r,2);
+      bm.forEach((v,i)=>gm[i]+=v);ws.getRow(r).height=15.75;tr.push(r);r++});
+    xput(ws,r,2,gName(g)+' TOTAL',{f:XF.M,fill:G2,h:'center',bd:all});xput(ws,r,3,undefined,{f:XF.M,fill:G2,bd:all});ws.mergeCells(r,2,r,3);
+    for(let c=4;c<=16;c++){const L=colL(c);xput(ws,r,c,{formula:`SUM(${tr.map(t=>L+t).join(',')})`,result:c<16?gm[c-4]:gm.reduce((a,b)=>a+b,0)},{f:XF.M,nf:XNF,fill:G2,bd:all})}
+    ws.getRow(r).height=15.75;r+=2;
+  });
+}
+function sheetSummary(wb){ // 그룹 × 연도 요약 (받은 엑셀의 '4개년 요약' 표와 같은 서식 — 차트는 엑셀 파일에 넣지 못함)
+  const Y=S.years,n=Y.length,ly=Y[n-1],GY={};Y.forEach(y=>GY[y]=groupAgg(agg(perList(y,1,y,closedRaw(y)))));
+  const R=(S.cfg.core||Object.keys(S.meta.groups)).map(g=>{const v=Y.map(y=>e8(((GY[y][g]||{}).t)||0));return {g,v,t:v.reduce((a,b)=>a+b,0)}}).filter(o=>o.t>0).sort((a,b)=>b.t-a.t);
+  const ws=wb.addWorksheet(`${n}개년 요약`,{views:[{showGridLines:false,zoomScale:70}]}),C=3+n+1,all=xbd(1,1,1,1),own=R.find(o=>isOwn(o.g)),oi=R.indexOf(own);
+  ws.columns=[{width:2.1},{width:25.6},...Y.map(()=>({width:17.7})),{width:19.5},{width:21}];
+  ws.getRow(2).height=44.25;xput(ws,2,2,`주요 금융 브랜드별 ${Y[0]}년~${ly}년(${n}개년) 광고비 집행 규모 요약(${xlBasis()})`,{f:XF.B,sz:20,col:'FF009178'});
+  ws.getRow(3).height=24.9;xput(ws,3,2,XNOTE,{sz:16});ws.getRow(4).height=24.9;xput(ws,4,2,`* ${ly}년 ${closedRaw(ly)}월까지 업데이트된 내역입니다 (${S.cfg.updatedAt} 기준)`,{sz:16});
+  ws.getRow(5).height=30;xput(ws,5,C,'(단위 : 억 원/VAT 별도)',{sz:14,b:1,h:'right'});
+  ['구분',...Y.map(y=>y+'년'),`${n}개년 TOTAL`,own?gName(own.g)+' 대비':'비중'].forEach((t,i)=>xput(ws,6,2+i,t,{f:XF.M,sz:14,col:'FFFFFFFF',fill:'FF7F7F7F',h:'center',bd:all}));ws.getRow(6).height=23.1;
+  R.forEach((o,i)=>{const r=7+i,me=o===own,tk={style:'medium',color:{argb:'FF009178'}},bd=c=>{const b=xbd(1,1,1,1);if(me){b.top=tk;b.bottom=tk;if(c===2)b.left=tk;if(c===C)b.right=tk}return b};
+    ws.getRow(r).height=36;xput(ws,r,2,gName(o.g),{sz:14,fill:'FFF2F2F2',h:'center',bd:bd(2)});
+    o.v.forEach((v,j)=>xput(ws,r,3+j,v,{sz:14,nf:XNF1,bd:bd(3+j)}));
+    xput(ws,r,C-1,{formula:`SUM(${colL(3)}${r}:${colL(2+n)}${r})`,result:o.t},{f:XF.M,sz:14,nf:XNF1,bd:bd(C-1)});
+    xput(ws,r,C,own?{formula:`${colL(C-1)}${r}/$${colL(C-1)}$${7+oi}`,result:o.t/own.t}:null,{sz:14,nf:'0.00%',bd:bd(C)})});
+  const rr=8+R.length;ws.getRow(rr).height=46.35;xput(ws,rr,2,`* ${Y[0]}년~${ly}년(${n}개년) 광고비 집행 규모, ${xlBasis()}으로 비교 시 ${R.map(o=>gName(o.g)).join(' > ')} 순으로 나타났습니다.`,{f:XF.B,sz:15});
+}
 async function exportRaw(btn){
   const old=btn.innerHTML;btn.innerHTML='만드는 중…';btn.disabled=true;
-  try{await needXL();const wb=new ExcelJS.Workbook();wb.creator='SM C&C Media3';const raw=[];
-    rows().forEach(([y,m,b,md,v,src])=>{const br=S.meta.brands[b];if(!br)return;const k=src===1?1:adjOf(y,md,b);raw.push({v:[y,m,gName(br.g),b,br.type,S.meta.media[md],['조사','실광고비','직접 입력'][src||0],Math.round(v),k,Math.round(v*k)],o:MO.indexOf(md)})});
-    raw.sort((a,b)=>a.v[0]-b.v[0]||a.v[1]-b.v[1]||a.v[2].localeCompare(b.v[2])||a.v[3].localeCompare(b.v[3])||a.o-b.o);
-    writeSheet(wb,{name:'원본 데이터',title:'경쟁사 광고비 원본 데이터 (월 · 계열사 · 매체)',sub:`금액(원) × 보정치(자사 추가 보정 포함, 실광고비는 100%) = 적용 금액(원) · 전체 기간 · 전체 매체 · ${S.cfg.updatedAt} 기준`,freezeRow:4,
-      cols:[{h:'연도',w:8,al:'center'},{h:'월',w:6,al:'center'},{h:'금융그룹',w:16},{h:'계열사',w:22},{h:'유형',w:10,al:'center'},{h:'매체',w:14,al:'center'},{h:'출처',w:10,al:'center'},{h:'금액(원)',w:17,fmt:'#,##0'},{h:'보정치',w:9,fmt:'0%'},{h:'적용 금액(원)',w:17,fmt:'#,##0',bold:true}],rows:raw});
-    const ws=wb.getWorksheet('원본 데이터');ws.autoFilter={from:{row:4,column:1},to:{row:4,column:10}};
+  try{await needXL();const wb=buildXL();
     const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:XLTYPE}));a.download=`경쟁사_광고비_원본데이터_${S.cfg.updatedAt}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
   }catch(e){console.error(e);btn.innerHTML='다시 시도';btn.disabled=false;return}
   btn.innerHTML=old;btn.disabled=false;
+}
+function buildXL(){
+  const wb=new ExcelJS.Workbook();wb.creator='SM C&C Media3';const raw=[];
+  rows().forEach(([y,m,b,md,v])=>{const br=S.meta.brands[b];if(!br)return;const k=adjOf(y,md,b);raw.push({v:[y,m,gName(br.g),b,br.type,S.meta.media[md],Math.round(v),k,Math.round(v*k)],o:MO.indexOf(md)})});
+  raw.sort((a,b)=>a.v[0]-b.v[0]||a.v[1]-b.v[1]||a.v[2].localeCompare(b.v[2])||a.v[3].localeCompare(b.v[3])||a.o-b.o);
+  writeSheet(wb,{name:'원본 데이터',title:'경쟁사 광고비 원본 데이터 (월 · 계열사 · 매체)',sub:`조사 금액(원) × 보정치 = 적용 금액(원) · 전체 기간 · 전체 매체 · ${S.cfg.updatedAt} 기준`,freezeRow:4,
+    cols:[{h:'연도',w:8,al:'center'},{h:'월',w:6,al:'center'},{h:'금융그룹',w:16},{h:'계열사',w:22},{h:'유형',w:10,al:'center'},{h:'매체',w:14,al:'center'},{h:'조사 금액(원)',w:17,fmt:'#,##0'},{h:'보정치',w:9,fmt:'0%'},{h:'적용 금액(원)',w:17,fmt:'#,##0',bold:true}],rows:raw});
+  wb.getWorksheet('원본 데이터').autoFilter={from:{row:4,column:1},to:{row:4,column:9}};
+  sheetSummary(wb);for(let y=S.ye;y>=S.ys;y--)sheetBrand(wb,y); // 요약 + 보고 있는 기간의 연도별 브랜드 시트(선택한 매체 기준)
+  return wb;
 }
 /* ── PDF 내보내기: 하나 템플릿 16:9(1280×720) — 표지 · 본문 · E.O.D. 기간은 화면에서 보고 있는 그대로 ── */
 const PV={order:['sum','dn','tb'],on:{cover:1,sum:1,dn:1,tb:1,eod:1}};
@@ -748,15 +829,15 @@ function pvBuild(){
   if(!PV.med.size){box.innerHTML='<div class="oprev" style="margin-top:40px">매체를 하나 이상 선택해 주세요.</div>';$('#pvInfo').innerHTML=`<b>${esc(title)}</b>매체를 선택해 주세요`;go.disabled=true;return}
   go.disabled=false;TH=GREEN;
   const perS=perTxt(),meds=MO.filter(m=>S.med.has(m)&&hasM(m)).map(m=>S.meta.media[m]).join(' · ');
-  const srcA=`Nielsen ADEX 데이터 기반${['ooh','ott'].some(m=>S.med.has(m)&&hasM(m))?' · 옥외·OTT는 집행 내역 집계':''}${realBrands().length?' · '+realBrands().map(esc).join('·')+'는 실집행 금액':''} · 포함 매체: ${meds} · 단위 억원(VAT 별도)`,P=[];
+  const srcA=`Nielsen ADEX 데이터 기반${['ooh','ott'].some(m=>S.med.has(m)&&hasM(m))?' · 옥외·OTT는 집행 내역 집계':''} · 포함 매체: ${meds} · 단위 억 원(VAT 별도)`,P=[];
   const SEC={
-   sum(){const N=S.rank.length||1,tot=S.rank.reduce((s,g)=>s+S.G[g].t,0),pt=Object.values(S.PG).reduce((s,o)=>s+o.t,0),h=S.G.hana,hr=S.rank.indexOf('hana')+1;
-    P.push({t:'[ 광고비 ]&nbsp; 요약',src:srcA,lead:`${perS} 주요 금융그룹 ${N}곳의 광고비 합계는 <b>${won(tot)}</b>${pt?` (${prevLb()} 대비 ${tot>=pt?'▲':'▼'} ${Math.abs(pct(tot,pt))}%)`:''}${h&&hr?` · 하나금융그룹은 <b>${won(h.t)}</b>, ${N}곳 중 ${hr}위`:''}`,
+   sum(){const N=S.rk.length||1,tot=S.rk.reduce((s,g)=>s+S.G[g].t,0),pt=S.rk.reduce((s,g)=>s+((S.PG[g]||{}).t||0),0),h=S.G.hana,hr=S.rk.indexOf('hana')+1;
+    P.push({t:'[ 광고비 ]&nbsp; 요약',src:srcA,lead:`${perS} ${S.cfg.core?N+'대':'주요'} 금융그룹의 광고비 합계는 <b>${won(tot)}</b>${pt?` (${prevLb()} 대비 ${tot>=pt?'▲':'▼'} ${Math.abs(pct(tot,pt))}%)`:''}${h&&hr?` · 하나금융그룹은 <b>${won(h.t)}</b>, ${N}곳 중 ${hr}위`:''}`,
      h:`<div class="pg-sum">${kpis(3)}<div class="row1">
       <div><div class="ct"><h2>금융그룹 광고비 순위</h2><span class="d2">${perS} · 막대 색 = 매체 구성</span></div><div class="card pad">${leader()}<div style="margin-top:10px">${legendMedia()}</div></div></div>
       <div><div class="ct"><h2>${trendTitle()}</h2><span class="d2">${trendSub()} · 꼬리표 = 연평균</span></div><div class="card pad"><div class="legend pvLeg"></div><div class="trendW pvTrend"></div></div></div></div></div>`})},
-   dn(){const gs=ownFirst(S.rank),{a,tot}=typeAgg();for(let i=0;i<gs.length;i+=4){const c=gs.slice(i,i+4);P.push({t:'[ 광고비 ]&nbsp; 그룹별 계열사 유형 구성',src:srcA,lead:`${perS} 전체 그룹 합계 기준 유형별 비중은 ${a.slice(0,4).map(([k,v])=>`${esc(k)} <b>${Math.round(v/tot*100)}%</b>`).join(' · ')} 순`,h:`<div class="pg-dn">${c.map(g=>`<div class="card dn">${donut3d(g,'p')}</div>`).join('')}${c.length<4?typeSum():''}</div>`})}
-    if(gs.length%4===0)P.push({t:'[ 광고비 ]&nbsp; 유형별 구성 비교',src:srcA,lead:`${perS} 전체 그룹 합계와 하나금융그룹의 계열사 유형별 비중 비교`,h:`<div class="pg-dn one">${typeSum(1)}</div>`})},
+   dn(){const {a,tot}=typeAgg(),it=dnList().map(g=>`<div class="card dn">${donut3d(g,'p')}</div>`).concat([typeSum(),bankBar('dn')]);
+    for(let i=0;i<it.length;i+=4)P.push({t:'[ 광고비 ]&nbsp; 그룹별 계열사 유형 구성',src:srcA,lead:`${perS} 전체 그룹 합계 기준 유형별 비중은 ${a.slice(0,4).map(([k,v])=>`${esc(k)} <b>${Math.round(v/tot*100)}%</b>`).join(' · ')} 순`,h:`<div class="pg-dn">${it.slice(i,i+4).join('')}</div>`})},
    tb(){const CAP=20,TM=tableModel(),rc=x=>x.bs.length+1,tot=TM.reduce((s,x)=>s+rc(x),0),np=Math.max(1,Math.ceil(tot/CAP)),tg=tot/np;let cur=[],n=0;const out=[];
     TM.forEach(x=>{const k=rc(x);if(cur.length&&(n+k>CAP||(n>=tg-1&&out.length<np-1))){out.push(cur);cur=[];n=0}cur.push(x);n+=k});if(cur.length)out.push(cur);
     out.forEach(c=>{const r=c.reduce((s,x)=>s+rc(x),0),rp=Math.max(3.5,Math.min(8,((462/r)-15.5)/2));P.push({t:`[ 광고비 ]&nbsp; 계열사 × ${heatUnit()}`,src:srcA,lead:`${perS} 계열사별 ${heatUnit()} 광고비 · 색이 진할수록 많이 집행 · 오른쪽 막대는 매체 비중`,h:`<div class="ct"><span class="r">${legendMedia()}</span></div><div class="card pg-tb${heatCols().length>12?' dense':''}" style="--rp:${rp.toFixed(1)}px">${heatTable(c,1)}</div>`})})}};
@@ -774,19 +855,19 @@ addEventListener('resize',pvFit);
 /* ── 설정 ── */
 async function openSet(tab,keep){
   if(!keep){await sbLoad();render();if(getCode()&&S.unlocked==null){try{S.unlocked=!!(await rpc('fin_ok',{code:getCode()}))}catch(e){S.unlocked=false}if(!S.unlocked)setCode('')}if(S.codeSet==null){try{S.codeSet=!!(await rpc('fin_code_set',{}))}catch(e){S.codeSet=true}}}
-  const ys=S.years;let h=`<div class="md-h"><h3>설정</h3><div class="tabs"><button data-t="adj" class="${tab==='adj'?'on':''}">매체별 보정치</button>${Object.keys(INP).map(k=>`<button data-t="${k}" class="${tab===k?'on':''}">${INP[k].tab||INP[k].name+' 광고비 입력'}</button>`).join('')}</div><button class="x" aria-label="닫기">×</button></div><div class="md-b">`;
+  const ys=S.years;let h=`<div class="md-h"><h3>설정</h3><div class="tabs"><button data-t="adj" class="${tab==='adj'?'on':''}">매체별 보정치</button>${Object.keys(MAN).map(k=>`<button data-t="${k}" class="${tab===k?'on':''}">${MAN[k].name} 광고비 입력</button>`).join('')}</div><button class="x" aria-label="닫기">×</button></div><div class="md-b">`;
   const lk=!S.unlocked,dis=lk?' disabled':'';
   h+=S.sbErr?`<div class="oprev" style="color:var(--up)">${S.sbErr}</div>`:'';
   h+=lk?`<div class="olock"><b>${S.codeSet?'수정하려면 팀 코드를 입력하세요':'처음 사용 — 팀 수정 코드를 정해 주세요'}</b><span>${S.codeSet?'보기는 누구나 됩니다. 코드는 이 브라우저에 기억됩니다.':'4자 이상. 정한 코드를 팀원에게 알려 주세요. 한 번 정하면 화면에서 바꿀 수 없습니다.'}</span><input class="fin" id="cIn" type="password" autocomplete="off" placeholder="팀 코드"><button class="btn pri" id="cGo">${S.codeSet?'확인':'코드 정하기'}</button><em id="cMsg"></em></div>`
-      :`<div class="olock on"><b>공용 데이터 수정 중</b><span>고친 내용은 바로 저장되어 팀원 모두에게 반영됩니다.</span><button class="btn" id="cRe">새로고침</button><button class="btn" id="cOut">잠그기</button></div>`;
+      :`<div class="olock on"><b>공용 데이터 수정 중</b><span>고친 내용은 바로 저장되어 팀원 모두에게 반영됩니다.</span><button class="btn" id="cRe">새로고침</button><button class="btn" id="cOut" title="이 브라우저에 기억된 팀 코드를 지우고 잠금 화면으로">잠그기</button></div>`;
   if(tab==='adj'){
     if(S.localAdj)h+=`<div class="oprev">지금 보이는 값은 <b>이 브라우저에만</b> 저장해 둔 설정입니다. [모두에게 적용]을 누르면 공용으로 저장되어 모든 컴퓨터에서 똑같이 적용됩니다.</div>`;
     h+=`<table class="adjT"><thead><tr><th style="text-align:left">매체</th>${ys.map(y=>`<th>${y}년</th>`).join('')}</tr></thead><tbody>${MO.map(m=>`<tr><td class="l"><i style="background:${MC[m]}"></i>${S.meta.media[m]}${MDESC[m]?`<small>${MDESC[m]}</small>`:''}</td>${ys.map(y=>`<td style="text-align:center"><input class="pin" inputmode="decimal" data-m="${m}" data-y="${y}" value="${S.adj[y][m]}"${dis}> %</td>`).join('')}</tr>`).join('')}</tbody></table>
-    ${S.own?`<div class="ownr"><b>${esc(gName(S.own.g))}(자사) 추가 보정</b><span><input class="pin" id="sOwn" inputmode="decimal" value="${S.own.pct}"${dis}> %</span><small>${S.own.from}년부터 · ${S.own.media.map(m=>S.meta.media[m]).join('·')}에 한 번 더 곱함 (신문·잡지·옥외·OTT 제외)</small></div>`:''}
-    <p class="hint">화면 금액 = 조사 금액 × 보정치. 연도마다 다르게 넣을 수 있습니다. 기본값: 모든 매체 100%(아덱스 금액 그대로)${S.own?` · ${esc(gName(S.own.g))}만 ${S.own.from}년부터 방송·디지털 ${S.cfg.own.pct}%`:''} — 처음 받은 엑셀과 같은 기준.<br>이 설정은 공용으로 저장되어 누가 어느 컴퓨터로 접속해도 똑같이 적용됩니다(수정은 팀 코드 필요). 원본 조사 금액은 바뀌지 않습니다.</p>
+    <div class="ownr"><b>공보비 제외 조건</b><span>리서치애드 PC 광고 가운데 가로 <input class="pin" id="gbW" inputmode="numeric" value="${S.gb?S.gb.w:''}"${dis}> px 이하 그리고 세로 <input class="pin" id="gbH" inputmode="numeric" value="${S.gb?S.gb.h:''}"${dis}> px 이하</span><small>두 조건을 모두 만족하는 PC 광고비는 공보비로 보고 원본 데이터에서 뺍니다(둘 다 비우면 빼지 않음). 조건을 바꾸면 다음 리서치애드 데이터 업데이트 때 원본에 반영됩니다.</small></div>
+    <p class="hint">화면 금액 = 조사 금액 × 보정치. 연도마다 다르게 넣을 수 있습니다. 기본값: 모든 매체 100%(조사 금액 그대로). 자사와 경쟁사에 같은 보정치를 씁니다.<br>이 설정은 공용으로 저장되어 누가 어느 컴퓨터로 접속해도 똑같이 적용됩니다. 원본 조사 금액은 바뀌지 않습니다.</p>
     <div class="act"><em id="sMsg" style="font-style:normal;color:var(--up);font-size:12px;margin-right:auto"></em><button class="btn" id="sCopy"${dis}>${ys[ys.length-1]}년 값을 모든 연도에</button><button class="btn" id="sR"${dis}>기본값</button><button class="btn pri" id="sS"${dis}>모두에게 적용</button></div>`;
   }else{
-    const L=S.man[tab],nm=INP[tab].name,real=tab==='real',mdopt=REALMD.map(m=>`<option value="${m}">${S.meta.media[m]}</option>`).join('');
+    const L=S.man[tab],nm=MAN[tab].name,ott=tab==='ott';
     const gs=ownFirst(Object.keys(S.meta.groups));
     const bopt=gs.map(g=>`<optgroup label="${esc(gName(g))}">${Object.keys(S.meta.brands).filter(b=>S.meta.brands[b].g===g).sort((a,b)=>S.meta.brands[a].o-S.meta.brands[b].o||a.localeCompare(b)).map(b=>`<option>${esc(b)}</option>`).join('')}</optgroup>`).join('');
     const yl=[...new Set(ys.concat(L.map(o=>o.y)))].sort().reverse(),yopt=yl.map(y=>`<option>${y}</option>`).join(''),mopt=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}월</option>`).join('');
@@ -795,11 +876,10 @@ async function openSet(tab,keep){
       <button class="btn" id="oTpl">템플릿</button><label class="btn pri${lk?' off':''}" id="oUpL">엑셀 업로드<input type="file" id="oUp" accept=".xlsx" hidden${dis}></label></div>
     <div id="oPrev"></div>
     <div class="olbar"><span id="oSum"></span><span class="olf"><input class="fin" id="oQ" placeholder="검색 (광고주·매체)"><select class="fin" id="oFy"><option value="">전체 연도</option>${yl.map(y=>`<option>${y}</option>`).join('')}</select>${lk?'':'<button class="btn" id="oDelSel" disabled>선택 삭제</button>'}</span></div>
-    <div class="olist ed${lk?' lk':''}">${L.length?`<table><thead><tr><th style="width:34px">${lk?'':'<input type="checkbox" id="oAll" aria-label="전체 선택">'}</th><th style="width:84px">연도</th><th style="width:74px">월</th><th class="l">광고주</th><th class="l">${real?'매체':'매체 이름'}</th><th style="width:130px">${real?'실광고비(원)':'광고비(원)'}</th><th style="width:64px"></th></tr></thead><tbody>${ord.map(i=>{const o=L[i],x=o.x||{},sub=[x.per,x.t,x.reg,x.slot&&x.slot+'구좌'].filter(Boolean).join(' · ');return `<tr data-i="${i}" data-q="${esc((o.b+' '+(o.n||'')+' '+(x.c||'')+' '+(x.p||'')).toLowerCase())}" data-y="${o.y}"><td style="text-align:center">${lk?'':'<input type="checkbox" class="oChk">'}</td>
+    <div class="olist ed${lk?' lk':''}">${L.length?`<table><thead><tr><th style="width:34px">${lk?'':'<input type="checkbox" id="oAll" aria-label="전체 선택">'}</th><th style="width:84px">연도</th><th style="width:74px">월</th><th class="l">광고주</th><th class="l">매체 이름</th><th style="width:130px">광고비(원)</th><th style="width:64px"></th></tr></thead><tbody>${ord.map(i=>{const o=L[i],x=o.x||{},sub=[x.per,x.t,x.reg,x.slot&&x.slot+'구좌'].filter(Boolean).join(' · ');return `<tr data-i="${i}" data-q="${esc((o.b+' '+(o.n||'')+' '+(x.c||'')+' '+(x.p||'')).toLowerCase())}" data-y="${o.y}"><td style="text-align:center">${lk?'':'<input type="checkbox" class="oChk">'}</td>
       <td><select class="ce" data-f="y"${dis}>${yopt}</select></td><td><select class="ce" data-f="m"${dis}>${mopt}</select></td><td><select class="ce" data-f="b"${dis}>${bopt}</select></td>
-      <td>${real?`<select class="ce" data-f="md"${dis}>${mdopt}</select>`:`<input class="ce" data-f="n"${dis} value="${esc(o.n||'')}"${sub?` title="${esc(sub)}"`:''}>`}</td>
-      <td><input class="ce n" data-f="v"${dis} inputmode="numeric" value="${o.v.toLocaleString()}"></td><td class="oact">${lk?'':`<button data-del="${i}">삭제</button>`}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty">입력한 ${real?'실광고비':nm+' 광고비'}가 없습니다.</div>`}</div>
-    ${real?'<p class="hint" style="margin-top:10px"><b>실광고비를 넣은 계열사·월은 조사 금액(아덱스·리서치애드) 대신 이 금액만 씁니다.</b> 보정치는 곱하지 않습니다. 그 달에 집행한 매체를 모두 넣어 주세요 — 넣지 않은 매체는 0으로 봅니다. 줄을 지우면 그 달은 다시 조사 금액으로 돌아갑니다. 옥외·OTT는 각 탭에서 입력합니다.</p>':''}
+      <td><input class="ce" data-f="n"${dis} value="${esc(o.n||'')}"${sub?` title="${esc(sub)}"`:''}></td>
+      <td><input class="ce n" data-f="v"${dis} inputmode="numeric" value="${o.v.toLocaleString()}"></td><td class="oact">${lk?'':`<button data-del="${i}">삭제</button>`}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty">입력한 ${nm} 광고비가 없습니다.</div>`}</div>
     <p class="hint">목록 칸을 바로 고치면 공용 저장소에 저장되어 팀원 모두의 그래프·표에 반영됩니다(다른 사람이 고친 내용은 [새로고침]). 템플릿의 금액 단위는 <b>천원</b>(gross, VAT 별도)입니다.</p>`;
   }
   $('#mdS').innerHTML=h+'</div>';
@@ -809,28 +889,27 @@ async function openSet(tab,keep){
       try{if(!S.codeSet){await rpc('fin_set_code',{code:c});S.codeSet=true}const ok=await rpc('fin_ok',{code:c});if(!ok)throw new Error('팀 코드가 맞지 않습니다');setCode(c);S.unlocked=true;await openSet(tab,1)}
       catch(e){$('#cMsg').textContent=e.message;$('#cGo').disabled=false}};
     $('#cGo').onclick=go;$('#cIn').onkeydown=e=>{if(e.key==='Enter')go()}}
-  if($('#cOut'))$('#cOut').onclick=()=>{setCode('');S.unlocked=false;openSet(tab,1)};
+  if($('#cOut'))$('#cOut').onclick=()=>{setCode('');location.reload()};
   if($('#cRe'))$('#cRe').onclick=()=>openSet(tab);
   if(tab==='adj'){
     const ins=[...document.querySelectorAll('#mdS .pin[data-m]')];
-    const saveAdj=async btn=>{btn.disabled=true;$('#sMsg').textContent='저장 중…';try{await rpc('fin_save',{code:getCode(),rows:[{id:'cfg-adj',kind:'cfg',y:2000,m:1,b:'-',n:'보정치',v:0,x:{adj:S.adj,own:S.own?S.own.pct:null}}]});S.shared={adj:JSON.parse(JSON.stringify(S.adj)),own:S.own?S.own.pct:null};S.localAdj=false;try{localStorage.removeItem(LS)}catch(e){}$('#ovS').classList.remove('on');render()}catch(e){applyAdj();btn.disabled=false;$('#sMsg').textContent='저장 실패: '+e.message}};
+    const saveAdj=async btn=>{btn.disabled=true;$('#sMsg').textContent='저장 중…';const x={adj:S.adj,gb:S.gb};try{await rpc('fin_save',{code:getCode(),rows:[{id:'cfg-adj',kind:'cfg',y:2000,m:1,b:'-',n:'보정치',v:0,x}]});S.shared=JSON.parse(JSON.stringify(x));S.localAdj=false;try{localStorage.removeItem(LS)}catch(e){}$('#ovS').classList.remove('on');render()}catch(e){applyAdj();btn.disabled=false;$('#sMsg').textContent='저장 실패: '+e.message}};
     $('#sCopy').onclick=()=>{const ly=ys[ys.length-1];MO.forEach(m=>{const v=$(`#mdS .pin[data-m="${m}"][data-y="${ly}"]`).value;ins.filter(i=>i.dataset.m===m).forEach(i=>i.value=v)})};
-    $('#sR').onclick=()=>{ys.forEach(y=>S.adj[y]=Object.assign({},S.cfg.adjDefault,(S.cfg.adj||{})[y]));if(S.own)S.own.pct=S.cfg.own.pct;saveAdj($('#sR'))};
-    $('#sS').onclick=()=>{ins.forEach(i=>{const n=parseFloat(i.value);if(n>=0)S.adj[i.dataset.y][i.dataset.m]=n});if(S.own){const n=parseFloat($('#sOwn').value);if(n>=0)S.own.pct=n}saveAdj($('#sS'))};
+    $('#sR').onclick=()=>{ys.forEach(y=>S.adj[y]=Object.assign({},S.cfg.adjDefault,(S.cfg.adj||{})[y]));saveAdj($('#sR'))};
+    $('#sS').onclick=()=>{ins.forEach(i=>{const n=parseFloat(i.value);if(n>=0)S.adj[i.dataset.y][i.dataset.m]=n});const gw=parseInt($('#gbW').value),gh=parseInt($('#gbH').value);S.gb=gw>0&&gh>0?{w:gw,h:gh}:null;saveAdj($('#sS'))};
   }else{
-    const L=S.man[tab],real=tab==='real',fmt=el=>{const n=el.value.replace(/[^0-9]/g,'');el.value=n?Number(n).toLocaleString():''};
+    const L=S.man[tab],oV=$('#oV'),fmt=el=>{const n=el.value.replace(/[^0-9]/g,'');el.value=n?Number(n).toLocaleString():''};
     const msg=(t,bad)=>{const s=$('#oSt');if(s){s.textContent=t;s.className=bad?'bad':''}};
     const sum=()=>{const vis=[...document.querySelectorAll('#mdS .olist tbody tr')].filter(r=>r.style.display!=='none');const t=vis.reduce((s,r)=>s+(L[+r.dataset.i]||{v:0}).v,0);$('#oSum').innerHTML=`${vis.length<L.length?`표시 ${vis.length} / `:''}전체 ${L.length}건 · 합계 ${won(vis.length<L.length?t:L.reduce((s,o)=>s+o.v,0))} <em id="oSt"></em>`};
     const after=async()=>{await sbLoad();render();await openSet(tab,1)};
     document.querySelectorAll('#mdS .olist tbody tr').forEach(tr=>{const o=L[+tr.dataset.i];
-      tr.querySelector('[data-f=y]').value=o.y;tr.querySelector('[data-f=m]').value=o.m;tr.querySelector('[data-f=b]').value=o.b;if(real)tr.querySelector('[data-f=md]').value=(o.x||{}).md;
+      tr.querySelector('[data-f=y]').value=o.y;tr.querySelector('[data-f=m]').value=o.m;tr.querySelector('[data-f=b]').value=o.b;
       tr.querySelectorAll('.ce').forEach(el=>{const f=el.dataset.f;if(f==='v')el.oninput=()=>fmt(el);
-        el.onchange=async()=>{let ch;if(f==='v'){const v=Number(el.value.replace(/[^0-9]/g,''));if(!v&&!(real&&el.value.trim()!=='')){el.value=o.v.toLocaleString();return}ch={v}}
-          else if(f==='md')ch={n:S.meta.media[el.value],x:Object.assign({},o.x,{md:el.value})};
+        el.onchange=async()=>{let ch;if(f==='v'){const v=Number(el.value.replace(/[^0-9]/g,''));if(!v){el.value=o.v.toLocaleString();return}ch={v}}
           else if(f==='y'||f==='m')ch={[f]:+el.value};else if(f==='p')ch={x:Object.assign({},o.x,{p:el.value.trim()})};else ch={[f]:f==='n'?el.value.trim():el.value};
           const nw=Object.assign({},o,ch);msg('저장 중…');tr.classList.add('busy');
           try{await rpc('fin_save',{code:getCode(),rows:[rowOut(tab,nw)]});Object.assign(o,ch);render();sum();msg('저장됨');tr.classList.remove('sv');void tr.offsetWidth;tr.classList.add('sv')}
-          catch(e){msg('저장 실패: '+e.message,1);if(f==='v')el.value=o.v.toLocaleString();else if(f==='md')el.value=(o.x||{}).md;else if(f==='p')el.value=(o.x||{}).p||'';else el.value=o[f]}
+          catch(e){msg('저장 실패: '+e.message,1);if(f==='v')el.value=o.v.toLocaleString();else if(f==='p')el.value=(o.x||{}).p||'';else el.value=o[f]}
           tr.classList.remove('busy')}})});
     const del=async ids=>{msg('삭제 중…');try{await rpc('fin_delete',{code:getCode(),ids});await after()}catch(e){msg('삭제 실패: '+e.message,1)}};
     document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>del([L[+b.dataset.del].id]));
