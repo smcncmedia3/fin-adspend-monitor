@@ -888,6 +888,7 @@ async function exportRaw(btn){
 function buildXL(){
   const wb=new ExcelJS.Workbook();wb.creator='SM C&C Media3';wb.calcProperties={fullCalcOnLoad:true};const raw=[];
   rows().forEach(([y,m,b,md,v])=>{const br=S.meta.brands[b];if(!br)return;const k=adjOf(y,md,b);raw.push({v:[y,m,gName(br.g),b,br.type,S.meta.media[md],Math.round(v),k,Math.round(v*k)],o:MO.indexOf(md)})});
+  (S.pc||[]).forEach(([y,m,b,z,v])=>{if(!isGb(z))return;const br=S.meta.brands[b];if(!br)return;raw.push({v:[y,m,gName(br.g),b,br.type,'디지털 배너_공보비',Math.round(v),0,0],o:MO.indexOf('dbanner')+.5})});
   raw.sort((a,b)=>a.v[0]-b.v[0]||a.v[1]-b.v[1]||a.v[2].localeCompare(b.v[2])||a.v[3].localeCompare(b.v[3])||a.o-b.o);
   const rawSheet=()=>{writeSheet(wb,{name:'raw data',title:'경쟁사 광고비 원본 데이터 (월 · 관계사 · 매체)',sub:`조사 금액(원) × 보정치 = 적용 금액(원) · 전체 기간 · 전체 매체 · ${S.cfg.updatedAt} 기준`,freezeRow:4,
     cols:[{h:'연도',w:8,al:'center'},{h:'월',w:6,al:'center'},{h:'금융그룹',w:16},{h:'관계사',w:22},{h:'유형',w:10,al:'center'},{h:'매체',w:14,al:'center'},{h:'조사 금액(원)',w:17,fmt:'#,##0'},{h:'보정치',w:9,fmt:'0%'},{h:'적용 금액(원)',w:17,fmt:'#,##0',bold:true}],rows:raw});
