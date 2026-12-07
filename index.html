@@ -446,7 +446,7 @@ function render(){
   rank.forEach(g=>{const o=G[g];AVG.t+=o.t/NA;for(const k in o.types){AVG.types[k]=(AVG.types[k]||0)+o.types[k]/NA;const tm=AVG.tmd[k]||(AVG.tmd[k]={});for(const m in o.tmd[k])tm[m]=(tm[m]||0)+o.tmd[k][m]/NA}});
   Object.assign(S,{by,G,PG,rank,rk,AVG,gcol,P});
   $('#app').innerHTML=ctxLine()+kpis()+row1()+donutSec()+tableSec()+`<div class="foot">· 신문·잡지는 공보비용이 합산된 금액이라 기본 화면에서는 빼고 봅니다(위쪽 매체 선택에서 포함). 순위·추이·주요 지표는 5대 금융그룹만 비교합니다. 추이는 한 해만 볼 때 모든 연도를 함께 보여 주며, 일부 월만 고르면 모든 연도를 같은 월 구간으로 비교합니다.
-   <span class="src">출처 · Nielsen ADEX(지상파·케이블·종편·라디오·신문·잡지, 닐슨추정보너스율) · 디지털 동영상·배너(PC+MO)는 리서치애드 — 연동 전까지 임시로 아덱스 디지털 금액 · 옥외·OTT는 집행 내역 직접 입력 · 화면 금액 = 조사 금액 × 연도·매체별 보정치(설정)${S.gb?` · 공보비 제외 조건: PC 광고 가로 ${S.gb.w}px 이하·세로 ${S.gb.h}px 이하(리서치애드 반영 시 적용)`:''} · 단위 억 원(VAT 별도) · ${esc(S.cfg.updatedAt)} 업데이트</span></div>`;
+   <span class="src">출처 · Nielsen ADEX(지상파·케이블·종편·라디오·신문·잡지, 닐슨추정보너스율) · 디지털 동영상·배너(PC+MO)는 리서치애드 — 연동 전까지 임시로 아덱스 디지털 금액 · 옥외·OTT는 집행 내역 직접 입력 · 화면 금액 = 조사 금액 × 연도·매체별 보정치(설정)${S.gb?` · PC 디지털 공보비 제외 조건: PC 광고 가로 ${S.gb.w}px 이하·세로 ${S.gb.h}px 이하(리서치애드 반영 시 적용)`:''} · 단위 억 원(VAT 별도) · ${esc(S.cfg.updatedAt)} 업데이트</span></div>`;
   bind();drawTrend();shelfNav();document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px');
 }
 /* 상단 카드 */
@@ -512,25 +512,19 @@ function drawTrend(box=$('#trendW'),leg=$('#yLeg'),FW,FH){
 /* 도넛 진열대 — 그룹별 계열사 유형 구성 */
 function donutSec(){
   const gs=dnList();
-  return `<div class="ct"><h2>그룹별 계열사 유형 구성</h2><span class="d2">${perTxt()} · 카드·증권·보험 등 계열사 유형별 광고비 · 전체 평균은 자사 포함 ${S.AVG.n}개 그룹</span></div>
-  <div class="shelf" style="margin-bottom:13px"><button class="nav l" data-dir="-1" aria-label="이전">‹</button><div class="track" id="track">${gs.map(g=>`<div class="card dn">${donut3d(g)}</div>`).join('')}</div><button class="nav r" data-dir="1" aria-label="다음">›</button></div>${bankBar()}`;
+  return `<div class="ct"><h2>그룹별 계열사 유형 구성</h2><span class="d2">${perTxt()} · 카드·증권·보험 등 계열사 유형별 광고비 · 아래 막대는 은행과 그 외 계열사 비중 · 전체 평균은 자사 포함 ${S.AVG.n}개 그룹</span></div>
+  <div class="shelf" style="margin-bottom:22px"><button class="nav l" data-dir="-1" aria-label="이전">‹</button><div class="track" id="track">${gs.map(g=>`<div class="card dn">${donut3d(g)}</div>`).join('')}</div><button class="nav r" data-dir="1" aria-label="다음">›</button></div>`;
 }
 /* 도넛 순서: 자사 → 전체 평균 → 경쟁사(많이 쓴 순) */
 function dnList(){const gs=ownFirst(S.rank);if(gs.length>1)gs.splice(isOwn(gs[0])?1:0,0,'_avg');return gs}
-/* 그룹별 은행과 그 외 계열사 비중(100% 가로 막대) */
-function bankBar(cls=''){
-  const gs=ownFirst(S.rank),row=(nm,t,b,own)=>{const p=t?Math.round(b/t*100):0,q=100-p;
-    return `<div class="bkn${own?' own':''}">${esc(nm)}</div><div class="bkb${own?' own':''}"><i class="a" style="width:${t?b/t*100:0}%">${p>=9?`은행 ${p}%`:''}</i><i class="b" style="width:${t?100-b/t*100:100}%">${q>=9?`그 외 ${q}%`:''}</i></div><div class="bkv num">${p}% <em>/ ${q}%</em></div>`};
-  const T=gs.reduce((s,g)=>s+S.G[g].t,0),B=gs.reduce((s,g)=>s+(S.G[g].types['은행']||0),0);
-  return `<div class="card pad bk ${cls}"><div class="bkh"><b>은행과 그 외 계열사 비중</b><span><i class="a"></i>은행<i class="b"></i>그 외(지주·증권·카드·보험 등)</span></div><div class="bkg">${row('전체',T,B)}${gs.map(g=>row(gName(g),S.G[g].t,S.G[g].types['은행']||0,isOwn(g))).join('')}</div></div>`;
-}
+
 function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return `rgb(${r},${g},${b})`}
 function donut3d(g,sfx=''){
   const av=g==='_avg',o=av?S.AVG:S.G[g],own=!av&&isOwn(g),tot=o.t;let parts=Object.entries(o.types).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([t,v])=>({t,v,md:o.tmd[t]}));
   const small=parts.filter(p=>p.v/tot<.04);if(small.length>=2){parts=parts.filter(p=>p.v/tot>=.04);const md={};small.forEach(p=>{for(const k in p.md)md[k]=(md[k]||0)+p.md[k]});parts.push({t:'기타 '+small.length+'개',v:small.reduce((s,p)=>s+p.v,0),md,etc:small.map(p=>p.t)})}
   const ramp=own?TH.ramp:['#3f4a54','#5b6672','#7c8691','#9ea7b0','#bfc6cc','#dde1e5'];
   parts.forEach((p,i)=>p.c=ramp[Math.min(i,ramp.length-1)]);
-  const W=580,H=272,cx=290,cy=132,R=84,r=R*.52,f=.56,D=18;
+  const W=580,HB=272,H=304,cx=290,cy=132,R=84,r=R*.52,f=.56,D=18;
   const P=(a,rr,dy=0)=>[cx+rr*Math.cos(a),cy+rr*f*Math.sin(a)+dy];
   let a=-Math.PI/2;parts.forEach(p=>{p.a0=a;a+=p.v/tot*2*Math.PI;p.a1=a;p.am=(p.a0+p.a1)/2});
   const arc=(a0,a1,rr,dy,sweep)=>{const [x,y]=P(a1,rr,dy);return `A${rr} ${rr*f} 0 ${Math.abs(a1-a0)>Math.PI?1:0} ${sweep} ${x} ${y}`};
@@ -545,11 +539,14 @@ function donut3d(g,sfx=''){
     s+=`<path d="${d}" fill="${p.c}" fill-rule="evenodd" stroke="#fff" stroke-width=".8" data-tip="dn:${g}:${esc(p.t)}"/>`});
   const nm=av?`전체 평균(${o.n}개 그룹)`:gName(g),tt=won(tot),pw=nm.length*12.5+tt.length*8+40;s+=`<rect x="${cx-pw/2}" y="2" width="${pw}" height="28" rx="14" fill="${own?TH.dk:av?'#6b7680':'#2b3437'}"/><text x="${cx}" y="20.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">${esc(nm)}<tspan dx="8" font-weight="500" fill="${own?TH.lt:'#c9d2d5'}">${tt}</tspan></text>`;
   const CW=188,CH=40,GAP=46;const side={L:[],R:[]};parts.forEach(p=>{const [x,y]=P(p.am,R);p.px=x;p.py=y;(Math.cos(p.am)>=0?side.R:side.L).push(p)});
-  for(const k of ['L','R']){const arr=side[k].sort((a,b)=>a.py-b.py);const n=arr.length;if(!n)continue;let y0=cy-((n-1)*GAP)/2+8;arr.forEach((p,i)=>{p.ly=Math.max(36,Math.min(H-CH,y0+i*GAP))-CH/2})}
+  for(const k of ['L','R']){const arr=side[k].sort((a,b)=>a.py-b.py);const n=arr.length;if(!n)continue;let y0=cy-((n-1)*GAP)/2+8;arr.forEach((p,i)=>{p.ly=Math.max(36,Math.min(HB-CH,y0+i*GAP))-CH/2})}
   parts.forEach(p=>{const right=Math.cos(p.am)>=0,cxl=right?W-CW-2:2,ex=right?cx+R+16:cx-R-16,ly=p.ly+CH/2;
     const sub=Object.entries(p.md||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>`${S.meta.media[k].replace('디지털 ','')} ${eok(v)}억 원`).join(' · ');
     s+=`<polyline points="${p.px},${p.py} ${ex},${ly} ${right?cxl:cxl+CW},${ly}" fill="none" stroke="#9aa5a9" stroke-width=".9" opacity=".7"/>`;
     s+=`<g data-tip="dn:${g}:${esc(p.t)}"><rect x="${cxl}" y="${p.ly}" width="${CW}" height="${CH}" rx="8" fill="#fff" stroke="#e3e8ea"/><rect x="${cxl+8}" y="${p.ly+9}" width="8" height="8" rx="2" fill="${p.c}"/><text x="${cxl+21}" y="${p.ly+16}" font-size="11.5" font-weight="700" fill="#1c2b2d">${esc(p.t)} <tspan font-weight="500" fill="#55666a">${eok(p.v)}억 원 · ${Math.round(p.v/tot*100)}%</tspan></text><text x="${cxl+8}" y="${p.ly+31}" font-size="10" fill="#8b999d">${esc(sub)}</text></g>`});
+  /* 은행과 그 외 계열사 비중(100% 막대) */
+  {const bk=tot?(o.types['은행']||0)/tot:0,pb=Math.round(bk*100),bx=118,bw=W-236,by=H-21,bh=13;
+   s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="5" fill="${own?TH.lt:'#dfe4e8'}"/>${bk>0?`<rect x="${bx}" y="${by}" width="${Math.max(6,bw*bk)}" height="${bh}" rx="5" fill="${own?TH.ramp[1]:'#5b6672'}"/>`:''}<text x="${bx-9}" y="${by+10.5}" text-anchor="end" font-size="11.5" font-weight="700" fill="${own?TH.dk:'#1c2b2d'}">은행 ${pb}%</text><text x="${bx+bw+9}" y="${by+10.5}" font-size="11.5" fill="#55666a">그 외 ${100-pb}%</text>`}
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${s}</svg>`;
 }
 function shelfNav(){const t=$('#track');if(!t)return;const l=$('.nav.l'),r=$('.nav.r');const upd=()=>{l.disabled=t.scrollLeft<4;r.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4};upd();t.onscroll=upd;
@@ -836,7 +833,7 @@ function pvBuild(){
      h:`<div class="pg-sum">${kpis(3)}<div class="row1">
       <div><div class="ct"><h2>금융그룹 광고비 순위</h2><span class="d2">${perS} · 막대 색 = 매체 구성</span></div><div class="card pad">${leader()}<div style="margin-top:10px">${legendMedia()}</div></div></div>
       <div><div class="ct"><h2>${trendTitle()}</h2><span class="d2">${trendSub()} · 꼬리표 = 연평균</span></div><div class="card pad"><div class="legend pvLeg"></div><div class="trendW pvTrend"></div></div></div></div></div>`})},
-   dn(){const {a,tot}=typeAgg(),it=dnList().map(g=>`<div class="card dn">${donut3d(g,'p')}</div>`).concat([typeSum(),bankBar('dn')]);
+   dn(){const {a,tot}=typeAgg(),it=dnList().map(g=>`<div class="card dn">${donut3d(g,'p')}</div>`).concat([typeSum()]);
     for(let i=0;i<it.length;i+=4)P.push({t:'[ 광고비 ]&nbsp; 그룹별 계열사 유형 구성',src:srcA,lead:`${perS} 전체 그룹 합계 기준 유형별 비중은 ${a.slice(0,4).map(([k,v])=>`${esc(k)} <b>${Math.round(v/tot*100)}%</b>`).join(' · ')} 순`,h:`<div class="pg-dn">${it.slice(i,i+4).join('')}</div>`})},
    tb(){const CAP=20,TM=tableModel(),rc=x=>x.bs.length+1,tot=TM.reduce((s,x)=>s+rc(x),0),np=Math.max(1,Math.ceil(tot/CAP)),tg=tot/np;let cur=[],n=0;const out=[];
     TM.forEach(x=>{const k=rc(x);if(cur.length&&(n+k>CAP||(n>=tg-1&&out.length<np-1))){out.push(cur);cur=[];n=0}cur.push(x);n+=k});if(cur.length)out.push(cur);
@@ -863,7 +860,7 @@ async function openSet(tab,keep){
   if(tab==='adj'){
     if(S.localAdj)h+=`<div class="oprev">지금 보이는 값은 <b>이 브라우저에만</b> 저장해 둔 설정입니다. [모두에게 적용]을 누르면 공용으로 저장되어 모든 컴퓨터에서 똑같이 적용됩니다.</div>`;
     h+=`<table class="adjT"><thead><tr><th style="text-align:left">매체</th>${ys.map(y=>`<th>${y}년</th>`).join('')}</tr></thead><tbody>${MO.map(m=>`<tr><td class="l"><i style="background:${MC[m]}"></i>${S.meta.media[m]}${MDESC[m]?`<small>${MDESC[m]}</small>`:''}</td>${ys.map(y=>`<td style="text-align:center"><input class="pin" inputmode="decimal" data-m="${m}" data-y="${y}" value="${S.adj[y][m]}"${dis}> %</td>`).join('')}</tr>`).join('')}</tbody></table>
-    <div class="ownr"><b>공보비 제외 조건</b><span>리서치애드 PC 광고 가운데 가로 <input class="pin" id="gbW" inputmode="numeric" value="${S.gb?S.gb.w:''}"${dis}> px 이하 그리고 세로 <input class="pin" id="gbH" inputmode="numeric" value="${S.gb?S.gb.h:''}"${dis}> px 이하</span><small>두 조건을 모두 만족하는 PC 광고비는 공보비로 보고 원본 데이터에서 뺍니다(둘 다 비우면 빼지 않음). 조건을 바꾸면 다음 리서치애드 데이터 업데이트 때 원본에 반영됩니다.</small></div>
+    <div class="ownr"><b>PC 디지털 공보비 제외 조건</b><span>리서치애드 PC 광고 가운데 가로 <input class="pin" id="gbW" inputmode="numeric" value="${S.gb?S.gb.w:''}"${dis}> px 이하 그리고 세로 <input class="pin" id="gbH" inputmode="numeric" value="${S.gb?S.gb.h:''}"${dis}> px 이하</span><small>두 조건을 모두 만족하는 PC 광고비는 공보비로 보고 원본 데이터에서 뺍니다(둘 다 비우면 빼지 않음). 조건을 바꾸면 다음 리서치애드 데이터 업데이트 때 원본에 반영됩니다.</small></div>
     <p class="hint">화면 금액 = 조사 금액 × 보정치. 연도마다 다르게 넣을 수 있습니다. 기본값: 모든 매체 100%(조사 금액 그대로). 자사와 경쟁사에 같은 보정치를 씁니다.<br>이 설정은 공용으로 저장되어 누가 어느 컴퓨터로 접속해도 똑같이 적용됩니다. 원본 조사 금액은 바뀌지 않습니다.</p>
     <div class="act"><em id="sMsg" style="font-style:normal;color:var(--up);font-size:12px;margin-right:auto"></em><button class="btn" id="sCopy"${dis}>${ys[ys.length-1]}년 값을 모든 연도에</button><button class="btn" id="sR"${dis}>기본값</button><button class="btn pri" id="sS"${dis}>모두에게 적용</button></div>`;
   }else{
