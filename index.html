@@ -213,10 +213,6 @@ label.btn.off{opacity:.45;pointer-events:none}
 .tsr b{text-align:right;font-weight:500}.tsr em{font-style:normal;text-align:right;color:var(--muted)}
 .pg .ct{margin-bottom:6px;min-height:22px}
 .pg-tb{overflow:hidden}.pg-tb .tbw{overflow:hidden}.pg-tb table{font-size:11.5px}.pg-tb th{position:static;padding:6px 8px}.pg-tb td{padding:var(--rp,4px) 8px;line-height:1.25}.pg-tb td.l small{font-size:10px}.pg-tb th:first-child{width:112px!important}.pg-tb td.g{white-space:nowrap}
-.pg-cr{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
-.pg-cr .sbf{gap:10px}.pg-cr .sbf img{border-radius:4px}
-.pg-cr .sbi{font-size:12.5px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.pg-cr .sbi th{width:70px}
-.pg-cr .cpy{margin-top:12px;border-left:3px solid #009178;padding:6px 0 6px 12px;font-size:15px;line-height:1.5;color:#1c2b2d}.pg-cr .cpy small{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px}
 @page{size:1280px 720px;margin:0}
 @media print{
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
@@ -229,10 +225,6 @@ label.btn.off{opacity:.45;pointer-events:none}
   body.pv-on .pg:last-child{break-after:auto;page-break-after:auto}
 }
 .pgsrc{flex:none;margin-top:8px;font-size:10px;color:#8b999d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pg-cr{display:flex!important;flex-direction:column;align-items:stretch!important;gap:12px}.pg-cr .sbf{gap:10px;grid-template-columns:repeat(4,1fr)}
-.cri{display:grid;grid-template-columns:1fr 1.5fr 1.3fr .5fr 1.1fr 1.7fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.cri>div{padding:9px 12px;border-right:1px solid var(--gline);min-width:0}.cri>div:last-child{border-right:0;background:#f6faf9}
-.cri small{display:block;font-size:10px;color:var(--muted);margin-bottom:3px}.cri b{display:block;font-size:12.5px;font-weight:500;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .empty{padding:16px;color:var(--muted);text-align:center;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){.bar{transition:none}}
 @media (max-width:1150px){.row1{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
@@ -259,23 +251,6 @@ label.btn.off{opacity:.45;pointer-events:none}
 .ctx{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 12px;font-size:12px;color:var(--muted)}
 .ctx b{font-size:13px;font-weight:700;color:var(--ink)}.ctx span{padding-left:10px;border-left:1px solid var(--line)}
 .foot .src{display:block;font-size:10.5px;color:var(--faint);margin-top:6px}
-/* 경쟁사 TV 신규 소재 */
-.crg{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px}
-.crc{border:1px solid var(--line);background:#fff;border-radius:10px;padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;min-width:0}
-.crc:hover{border-color:var(--hana);box-shadow:0 4px 14px rgba(0,60,62,.12)}
-.crc .th{display:block;aspect-ratio:4/3;background:#e9edee;overflow:hidden}.crc .th img{width:100%;height:100%;object-fit:cover;display:block}
-.crc b{font-size:12px;font-weight:700;padding:7px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.crc .ln{font-size:11px;color:var(--ink2);padding:2px 8px 0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}
-.crc em{font-style:normal;font-size:10px;color:var(--muted);padding:4px 8px 8px;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.crmore{margin:14px auto 0;display:block}
-.crprev{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
-.crprev>span{display:block;font-size:12px;color:var(--ink2);margin-bottom:10px}
-.sbx{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px;align-items:start}
-.sbf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sbf img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#e9edee;display:block}
-.sbi{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}.sbi th{position:static;background:#f2f6f6;color:var(--ink2);text-align:left;font-weight:500;width:76px;padding:8px 10px;border-bottom:1px solid var(--gline)}
-.sbi td{text-align:left;white-space:normal;padding:8px 10px;line-height:1.45}
-.sbn{font-size:11px;color:var(--muted);line-height:1.6;margin:10px 0 0}
-@media (max-width:1150px){.crg{grid-template-columns:repeat(5,minmax(0,1fr))}.sbx{grid-template-columns:1fr}}
 .ownr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border:1px solid var(--tint3);background:var(--tint);border-radius:10px;font-size:12.5px}.ownr b{font-weight:700;color:var(--hana-d)}.ownr small{color:var(--ink2);font-size:11.5px}
 /* 하나2.0 실제 굵기(L·R·M·B)만 사용 — 가짜 볼드 없음. 제목 B(700), 강조 M(500) */
 *{font-synthesis:none}b,strong{font-weight:500}h1 b,h2 b,h3 b{font-weight:inherit}
@@ -297,7 +272,6 @@ label.btn.off{opacity:.45;pointer-events:none}
 <main><div class="wrap" id="app"></div></main>
 <div id="tip"></div>
 <div class="ov" id="ovS"><div class="md" id="mdS"></div></div>
-<div class="ov" id="ovC"><div class="md wide" id="mdC"></div></div>
 <div id="pv"><aside class="pvs" id="pvS"></aside><div class="pvm"><div id="pvPages"></div></div></div>
 <script>
 'use strict';
@@ -350,8 +324,8 @@ const dl=(a,b)=>!b?'':`<span class="d ${a>=b?'u':'w'}">${a>=b?'▲':'▼'} ${Mat
 
 async function load(){
   const g=p=>fetch(p+'?t='+Date.now()).then(r=>r.json());
-  const [meta,spend,cfg,cr]=await Promise.all([g('data/meta.json'),g('data/spend.json'),g('data/config.json'),g('data/creatives.json').catch(()=>[])]);
-  Object.assign(S,{meta,spend,cfg,cr:Array.isArray(cr)?cr:[]});
+  const [meta,spend,cfg]=await Promise.all([g('data/meta.json'),g('data/spend.json'),g('data/config.json')]);
+  Object.assign(S,{meta,spend,cfg});
   let sv={};try{sv=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
   S.years=[...new Set(spend.map(r=>r[0]))].sort();S.y=S.years[S.years.length-1];
   Object.keys(MAN).forEach(k=>{if(!meta.media[k])meta.media[k]=MAN[k].name;if(cfg.adjDefault[k]==null)cfg.adjDefault[k]=100});
@@ -364,8 +338,7 @@ async function load(){
   document.addEventListener('mousedown',e=>{if(!e.target.closest('.dd'))closePops()});
   $('#bSet').onclick=()=>openSet('adj');
   $('#bPdf').onclick=openPdf;
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePops();if($('#ovC').classList.contains('on'))$('#ovC').classList.remove('on');else $('#ovS').classList.remove('on')}});
-  $('#ovC').addEventListener('mousedown',e=>{if(e.target.id==='ovC')$('#ovC').classList.remove('on')});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePops();$('#ovS').classList.remove('on')}});
   $('#ovS').addEventListener('mousedown',e=>{if(e.target.id==='ovS')$('#ovS').classList.remove('on')});
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{drawTrend();shelfNav()},120)});
   render();
@@ -422,8 +395,8 @@ function render(){
   const rank=Object.keys(G).filter(g=>G[g].t>0).sort((a,b)=>G[b].t-G[a].t);
   const gcol={};let gi=0;rank.forEach(g=>gcol[g]=isOwn(g)?'var(--hana)':GRAY[Math.min(gi++,GRAY.length-1)]);
   Object.assign(S,{by,G,PG,rank,gcol,cm,lo});const ly=S.years[S.years.length-1];
-  $('#app').innerHTML=ctxLine()+kpis()+row1()+donutSec()+tableSec()+crSec()+`<div class="foot">· 신문·잡지는 공보비용이 합산된 금액이라 기본 화면에서는 빼고 봅니다(위쪽 매체 선택에서 포함). ${S.years.length}개년 추이의 증감률은 연평균 성장률이며, 전체 기간으로 볼 때 ${ly}년은 1~${closedRaw(ly)}월 실적을 12개월로 환산합니다(기간을 일부 월로 좁히면 모든 연도를 같은 월 구간으로 비교).
-   <span class="src">출처 · Nielsen ADEX(지상파·케이블·종편·라디오·신문·잡지, 닐슨추정보너스율) · 디지털 동영상·배너(PC+MO)는 리서치애드 — 연동 전까지 임시로 아덱스 디지털 금액 · 옥외·OTT는 집행 내역 직접 입력 · TV 소재는 Nielsen AdCreative · 화면 금액 = 조사 금액 × 연도·매체별 보정치(설정) · 단위 억원(VAT 별도) · ${esc(S.cfg.updatedAt)} 업데이트</span></div>`;
+  $('#app').innerHTML=ctxLine()+kpis()+row1()+donutSec()+tableSec()+`<div class="foot">· 신문·잡지는 공보비용이 합산된 금액이라 기본 화면에서는 빼고 봅니다(위쪽 매체 선택에서 포함). ${S.years.length}개년 추이의 증감률은 연평균 성장률이며, 전체 기간으로 볼 때 ${ly}년은 1~${closedRaw(ly)}월 실적을 12개월로 환산합니다(기간을 일부 월로 좁히면 모든 연도를 같은 월 구간으로 비교).
+   <span class="src">출처 · Nielsen ADEX(지상파·케이블·종편·라디오·신문·잡지, 닐슨추정보너스율) · 디지털 동영상·배너(PC+MO)는 리서치애드 — 연동 전까지 임시로 아덱스 디지털 금액 · 옥외·OTT는 집행 내역 직접 입력 · 화면 금액 = 조사 금액 × 연도·매체별 보정치(설정) · 단위 억원(VAT 별도) · ${esc(S.cfg.updatedAt)} 업데이트</span></div>`;
   bind();drawTrend();shelfNav();
 }
 /* 상단 카드 */
@@ -543,8 +516,6 @@ function heatTable(sub,pr){
 /* 이벤트 */
 function bind(){
   document.querySelectorAll('.tg').forEach(b=>b.onclick=()=>{const k=b.dataset.o;S.open.has(k)?S.open.delete(k):S.open.add(k);const st=scrollY;render();scrollTo(0,st)});
-  const ct=$('#crT');if(ct)ct.onclick=()=>{S.crOpen=!S.crOpen;const st=scrollY;render();scrollTo(0,st)};
-  document.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>openCr(b.dataset.cr));
   bindTips(document);
 }
 function bindTips(root){
@@ -696,37 +667,13 @@ async function exportRaw(btn){
   }catch(e){console.error(e);btn.innerHTML='다시 시도';btn.disabled=false;return}
   btn.innerHTML=old;btn.disabled=false;
 }
-/* ── 경쟁사 TV 신규 소재 (Nielsen AdCreative: 소재 정보 + 스토리보드 그림 주소) ── */
-const CRB='https://www.basisnet.co.kr';
-const crFr=c=>[...c.fn].map(k=>CRB+c.fp+k+'.jpg');
-const crOf=ym=>(S.cr||[]).filter(c=>c.ym===String(ym)&&S.meta.groups[c.g]&&!isOwn(c.g)).sort((a,b)=>b.d.localeCompare(a.d)||b.no.localeCompare(a.no));
-const crYm=()=>S.y*100+S.cm,crPrevYm=()=>S.cm>1?S.y*100+S.cm-1:(S.y-1)*100+12;
-const crDate=c=>`${+c.d.slice(5,7)}.${c.d.slice(8)}`;
-function crCard(c){const f=crFr(c);return `<button class="crc" data-cr="${c.no}" title="${esc(c.adv)} · ${esc(c.prod)}"><span class="th"><img loading="lazy" referrerpolicy="no-referrer" src="${f[1]||f[0]}" alt=""></span><b>${esc(c.adv)}</b><span class="ln">${esc(c.line||c.prod)}</span><em>${crDate(c)} · ${esc(c.prod)}</em></button>`}
-function crSec(){
-  if(!(S.cr||[]).length)return '';
-  const cur=crOf(crYm()),pym=crPrevYm(),prev=crOf(pym);
-  return `<div class="ct" style="margin-top:22px"><h2>경쟁사 TV 신규 소재</h2><span class="d2">${S.y}년 ${S.cm}월에 새로 나온 소재 ${cur.length}편 · 카드를 누르면 스토리보드</span></div>
-  <div class="card pad">${cur.length?`<div class="crg">${cur.map(crCard).join('')}</div>`:`<div class="empty">${S.y}년 ${S.cm}월에 새로 나온 경쟁사 TV 소재가 없습니다.</div>`}
-   ${prev.length?`<button class="btn crmore" id="crT">${S.crOpen?`전월(${pym%100}월) 소재 접기 ▴`:`전월(${pym%100}월) 소재 ${prev.length}편 펼치기 ▾`}</button>${S.crOpen?`<div class="crprev"><span>${Math.floor(pym/100)}년 ${pym%100}월 신규 소재 ${prev.length}편</span><div class="crg">${prev.map(crCard).join('')}</div></div>`:''}`:''}</div>`;
-}
-const crInfo=c=>[['광고주',c.adv],['상품',c.prod],['방송일 · 매체',`${c.d.replace(/-/g,'.')} · ${c.med}`],['초수',c.sec?c.sec+'초':'–'],['모델',c.model||'–'],['카피 첫 줄',c.line||'–']];
-function openCr(no){
-  const c=(S.cr||[]).find(x=>x.no===no);if(!c)return;
-  $('#mdC').innerHTML=`<div class="md-h"><h3>${esc(c.adv)} · ${esc(c.prod)}</h3><button class="x" aria-label="닫기">×</button></div>
-   <div class="md-b"><div class="sbx"><div class="sbf">${crFr(c).map(u=>`<img referrerpolicy="no-referrer" src="${u}" alt="">`).join('')}</div>
-   <div><table class="sbi"><tbody>${crInfo(c).map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
-   <p class="sbn">스토리보드·소재 정보: Nielsen AdCreative. 전체 문안과 영상은 애드크리에이티브에서 볼 수 있습니다(로그인 필요).</p>
-   <a class="btn" style="display:inline-flex;align-items:center;margin-top:10px;text-decoration:none;color:var(--ink)" target="_blank" rel="noopener" href="${CRB}/Web/Renewal/Popup/StoryBoard.aspx?no=${c.no}&searchType=11">애드크리에이티브에서 열기</a></div></div></div>`;
-  $('#mdC .x').onclick=()=>$('#ovC').classList.remove('on');$('#ovC').classList.add('on');
-}
 /* ── PDF 내보내기: 하나 템플릿 16:9(1280×720) — 표지 · 본문 · E.O.D. 기간은 화면에서 보고 있는 그대로 ── */
-const PV={order:['sum','dn','tb','cr'],on:{cover:1,sum:1,dn:1,tb:1,cr:1,eod:1}};
-const PVN={sum:'요약 (주요 지표 · 순위 · 추이)',dn:'그룹별 계열사 유형 구성',tb:'계열사 × 월 표',cr:'경쟁사 TV 신규 소재 (소재당 1쪽)'};
+const PV={order:['sum','dn','tb'],on:{cover:1,sum:1,dn:1,tb:1,eod:1}};
+const PVN={sum:'요약 (주요 지표 · 순위 · 추이)',dn:'그룹별 계열사 유형 구성',tb:'계열사 × 월 표'};
 const SMCC_LOGO=''; // SM C&C 공식 로고 파일을 받으면 data URI로 넣기. 비어 있으면 글자로 표시
 const pvTitle=()=>`${S.y}년 ${S.cm}월 금융그룹 경쟁사 광고비 리포트`;
 const pvPer=()=>S.lo===S.cm?`${S.y}년 ${S.cm}월`:`${S.y}년 ${S.lo}월 ~ ${S.cm}월`;
-const pvOrd=()=>PV.order.filter(k=>k!=='cr'||crOf(crYm()).length);
+const pvOrd=()=>PV.order;
 function openPdf(){closePops();PV.keep=new Set(S.med);PV.med=new Set(MO.filter(m=>S.med.has(m)&&hasM(m)));document.body.classList.add('pv-on');$('#pv').classList.add('on');pvPanel();pvBuild()}
 function closePdf(){S.med=PV.keep;TH=TEAL;$('#pv').classList.remove('on');document.body.classList.remove('pv-on');$('#pvPages').innerHTML='';render()}
 function pvPanel(){
@@ -769,10 +716,8 @@ function pvBuild(){
    dn(){const gs=ownFirst(S.rank),{a,tot}=typeAgg();for(let i=0;i<gs.length;i+=4){const c=gs.slice(i,i+4);P.push({t:'[ 광고비 ]&nbsp; 그룹별 계열사 유형 구성',src:srcA,lead:`${perS} 전체 그룹 합계 기준 유형별 비중은 ${a.slice(0,4).map(([k,v])=>`${esc(k)} <b>${Math.round(v/tot*100)}%</b>`).join(' · ')} 순`,h:`<div class="pg-dn">${c.map(g=>`<div class="card dn">${donut3d(g,'p')}</div>`).join('')}${c.length<4?typeSum():''}</div>`})}},
    tb(){const CAP=20,TM=tableModel(),rc=x=>x.bs.length+1,tot=TM.reduce((s,x)=>s+rc(x),0),np=Math.max(1,Math.ceil(tot/CAP)),tg=tot/np;let cur=[],n=0;const out=[];
     TM.forEach(x=>{const k=rc(x);if(cur.length&&(n+k>CAP||(n>=tg-1&&out.length<np-1))){out.push(cur);cur=[];n=0}cur.push(x);n+=k});if(cur.length)out.push(cur);
-    out.forEach(c=>{const r=c.reduce((s,x)=>s+rc(x),0),rp=Math.max(3.5,Math.min(8,((462/r)-15.5)/2));P.push({t:'[ 광고비 ]&nbsp; 계열사 × 월',src:srcA,lead:`${perS} 계열사별 월 광고비 · 색이 진할수록 많이 집행 · 오른쪽 막대는 매체 비중`,h:`<div class="ct"><span class="r">${legendMedia()}</span></div><div class="card pg-tb" style="--rp:${rp.toFixed(1)}px">${heatTable(c,1)}</div>`})})},
-   cr(){const L=crOf(crYm());L.forEach((c,i)=>P.push({t:`[ TV 소재 ]&nbsp; ${esc(c.adv)} · ${esc(c.prod)}`,src:'Nielsen AdCreative 데이터 기반 · 스토리보드 8컷',lead:`${S.y}년 ${S.cm}월 경쟁사 TV 신규 소재 ${i+1} / ${L.length} · ${esc(gName(c.g))}`,
-     h:`<div class="pg-cr"><div class="sbf">${crFr(c).map(u=>`<img referrerpolicy="no-referrer" src="${u}" alt="">`).join('')}</div><div class="cri">${crInfo(c).map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div></div>`}))}};
-  PV.order.forEach(k=>{if(PV.on[k]&&(k!=='cr'||crOf(crYm()).length))SEC[k]()});
+    out.forEach(c=>{const r=c.reduce((s,x)=>s+rc(x),0),rp=Math.max(3.5,Math.min(8,((462/r)-15.5)/2));P.push({t:'[ 광고비 ]&nbsp; 계열사 × 월',src:srcA,lead:`${perS} 계열사별 월 광고비 · 색이 진할수록 많이 집행 · 오른쪽 막대는 매체 비중`,h:`<div class="ct"><span class="r">${legendMedia()}</span></div><div class="card pg-tb" style="--rp:${rp.toFixed(1)}px">${heatTable(c,1)}</div>`})})}};
+  PV.order.forEach(k=>{if(PV.on[k])SEC[k]()});
   const pages=[];
   if(PV.on.cover)pages.push(`<section class="pg cover"><div class="cv-top"><div class="tab"><svg viewBox="0 0 2.4453 2.5195"><use href="#hsym"/></svg></div><h1>${S.y}년 ${S.cm}월<br>금융그룹 경쟁사 광고비 리포트</h1><p class="per">취합 기간&nbsp;&nbsp;${per}</p></div><div class="cv-bot">${SMCC_LOGO?`<img src="${SMCC_LOGO}" alt="SM C&amp;C">`:'<span class="smcc">SM C&amp;C</span>'}</div></section>`);
   P.forEach(p=>pages.push(`<section class="pg"><i class="st l"></i><i class="st r"></i><header class="pgh"><div class="bc">${esc(title)}</div><h3>${p.t}</h3><p>${p.lead||'&nbsp;'}</p></header><div class="pgb">${p.h}<div class="pgsrc">${p.src}</div></div><footer class="pgf"><svg viewBox="0 0 12.8438 2.5195"><use href="#hfgw"/></svg><span>${esc(title)}&nbsp;&nbsp;|&nbsp;&nbsp;${pages.length+1}p</span></footer></section>`));
