@@ -97,8 +97,8 @@ td.g{text-align:center;font-weight:700;color:var(--ink);border-right:1px solid v
 tr.own td.g{color:var(--hana-d)}
 tr.gt td{background:#f2f6f6;font-weight:700;border-bottom:1px solid var(--line)}
 tr.gt.own td{background:var(--tint)}
-tr.md td{color:var(--ink2);font-size:12px;background:#fbfcfc}
-tr.md td.l{font-weight:500;padding-left:24px}
+tr.mdr td{color:var(--ink2);font-size:12px;background:#fbfcfc}
+tr.mdr td.l{font-weight:500;padding-left:24px}
 td.fut{color:var(--faint)}
 td.tot{font-weight:700;border-left:1px solid var(--line)}
 .mix{display:flex;height:9px;width:110px;border-radius:5px;overflow:hidden;background:var(--gline);margin-left:auto}
@@ -458,7 +458,7 @@ function heatTable(sub,pr){
   (sub||TM).forEach(({g,bs})=>{const own=isOwn(g),span=bs.length+1+bs.reduce((s,x)=>s+(!pr&&S.open.has(x)?MO.filter(m=>by[x].md[m]>0).length:0),0);
     bs.forEach((b,j)=>{const o=by[b],op=!pr&&S.open.has(b);
       h+=`<tr class="${own?'own':''}">${j===0?`<td class="g" rowspan="${span}">${esc(gName(g))}${own?'<br><span class="bdg" style="margin:4px 0 0">자사</span>':''}</td>`:''}<td class="l">${pr?'':`<button class="tg" data-o="${esc(b)}">${op?'▾':'▸'}</button>`}${esc(b)}<small>${S.meta.brands[b].type}</small></td>${o.m.map(cell).join('')}<td class="num tot">${eok(o.t)}</td><td><div class="mix">${MO.filter(m=>o.md[m]>0).map(m=>`<i style="width:${o.md[m]/o.t*100}%;background:${MC[m]}"></i>`).join('')}</div></td></tr>`;
-      if(op)MO.filter(m=>o.md[m]>0).forEach(m=>{h+=`<tr class="md"><td class="l"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${MC[m]};margin-right:6px"></i>${S.meta.media[m]}</td>${o.mm[m].map((v,i)=>i>=cm?'<td class="fut">–</td>':`<td class="num">${cel(v)}</td>`).join('')}<td class="num tot">${eok(o.md[m])}</td><td></td></tr>`});
+      if(op)MO.filter(m=>o.md[m]>0).forEach(m=>{h+=`<tr class="mdr"><td class="l"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${MC[m]};margin-right:6px"></i>${S.meta.media[m]}</td>${o.mm[m].map((v,i)=>i>=cm?'<td class="fut">–</td>':`<td class="num">${cel(v)}</td>`).join('')}<td class="num tot">${eok(o.md[m])}</td><td></td></tr>`});
     });
     h+=`<tr class="gt${own?' own':''}"><td class="l">그룹 Total</td>${G[g].m.map((v,i)=>i>=cm?'<td class="fut">–</td>':`<td class="num">${cel(v)}</td>`).join('')}<td class="num tot">${eok(G[g].t)}</td><td></td></tr>`;
   });
