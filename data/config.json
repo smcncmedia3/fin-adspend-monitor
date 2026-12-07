@@ -1,54 +1,59 @@
 {
  "adjDefault": {
-  "tv": 18,
-  "catv": 35,
+  "tv": 100,
+  "catv": 100,
   "radio": 100,
-  "dvideo": 125,
-  "dbanner": 125,
+  "dvideo": 100,
+  "dbanner": 100,
   "news": 100,
   "mag": 100,
-  "ooh": 100
+  "ooh": 100,
+  "ott": 100
  },
  "adj": {
   "2023": {
-   "tv": 18,
-   "catv": 35,
+   "tv": 100,
+   "catv": 100,
    "radio": 100,
-   "dvideo": 125,
-   "dbanner": 125,
+   "dvideo": 100,
+   "dbanner": 100,
    "news": 100,
    "mag": 100,
-   "ooh": 100
+   "ooh": 100,
+   "ott": 100
   },
   "2024": {
-   "tv": 18,
-   "catv": 35,
+   "tv": 100,
+   "catv": 100,
    "radio": 100,
-   "dvideo": 125,
-   "dbanner": 125,
+   "dvideo": 100,
+   "dbanner": 100,
    "news": 100,
    "mag": 100,
-   "ooh": 100
+   "ooh": 100,
+   "ott": 100
   },
   "2025": {
-   "tv": 18,
-   "catv": 35,
+   "tv": 100,
+   "catv": 100,
    "radio": 100,
-   "dvideo": 125,
-   "dbanner": 125,
+   "dvideo": 100,
+   "dbanner": 100,
    "news": 100,
    "mag": 100,
-   "ooh": 100
+   "ooh": 100,
+   "ott": 100
   },
   "2026": {
-   "tv": 18,
-   "catv": 35,
+   "tv": 100,
+   "catv": 100,
    "radio": 100,
-   "dvideo": 125,
-   "dbanner": 125,
+   "dvideo": 100,
+   "dbanner": 100,
    "news": 100,
    "mag": 100,
-   "ooh": 100
+   "ooh": 100,
+   "ott": 100
   }
  },
  "closed": {
@@ -63,5 +68,18 @@
   "digital": "리서치애드(연동 전 — 임시로 아덱스 디지털 금액)"
  },
  "ooh": [],
- "ott": []
+ "ott": [],
+ "own": {
+  "g": "hana",
+  "from": 2024,
+  "pct": 85,
+  "media": [
+   "tv",
+   "catv",
+   "radio",
+   "dvideo",
+   "dbanner"
+  ]
+ },
+ "adjNote": "2026-12-07: 처음 받은 엑셀(주요 금융 브랜드별 2023~2026 광고비)과 같은 기준 — 모든 매체 아덱스 금액 100%, 하나금융그룹만 2024년부터 방송·디지털 85%"
 }
