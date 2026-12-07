@@ -566,20 +566,23 @@ function donut3d(g,sfx=''){
   parts.forEach(p=>{const [x0,y0]=P(p.a0,R),[x2,y2]=P(p.a1,r);const full=p.a1-p.a0>=2*Math.PI-1e-6;
     const d=full?`M${cx-R} ${cy}A${R} ${R*f} 0 1 1 ${cx+R} ${cy}A${R} ${R*f} 0 1 1 ${cx-R} ${cy}ZM${cx-r} ${cy}A${r} ${r*f} 0 1 0 ${cx+r} ${cy}A${r} ${r*f} 0 1 0 ${cx-r} ${cy}Z`:`M${x0} ${y0}${arc(p.a0,p.a1,R,0,1)}L${x2} ${y2}${arc(p.a1,p.a0,r,0,0)}Z`;
     s+=`<path d="${d}" fill="${p.c}" fill-rule="evenodd" stroke="#fff" stroke-width=".8" data-tip="dn:${g}:${esc(p.t)}"/>`});
-  const nm=av?`전체 평균(${o.n}개 그룹)`:gName(g),tt=won(tot),pw=nm.length*12.5+tt.length*8+40;s+=`<rect x="${cx-pw/2}" y="2" width="${pw}" height="28" rx="14" fill="${own?TH.dk:av?'#6b7680':'#2b3437'}"/><text x="${cx}" y="20.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">${esc(nm)}<tspan dx="8" font-weight="500" fill="${own?TH.lt:'#c9d2d5'}">${tt}</tspan></text>`;
+  const nm=av?`전체 평균(${o.n}개 그룹)`:gName(g),tt=Math.round(tot/1e8).toLocaleString()+'억 원',pw=nm.length*12.5+tt.length*8+40;s+=`<rect x="${cx-pw/2}" y="2" width="${pw}" height="28" rx="14" fill="${own?TH.dk:av?'#6b7680':'#2b3437'}"/><text x="${cx}" y="20.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">${esc(nm)}<tspan dx="8" font-weight="500" fill="${own?TH.lt:'#c9d2d5'}">${tt}</tspan></text>`;
   const CW=188,CH=40,GAP=46;const side={L:[],R:[]};parts.forEach(p=>{const [x,y]=P(p.am,R);p.px=x;p.py=y;(Math.cos(p.am)>=0?side.R:side.L).push(p)});
   for(const k of ['L','R']){const arr=side[k].sort((a,b)=>a.py-b.py);const n=arr.length;if(!n)continue;let y0=cy-((n-1)*GAP)/2+8;arr.forEach((p,i)=>{p.ly=Math.max(36,Math.min(HB-CH,y0+i*GAP))-CH/2})}
   parts.forEach(p=>{const right=Math.cos(p.am)>=0,cxl=right?W-CW-2:2,ex=right?cx+R+16:cx-R-16,ly=p.ly+CH/2;
-    const sub=Object.entries(p.md||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>`${S.meta.media[k].replace('디지털 ','')} ${eok(v)}억 원`).join(' · ');
     s+=`<polyline points="${p.px},${p.py} ${ex},${ly} ${right?cxl:cxl+CW},${ly}" fill="none" stroke="#9aa5a9" stroke-width=".9" opacity=".7"/>`;
-    s+=`<g data-tip="dn:${g}:${esc(p.t)}"><rect x="${cxl}" y="${p.ly}" width="${CW}" height="${CH}" rx="8" fill="#fff" stroke="#e3e8ea"/><rect x="${cxl+8}" y="${p.ly+9}" width="8" height="8" rx="2" fill="${p.c}"/><text x="${cxl+21}" y="${p.ly+16}" font-size="11.5" font-weight="700" fill="#1c2b2d">${esc(p.t)} <tspan font-weight="500" fill="#55666a">${eok(p.v)}억 원 · ${Math.round(p.v/tot*100)}%</tspan></text><text x="${cxl+8}" y="${p.ly+31}" font-size="10" fill="#8b999d">${esc(sub)}</text></g>`});
+    s+=`<g data-tip="dn:${g}:${esc(p.t)}"><rect x="${cxl}" y="${p.ly}" width="${CW}" height="${CH}" rx="8" fill="#fff" stroke="#e3e8ea"/><rect x="${cxl+8}" y="${p.ly+9}" width="8" height="8" rx="2" fill="${p.c}"/><text x="${cxl+21}" y="${p.ly+17}" font-size="12" font-weight="700" fill="#1c2b2d">${esc(p.t)}</text><text x="${cxl+21}" y="${p.ly+32}" font-size="10.5" fill="#6b7a7e">${Math.round(p.v/1e8).toLocaleString()}억 원</text><text x="${cxl+CW-10}" y="${p.ly+28}" text-anchor="end" font-size="19" font-weight="700" fill="${own?TH.dk:'#2b3437'}" style="font-variant-numeric:tabular-nums">${Math.round(p.v/tot*100)}<tspan font-size="12" dx="1">%</tspan></text></g>`});
   /* 은행과 그 외 관계사 비중(100% 막대) */
   {const bk=tot?(o.types['은행']||0)/tot:0,pb=Math.round(bk*100),bx=118,bw=W-236,by=H-21,bh=13;
    s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="5" fill="${own?TH.lt:'#dfe4e8'}"/>${bk>0?`<rect x="${bx}" y="${by}" width="${Math.max(6,bw*bk)}" height="${bh}" rx="5" fill="${own?TH.ramp[1]:'#5b6672'}"/>`:''}<text x="${bx-9}" y="${by+10.5}" text-anchor="end" font-size="11.5" font-weight="700" fill="${own?TH.dk:'#1c2b2d'}">은행 ${pb}%</text><text x="${bx+bw+9}" y="${by+10.5}" font-size="11.5" fill="#55666a">그 외 ${100-pb}%</text>`}
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${s}</svg>`;
 }
-function shelfNav(){const t=$('#track');if(!t)return;const l=$('.nav.l'),r=$('.nav.r');const upd=()=>{l.disabled=t.scrollLeft<4;r.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4};upd();t.onscroll=upd;
-  document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{const card=t.firstElementChild,step=card?card.offsetWidth+13:300;const n=Math.max(1,Math.floor(t.clientWidth*.85/step));t.scrollBy({left:+b.dataset.dir*n*step,behavior:'smooth'})})}
+function shelfNav(){const t=$('#track');if(!t)return;const l=$('.nav.l'),r=$('.nav.r');const cards=()=>[...t.children],x0=()=>t.firstElementChild?t.firstElementChild.offsetLeft:0;
+  const upd=()=>{l.disabled=t.scrollLeft<4;r.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4};upd();t.onscroll=upd;let tgt=null,tm;
+  const go=dir=>{const cs=cards();if(!cs.length)return;const pos=cs.map(c=>c.offsetLeft-x0()),maxL=t.scrollWidth-t.clientWidth;let cur=tgt!=null?tgt:pos.reduce((bi,p,i)=>Math.abs(p-t.scrollLeft)<Math.abs(pos[bi]-t.scrollLeft)?i:bi,0);
+    const per=Math.max(1,Math.floor((t.clientWidth+13)/(cs[0].offsetWidth+13)));let n=Math.min(cs.length-1,Math.max(0,cur+dir*per));tgt=n;
+    t.style.scrollSnapType='none';t.scrollTo({left:Math.min(maxL,pos[n]),behavior:'smooth'});clearTimeout(tm);tm=setTimeout(()=>{t.style.scrollSnapType='';tgt=null;upd()},650)};
+  [l,r].forEach(b=>{b.onclick=null;b.onpointerdown=e=>{e.preventDefault();go(+b.dataset.dir)}})}
 /* 하단 표 */
 /* 은행·지주사만: 그룹의 지주(유형 '지주')와 은행(유형 '은행'). config.bankHold[그룹]이 있으면 그 목록(예: 미래에셋 → 미래에셋증권) */
 function bhBrands(g){const o=(S.cfg.bankHold||{})[g],M=S.meta.brands;return (o||Object.keys(M).filter(b=>M[b].g===g&&(M[b].type==='지주'||M[b].type==='은행'))).filter(b=>M[b]&&M[b].g===g).sort((a,b)=>(M[a].o||0)-(M[b].o||0))}
@@ -595,7 +598,7 @@ function heatCols(){const P=S.P,mu=multi();if(P.length<=18)return P.map(([y,m],i
 function heatTable(sub,pr){
   const {G}=S,ALL=tableModel(),TM=sub||ALL,C=heatCols(),sm=(arr,c)=>c.ix.reduce((s,i)=>s+arr[i],0);let mx=0;ALL.forEach(({rows})=>rows.forEach(r=>C.forEach(c=>mx=Math.max(mx,sm(r.o.m,c)))));
   const cell=v=>{const a=v>0?.08+.82*Math.sqrt(v/mx):0;return `<td class="num" style="background:${v>0?`rgba(${TH.rgb},${a.toFixed(3)})`:'#fff'};color:${a>.5?'#fff':v>0?TH.dk:'var(--faint)'}">${cel(v)}</td>`};
-  const plain=arr=>C.map(c=>`<td class="num">${cel(sm(arr,c))}</td>`).join(''),sh=(v,t)=>t>0?Math.round(v/t*100)+'%':'–';
+  const plain=arr=>C.map(c=>`<td class="num">${cel(sm(arr,c))}</td>`).join(''),sh=(v,t)=>{if(!(t>0))return '–';const q=v/t*100;return Math.round(q)===0&&v>0?(q<.05?'<0.1%':q.toFixed(1)+'%'):Math.round(q)+'%'};
   let h=`<div class="tbw"><table style="--tx:${TH.dk}"><thead><tr><th style="width:118px">금융그룹</th><th class="l">관계사</th>${C.map(c=>`<th>${c.h}</th>`).join('')}<th>Total</th><th style="width:${S.hold?108:86}px">${S.hold?'은행·지주 내 비중':'그룹 내 비중'}</th></tr></thead><tbody>`;
   TM.forEach(({g,rows,gt,gm})=>{const own=isOwn(g),span=rows.length+1+rows.reduce((s,x)=>s+(!pr&&S.open.has(x.key)?MO.filter(m=>x.o.md[m]>0).length:0),0);
     rows.forEach((x,j)=>{const o=x.o,op=!pr&&S.open.has(x.key);
