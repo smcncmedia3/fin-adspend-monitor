@@ -321,7 +321,7 @@ body.locked .hb .dd,body.locked .hb>.btn{display:none}
 'use strict';
 const $=(s,e)=>(e||document).querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const MC={tv:'#1f5f73',catv:'#4f97a8',radio:'#9cc7b8',dvideo:'#e3923f',dbanner:'#f3c48c',news:'#b5a993',mag:'#ddd5c8',ooh:'#8a63c8',ott:'#c2611a'};
+const MC={tv:'#1f5f73',catv:'#4f97a8',radio:'#9cc7b8',dvideo:'#e3923f',dbanner:'#f3c48c',news:'#b5a993',mag:'#ddd5c8',ooh:'#8d7a63',ott:'#c2611a'};
 const MO=['tv','catv','dvideo','dbanner','ott','ooh','radio','news','mag'];
 /* 직접 입력 매체: 설정에서 광고비를 넣을 때만 화면에 나옴 */
 const MAN={ott:{name:'OTT',ph:'예: 티빙',title:'OTT Media Execution Data',
@@ -602,10 +602,12 @@ function heatTable(sub,pr){
 }
 /* ── 5대 금융그룹 월별 추이(영역 그래프): 자사만 하나 색, 경쟁사는 밝기만 다른 회색 ── */
 const MGR=['#2f3940','#5d6870','#8a959c','#b4bdc3','#cfd5d9'];
-const MGR2=['#1f252b','#4f5a66','#7f8a95','#a5aeb7','#b4bcc4']; /* 월별 추이: 흰 글자가 읽히도록 조금 더 진한 회색 */
+const MGR2=['#1f252b','#4f5a66','#7f8a95','#a5aeb7','#b4bcc4'];
+/* 월별 추이: 경쟁사도 각 사 시그니처 계열 색(자사보다 톤을 낮춤). KB 노랑 · 우리 파랑 · 신한 하늘 · NH 노랑에 가까운 연두 */
+const MSIG={kb:'#dcb543',woori:'#5f8ecb',shinhan:'#8cc4e8',nh:'#b4cb55'}; /* 월별 추이: 흰 글자가 읽히도록 조금 더 진한 회색 */
 const niceStep=x=>{const p=Math.pow(10,Math.floor(Math.log10(x||1))),f=x/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p};
 function monthSeries(){let P=S.P,G=S.G;if(P.length<3){P=perList(S.ye,1,S.ye,closedRaw(S.ye));G=groupAgg(agg(P))}
-  const cs=coreSet(),gs=Object.keys(G).filter(g=>cs.has(g)&&G[g].t>0).sort((a,b)=>G[b].t-G[a].t),col={};let k=0;gs.forEach(g=>col[g]=isOwn(g)?TH.yh[2]:MGR2[Math.min(k++,MGR2.length-1)]);
+  const cs=coreSet(),gs=Object.keys(G).filter(g=>cs.has(g)&&G[g].t>0).sort((a,b)=>G[b].t-G[a].t),col={};let k=0;gs.forEach(g=>col[g]=isOwn(g)?TH.yh[2]:(MSIG[g]||MGR2[Math.min(k++,MGR2.length-1)]));
   return {P,gs,col,v:Object.fromEntries(gs.map(g=>[g,G[g].m.map(x=>x/1e8)]))}}
 function smoothD(p){ // 단조 3차 보간(없는 값이 튀어나오지 않게)
   const n=p.length;if(n<2)return n?`M${p[0][0]},${p[0][1]}`:'';const dx=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=p[i+1][0]-p[i][0];m[i]=(p[i+1][1]-p[i][1])/dx[i]}
@@ -620,13 +622,13 @@ function drawMonthly(){
   const W=Math.max(520,box.clientWidth),H=478,L=44,R=14,T=26,B=H-56,n=P.length,rr=18,x0=L+rr+6,x1=W-R-rr-4,sp=n>1?(x1-x0)/(n-1):x1-x0,D=2*rr+3;
   const mode=sp<D+2?3:(S.mv||4),mx=Math.max(1,...gs.flatMap(g=>v[g])),st=niceStep(mx/4),top=Math.ceil(mx/st)*st,X=i=>n>1?x0+sp*i:(x0+x1)/2,Y=x=>B-(B-T)*x/top,gi=g=>gs.indexOf(g);
   $('#mLeg').innerHTML=ownFirst(gs).map(g=>`<span${isOwn(g)?' style="color:var(--hana-d);font-weight:700"':''}><i style="background:${col[g]}"></i>${esc(gName(g))}</span>`).join('');
-  let s='<defs>'+gs.map((g,i)=>{const own=isOwn(g);return `<linearGradient id="ml${i}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0"><stop offset="0" stop-color="${col[g]}" stop-opacity="${own?.55:.74}"/><stop offset="1" stop-color="${col[g]}" stop-opacity="1"/></linearGradient>`}).join('')+'</defs>';
+  let s='<defs>'+gs.map((g,i)=>{const own=isOwn(g);return `<linearGradient id="ml${i}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0"><stop offset="0" stop-color="${col[g]}" stop-opacity="${own?.55:.62}"/><stop offset="1" stop-color="${col[g]}" stop-opacity="${own?1:.95}"/></linearGradient>`}).join('')+'</defs>';
   for(let y=0;y<=top+1e-9;y+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="${y?'#e8eded':'#c9d2d5'}" stroke-width="1"/><text x="${L-8}" y="${Y(y)+4}" text-anchor="end" font-size="11" fill="#8b999d">${+y.toFixed(1)}</text>`;
   const ord=gs.filter(g=>!isOwn(g)).concat(gs.filter(isOwn));
   ord.forEach(g=>{const d=smoothD(v[g].map((x,j)=>[X(j),Y(x)])),w=isOwn(g)?10:7.5,at=`fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;s+=(isOwn(g)?`<path d="${d}" stroke="#fff" ${at}/>`:'')+`<path d="${d}" stroke="url(#ml${gi(g)})" ${at}/>`});
   const every=Math.max(1,Math.ceil(58/Math.max(1,sp))),
   sm=(g,x,y)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#fff"/><circle cx="${x}" cy="${y}" r="5.5" fill="url(#ml${gi(g)})"/>`,
-  big=(g,x,y,val,nolab)=>{const own=isOwn(g),t=val.toFixed(1),lt=!own&&gs.filter(q=>!isOwn(q)).indexOf(g)>=2;
+  big=(g,x,y,val,nolab)=>{const own=isOwn(g),t=val.toFixed(1),lt=!own;
     return `<circle cx="${x}" cy="${y}" r="${rr}" fill="#fff"/><circle cx="${x}" cy="${y}" r="${rr}" fill="url(#ml${gi(g)})"/>`+(nolab?'':`<text x="${x}" y="${y+3.9}" text-anchor="middle" font-size="${t.length>4?9.6:11}" font-weight="700" fill="#fff"${lt?' stroke="rgba(38,48,56,.42)" stroke-width="2" stroke-linejoin="round" paint-order="stroke"':''} style="font-variant-numeric:tabular-nums;letter-spacing:-.3px">${t}</text>`)};
   P.forEach(([yy,mm],i)=>{const x=X(i);let g1='';
     if(i%every===0||i===n-1&&(n-1)%every>every/2)s+=`<text x="${x}" y="${H-12}" text-anchor="middle" font-size="11" fill="#6b7a7e">${String(yy).slice(2)}.${String(mm).padStart(2,'0')}</text>`;
