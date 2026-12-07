@@ -653,7 +653,7 @@ function pvBuild(){
   if(PV.pages.tb){const CAP=24,TM=tableModel(),rc=x=>x.bs.length+1,tot=TM.reduce((s,x)=>s+rc(x),0),np=Math.max(1,Math.ceil(tot/CAP)),tg=tot/np;let cur=[],n=0;const out=[];
     TM.forEach(x=>{const k=rc(x);if(cur.length&&(n+k>CAP||(n>=tg-1&&out.length<np-1))){out.push(cur);cur=[];n=0}cur.push(x);n+=k});if(cur.length)out.push(cur);
     out.forEach(c=>{const r=c.reduce((s,x)=>s+rc(x),0),rp=Math.max(4,Math.min(8,((510/r)-15.5)/2));P.push({t:'계열사 × 월 광고비',h:`<div class="ct"><span class="d2">억원 · 색이 진할수록 많이 집행 · 막대 = 매체 비중</span><span class="r">${legendMedia()}</span></div><div class="card pg-tb" style="--rp:${rp.toFixed(1)}px">${heatTable(c,1)}</div>`})})}
-  const src=`출처 Nielsen ADEX${['ooh','ott'].some(m=>S.med.has(m)&&hasM(m))?' · 옥외·OTT 집행 집계':''} · 매체별 보정치 적용 · 포함 매체: ${meds}`;
+  const src=`Nielsen ADEX 데이터 기반${['ooh','ott'].some(m=>S.med.has(m)&&hasM(m))?' · 옥외·OTT는 집행 내역 집계':''} · 포함 매체: ${meds}`;
   const box=$('#pvPages');box.style.setProperty('--z',1);
   box.innerHTML=P.map((p,i)=>`<section class="pg"><header class="pgh"><div><div class="eyebrow"><i></i>FINANCIAL AD SPEND MONITOR</div><h3><span class="pgt">${esc(PV.title)}</span><em>${p.t}</em></h3></div><div class="pgm"><b>${per}</b><span>단위 억원 · VAT 별도</span></div></header><div class="pgb">${p.h}</div><footer class="pgf"><span>${src}</span><span>${i+1} / ${P.length}</span></footer></section>`).join('');
   const tb=$('.pvTrend',box);if(tb)drawTrend(tb,$('.pvLeg',box),tb.clientWidth,tb.clientHeight);
