@@ -779,7 +779,7 @@ async function exportRaw(btn){
   btn.innerHTML=old;btn.disabled=false;
 }
 function buildXL(){
-  const wb=new ExcelJS.Workbook();wb.creator='SM C&C Media3';const raw=[];
+  const wb=new ExcelJS.Workbook();wb.creator='SM C&C Media3';wb.calcProperties={fullCalcOnLoad:true};const raw=[];
   rows().forEach(([y,m,b,md,v])=>{const br=S.meta.brands[b];if(!br)return;const k=adjOf(y,md,b);raw.push({v:[y,m,gName(br.g),b,br.type,S.meta.media[md],Math.round(v),k,Math.round(v*k)],o:MO.indexOf(md)})});
   raw.sort((a,b)=>a.v[0]-b.v[0]||a.v[1]-b.v[1]||a.v[2].localeCompare(b.v[2])||a.v[3].localeCompare(b.v[3])||a.o-b.o);
   writeSheet(wb,{name:'원본 데이터',title:'경쟁사 광고비 원본 데이터 (월 · 계열사 · 매체)',sub:`조사 금액(원) × 보정치 = 적용 금액(원) · 전체 기간 · 전체 매체 · ${S.cfg.updatedAt} 기준`,freezeRow:4,
