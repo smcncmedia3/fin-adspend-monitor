@@ -361,7 +361,8 @@ async function load(){
   if(window.ResizeObserver){let rq;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{const b=$('#trendW');if(b&&(+b.dataset.w!==b.clientWidth||+b.dataset.h!==Math.max(300,b.clientHeight)))drawTrend()})}).observe(document.body)}
 }
 /* 보정치 = config.json 기본값 위에 공용 저장값(S.shared)을 덮음 */
-function applyAdj(){const c=S.cfg,sh=S.shared||{};S.adj={};S.years.forEach(y=>S.adj[y]=Object.assign({},c.adjDefault,(c.adj||{})[y],(sh.adj||{})[y]));S.own=c.own?Object.assign({},c.own,sh.own>=0&&sh.own!==null?{pct:sh.own}:{}):null}
+const legacyAdj=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');return v&&v.adj?v:null}catch(e){return null}}; // 공용 저장 전, 이 브라우저에만 저장해 둔 값
+function applyAdj(){const c=S.cfg,lg=S.shared?null:legacyAdj(),sh=S.shared||lg||{};S.localAdj=!!lg;S.adj={};S.years.forEach(y=>S.adj[y]=Object.assign({},c.adjDefault,(c.adj||{})[y],(sh.adj||{})[y]));S.own=c.own?Object.assign({},c.own,sh.own>=0&&sh.own!==null?{pct:sh.own}:{}):null}
 /* ── 공용 저장소(Supabase teamcal 프로젝트의 fin_manual 표) — OTT·옥외는 모두가 같은 데이터를 바로 고침 ── */
 const SB='https://eabjlszntlvjkctuyapb.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhYmpsc3pudGx2amtjdHV5YXBiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwNTMwNTIsImV4cCI6MjEwNTYyOTA1Mn0.T_IG_QbFcg-vc-uOOA4yCDNN3cKR8TogWxLxD7f1SbY';
 const sbH={apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'};
@@ -779,6 +780,7 @@ async function openSet(tab,keep){
   h+=lk?`<div class="olock"><b>${S.codeSet?'수정하려면 팀 코드를 입력하세요':'처음 사용 — 팀 수정 코드를 정해 주세요'}</b><span>${S.codeSet?'보기는 누구나 됩니다. 코드는 이 브라우저에 기억됩니다.':'4자 이상. 정한 코드를 팀원에게 알려 주세요. 한 번 정하면 화면에서 바꿀 수 없습니다.'}</span><input class="fin" id="cIn" type="password" autocomplete="off" placeholder="팀 코드"><button class="btn pri" id="cGo">${S.codeSet?'확인':'코드 정하기'}</button><em id="cMsg"></em></div>`
       :`<div class="olock on"><b>공용 데이터 수정 중</b><span>고친 내용은 바로 저장되어 팀원 모두에게 반영됩니다.</span><button class="btn" id="cRe">새로고침</button><button class="btn" id="cOut">잠그기</button></div>`;
   if(tab==='adj'){
+    if(S.localAdj)h+=`<div class="oprev">지금 보이는 값은 <b>이 브라우저에만</b> 저장해 둔 설정입니다. [모두에게 적용]을 누르면 공용으로 저장되어 모든 컴퓨터에서 똑같이 적용됩니다.</div>`;
     h+=`<table class="adjT"><thead><tr><th style="text-align:left">매체</th>${ys.map(y=>`<th>${y}년</th>`).join('')}</tr></thead><tbody>${MO.map(m=>`<tr><td class="l"><i style="background:${MC[m]}"></i>${S.meta.media[m]}${MDESC[m]?`<small>${MDESC[m]}</small>`:''}</td>${ys.map(y=>`<td style="text-align:center"><input class="pin" inputmode="decimal" data-m="${m}" data-y="${y}" value="${S.adj[y][m]}"${dis}> %</td>`).join('')}</tr>`).join('')}</tbody></table>
     ${S.own?`<div class="ownr"><b>${esc(gName(S.own.g))}(자사) 추가 보정</b><span><input class="pin" id="sOwn" inputmode="decimal" value="${S.own.pct}"${dis}> %</span><small>${S.own.from}년부터 · ${S.own.media.map(m=>S.meta.media[m]).join('·')}에 한 번 더 곱함 (신문·잡지·옥외·OTT 제외)</small></div>`:''}
     <p class="hint">화면 금액 = 조사 금액 × 보정치. 연도마다 다르게 넣을 수 있습니다. 기본값: 모든 매체 100%(아덱스 금액 그대로)${S.own?` · ${esc(gName(S.own.g))}만 ${S.own.from}년부터 방송·디지털 ${S.cfg.own.pct}%`:''} — 처음 받은 엑셀과 같은 기준.<br>이 설정은 공용으로 저장되어 누가 어느 컴퓨터로 접속해도 똑같이 적용됩니다(수정은 팀 코드 필요). 원본 조사 금액은 바뀌지 않습니다.</p>
@@ -811,7 +813,7 @@ async function openSet(tab,keep){
   if($('#cRe'))$('#cRe').onclick=()=>openSet(tab);
   if(tab==='adj'){
     const ins=[...document.querySelectorAll('#mdS .pin[data-m]')];
-    const saveAdj=async btn=>{btn.disabled=true;$('#sMsg').textContent='저장 중…';try{await rpc('fin_save',{code:getCode(),rows:[{id:'cfg-adj',kind:'cfg',y:2000,m:1,b:'-',n:'보정치',v:0,x:{adj:S.adj,own:S.own?S.own.pct:null}}]});S.shared={adj:JSON.parse(JSON.stringify(S.adj)),own:S.own?S.own.pct:null};$('#ovS').classList.remove('on');render()}catch(e){applyAdj();btn.disabled=false;$('#sMsg').textContent='저장 실패: '+e.message}};
+    const saveAdj=async btn=>{btn.disabled=true;$('#sMsg').textContent='저장 중…';try{await rpc('fin_save',{code:getCode(),rows:[{id:'cfg-adj',kind:'cfg',y:2000,m:1,b:'-',n:'보정치',v:0,x:{adj:S.adj,own:S.own?S.own.pct:null}}]});S.shared={adj:JSON.parse(JSON.stringify(S.adj)),own:S.own?S.own.pct:null};S.localAdj=false;try{localStorage.removeItem(LS)}catch(e){}$('#ovS').classList.remove('on');render()}catch(e){applyAdj();btn.disabled=false;$('#sMsg').textContent='저장 실패: '+e.message}};
     $('#sCopy').onclick=()=>{const ly=ys[ys.length-1];MO.forEach(m=>{const v=$(`#mdS .pin[data-m="${m}"][data-y="${ly}"]`).value;ins.filter(i=>i.dataset.m===m).forEach(i=>i.value=v)})};
     $('#sR').onclick=()=>{ys.forEach(y=>S.adj[y]=Object.assign({},S.cfg.adjDefault,(S.cfg.adj||{})[y]));if(S.own)S.own.pct=S.cfg.own.pct;saveAdj($('#sR'))};
     $('#sS').onclick=()=>{ins.forEach(i=>{const n=parseFloat(i.value);if(n>=0)S.adj[i.dataset.y][i.dataset.m]=n});if(S.own){const n=parseFloat($('#sOwn').value);if(n>=0)S.own.pct=n}saveAdj($('#sS'))};
