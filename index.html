@@ -331,10 +331,10 @@ const MAN={ott:{name:'OTT',ph:'예: 티빙',title:'OTT Media Execution Data',
   cols:[['Brand',16,'g'],['Category',9,'cat'],['Campaign',18,'c'],['년도',7,'y'],['집행월',7,'m'],['집행기간',23,'per'],['매체타입',13,'t'],['지역',10,'reg'],['매체명',22,'n'],['집행구좌',9,'slot'],['단가/ 월',11,'unit'],['Total',12,'v'],['비고',16,'note']],
   sample:['KB금융그룹','금융','KB자산운용',2026,1,'2026.01.13~2026.02.12','지하철_DOOH','서울','엔스퀘어 올인원',1,45000,45000,'']}};
 /* 엑셀 머리글 → 항목 (다른 이름도 받기) */
-const HDR={g:['brand','그룹','금융그룹'],cat:['category','구분','카테고리'],c:['campaign','캠페인','계열사','광고주'],y:['년도','연도','year'],m:['집행월','월','month'],per:['집행기간','기간'],n:['매체명','매체','매체이름','매체 이름'],p:['광고상품명','상품명','광고상품'],t:['매체타입','매체유형','타입'],reg:['지역'],slot:['집행구좌','구좌'],unit:['단가/월','단가'],imp:['노출','노출수','impression','imp'],view:['조회','조회수','view','views'],clk:['클릭','클릭수','click','clicks'],v:['total','소진광고비','광고비','집행금액','금액','소진금액'],note:['비고','메모']};
+const HDR={g:['brand','그룹','금융그룹'],cat:['category','구분','카테고리'],c:['campaign','캠페인','관계사','광고주'],y:['년도','연도','year'],m:['집행월','월','month'],per:['집행기간','기간'],n:['매체명','매체','매체이름','매체 이름'],p:['광고상품명','상품명','광고상품'],t:['매체타입','매체유형','타입'],reg:['지역'],slot:['집행구좌','구좌'],unit:['단가/월','단가'],imp:['노출','노출수','impression','imp'],view:['조회','조회수','view','views'],clk:['클릭','클릭수','click','clicks'],v:['total','소진광고비','광고비','집행금액','금액','소진금액'],note:['비고','메모']};
 const GKEY=[['hana',/하나/],['shinhan',/신한/],['kb',/kb|국민/i],['woori',/우리/],['nh',/nh|농협/i],['mirae',/미래에셋/],['samsung',/삼성/]];
 const nz=s=>String(s||'').toLowerCase().replace(/amundi/g,'아문디').replace(/[\s\-·()_]/g,'');
-/* Brand·Campaign 글자로 사이트 계열사 찾기 → [계열사, 정확히 찾았는지] */
+/* Brand·Campaign 글자로 사이트 관계사 찾기 → [관계사, 정확히 찾았는지] */
 const ALIAS=[[/신한금융투자/,'신한투자증권'],[/땡겨요/,'신한은행'],[/나라사랑/,'신한카드'],[/NH\s*카드|농협\s*카드/i,'NH농협은행']];
 function matchBrand(gTxt,cTxt){
   const B=S.meta.brands,all=Object.keys(B);cTxt=String(cTxt||'').trim()||String(gTxt||'').trim(); // Campaign이 비면 Brand 글자로 찾음
@@ -437,10 +437,10 @@ const trendTitle=()=>multi()?'연도별 추이':S.years.length+'개년 추이';
 const trendSub=()=>multi()?'선택한 기간 안의 연도별 합계 · 억 원':sameWin()?`그룹별 ${mTxt(S.ms,S.me)} 합계(같은 기간끼리 비교) · 억 원`:'그룹별 연간 합계 · 억 원';
 const rows=()=>S.spend.concat(...Object.keys(MAN).map(k=>S.man[k].map(o=>[o.y,o.m,o.b,k,o.v])));
 const coreSet=()=>new Set(S.cfg.core||Object.keys(S.meta.groups)); // 순위·추이·주요 지표에 넣는 그룹(5대 금융그룹)
-/* 자사 그룹 추가 보정: config.own = {g,from,pct,media} — 해당 그룹 계열사의 from년 이후 지정 매체에 한 번 더 곱함 */
+/* 자사 그룹 추가 보정: config.own = {g,from,pct,media} — 해당 그룹 관계사의 from년 이후 지정 매체에 한 번 더 곱함 */
 const ownK=(y,md,b)=>{const o=S.own,br=b&&S.meta.brands[b];return o&&br&&br.g===o.g&&y>=o.from&&o.media.includes(md)?o.pct/100:1};
 const adjOf=(y,md,b)=>((S.adj[y]||S.cfg.adjDefault)[md]??100)/100*ownK(y,md,b);
-function agg(P,MS=S.med){ // P = [[연,월]…], MS = 넣을 매체 → 계열사별 합계·월 배열(P 순서)
+function agg(P,MS=S.med){ // P = [[연,월]…], MS = 넣을 매체 → 관계사별 합계·월 배열(P 순서)
   const ix=new Map(P.map(([y,m],i)=>[y*100+m,i])),N=P.length,by={};
   rows().forEach(([y,m,b,md,v])=>{const i=ix.get(y*100+m);if(i===undefined||!MS.has(md)||!S.meta.brands[b])return;
     const o=by[b]||(by[b]={t:0,m:Array(N).fill(0),md:{},mm:{}});const a=v*adjOf(y,md,b);o.t+=a;o.m[i]+=a;o.md[md]=(o.md[md]||0)+a;(o.mm[md]=o.mm[md]||Array(N).fill(0))[i]+=a});
@@ -532,10 +532,10 @@ function drawTrend(box=$('#trendW'),leg=$('#yLeg'),FW,FH){
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;position:absolute;inset:0;overflow:hidden">${s}</svg>`;box.dataset.w=W;box.dataset.h=H;
   bindTips(box);
 }
-/* 도넛 진열대 — 그룹별 계열사 유형 구성 */
+/* 도넛 진열대 — 그룹별 관계사 유형 구성 */
 function donutSec(){
   const gs=dnList();
-  return `<div class="ct"><h2>그룹별 계열사 유형 구성</h2><span class="d2">${perTxt()} · 카드·증권·보험 등 계열사 유형별 광고비 · 아래 막대는 은행과 그 외 계열사 비중 · 전체 평균은 자사 포함 ${S.AVG.n}개 그룹</span></div>
+  return `<div class="ct"><h2>그룹별 관계사 유형 구성</h2><span class="d2">${perTxt()} · 카드·증권·보험 등 관계사 유형별 광고비 · 아래 막대는 은행과 그 외 관계사 비중 · 전체 평균은 자사 포함 ${S.AVG.n}개 그룹</span></div>
   <div class="shelf" style="margin-bottom:22px"><button class="nav l" data-dir="-1" aria-label="이전">‹</button><div class="track" id="track">${gs.map(g=>`<div class="card dn">${donut3d(g)}</div>`).join('')}</div><button class="nav r" data-dir="1" aria-label="다음">›</button></div>`;
 }
 /* 도넛 순서: 자사 → 전체 평균 → 경쟁사(많이 쓴 순) */
@@ -567,7 +567,7 @@ function donut3d(g,sfx=''){
     const sub=Object.entries(p.md||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>`${S.meta.media[k].replace('디지털 ','')} ${eok(v)}억 원`).join(' · ');
     s+=`<polyline points="${p.px},${p.py} ${ex},${ly} ${right?cxl:cxl+CW},${ly}" fill="none" stroke="#9aa5a9" stroke-width=".9" opacity=".7"/>`;
     s+=`<g data-tip="dn:${g}:${esc(p.t)}"><rect x="${cxl}" y="${p.ly}" width="${CW}" height="${CH}" rx="8" fill="#fff" stroke="#e3e8ea"/><rect x="${cxl+8}" y="${p.ly+9}" width="8" height="8" rx="2" fill="${p.c}"/><text x="${cxl+21}" y="${p.ly+16}" font-size="11.5" font-weight="700" fill="#1c2b2d">${esc(p.t)} <tspan font-weight="500" fill="#55666a">${eok(p.v)}억 원 · ${Math.round(p.v/tot*100)}%</tspan></text><text x="${cxl+8}" y="${p.ly+31}" font-size="10" fill="#8b999d">${esc(sub)}</text></g>`});
-  /* 은행과 그 외 계열사 비중(100% 막대) */
+  /* 은행과 그 외 관계사 비중(100% 막대) */
   {const bk=tot?(o.types['은행']||0)/tot:0,pb=Math.round(bk*100),bx=118,bw=W-236,by=H-21,bh=13;
    s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="5" fill="${own?TH.lt:'#dfe4e8'}"/>${bk>0?`<rect x="${bx}" y="${by}" width="${Math.max(6,bw*bk)}" height="${bh}" rx="5" fill="${own?TH.ramp[1]:'#5b6672'}"/>`:''}<text x="${bx-9}" y="${by+10.5}" text-anchor="end" font-size="11.5" font-weight="700" fill="${own?TH.dk:'#1c2b2d'}">은행 ${pb}%</text><text x="${bx+bw+9}" y="${by+10.5}" font-size="11.5" fill="#55666a">그 외 ${100-pb}%</text>`}
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${s}</svg>`;
@@ -575,16 +575,13 @@ function donut3d(g,sfx=''){
 function shelfNav(){const t=$('#track');if(!t)return;const l=$('.nav.l'),r=$('.nav.r');const upd=()=>{l.disabled=t.scrollLeft<4;r.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4};upd();t.onscroll=upd;
   document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{const card=t.firstElementChild,step=card?card.offsetWidth+13:300;const n=Math.max(1,Math.floor(t.clientWidth*.85/step));t.scrollBy({left:+b.dataset.dir*n*step,behavior:'smooth'})})}
 /* 하단 표 */
-/* ── 히트맵 줄: 기본은 계열사별, '지주사 묶어보기'면 은행은 따로 · 나머지는 지주 한 줄로 합침 ── */
-function heatRows(g){const {by,G}=S,bs=G[g].brands.filter(b=>by[b].t>0),ty=b=>S.meta.brands[b].type;
-  if(!S.hold)return bs.map(b=>({key:b,name:b,type:ty(b),o:by[b]})).sort((a,b)=>b.o.t-a.o.t);
-  const N=S.P.length,rest=bs.filter(b=>ty(b)!=='은행'),R=bs.filter(b=>ty(b)==='은행').map(b=>({key:b,name:b,type:'은행',o:by[b]}));
-  if(rest.length){const o={t:0,m:Array(N).fill(0),md:{},mm:{}};rest.forEach(b=>{const x=by[b];o.t+=x.t;x.m.forEach((v,i)=>o.m[i]+=v);for(const k in x.md){o.md[k]=(o.md[k]||0)+x.md[k];const mm=o.mm[k]||(o.mm[k]=Array(N).fill(0));x.mm[k].forEach((v,i)=>mm[i]+=v)}});
-    const hd=Object.keys(S.meta.brands).find(b=>S.meta.brands[b].g===g&&ty(b)==='지주');
-    R.push({key:'H:'+g,name:hd||gName(g).replace(/금융그룹|그룹/,'')+' 계열사',type:rest.length>1?`은행 외 ${rest.length}개사 합`:ty(rest[0]),o})}
-  return R.sort((a,b)=>b.o.t-a.o.t)}
-function tableSec(){return `<div class="ct"><h2>계열사 × 월 히트맵</h2><span class="d2">${perTxt()}${heatUnit()==='분기'?' · 분기별':''} · 억 원 · 색이 진할수록 많이 집행 · 계열사를 누르면 매체별로 펼침</span><span class="r"><label class="sw"><input type="checkbox" id="hSw"${S.hold?' checked':''}><i></i>지주사 묶어보기</label></span></div><div class="card">${heatTable()}</div>`}
-function tableModel(){return ownFirst(S.rank).map(g=>{const rows=heatRows(g);return {g,rows,bs:rows.map(r=>r.key)}})}
+/* 은행·지주사만: 그룹의 지주(유형 '지주')와 은행(유형 '은행'). config.bankHold[그룹]이 있으면 그 목록(예: 미래에셋 → 미래에셋증권) */
+function bhBrands(g){const o=(S.cfg.bankHold||{})[g],M=S.meta.brands;return (o||Object.keys(M).filter(b=>M[b].g===g&&(M[b].type==='지주'||M[b].type==='은행'))).filter(b=>M[b]&&M[b].g===g).sort((a,b)=>(M[a].o||0)-(M[b].o||0))}
+/* ── 히트맵 줄: 기본은 관계사 전부, '은행&지주사만 보기'면 지주·은행만 남기고 나머지는 숨김(합계에도 넣지 않음) ── */
+function heatRows(g){const {by,G}=S,keep=S.hold?new Set(bhBrands(g)):null;
+  return G[g].brands.filter(b=>by[b].t>0&&(!keep||keep.has(b))).map(b=>({key:b,name:b,type:S.meta.brands[b].type,o:by[b]})).sort((a,b)=>b.o.t-a.o.t)}
+function tableSec(){return `<div class="ct"><h2>관계사 × 월 히트맵</h2><span class="d2">${perTxt()}${heatUnit()==='분기'?' · 분기별':''} · 억 원 · 색이 진할수록 많이 집행 · 관계사를 누르면 매체별로 펼침</span><span class="r"><label class="sw"><input type="checkbox" id="hSw"${S.hold?' checked':''}><i></i>은행&amp;지주사만 보기</label></span></div><div class="card">${heatTable()}</div>`}
+function tableModel(){const N=S.P.length;return ownFirst(S.rank).map(g=>{const rows=heatRows(g),gm=S.hold?rows.reduce((a,r)=>(r.o.m.forEach((v,i)=>a[i]+=v),a),Array(N).fill(0)):S.G[g].m;return {g,rows,bs:rows.map(r=>r.key),gm,gt:S.hold?rows.reduce((s,r)=>s+r.o.t,0):S.G[g].t}}).filter(x=>x.rows.length)}
 /* 표의 열: 18개월까지는 월, 그보다 길면 분기로 묶음 */
 const heatUnit=()=>S.P.length<=18?'월':'분기';
 function heatCols(){const P=S.P,mu=multi();if(P.length<=18)return P.map(([y,m],i)=>({h:mu?`${String(y).slice(2)}.${m}`:m+'월',ix:[i]}));
@@ -593,18 +590,19 @@ function heatTable(sub,pr){
   const {G}=S,ALL=tableModel(),TM=sub||ALL,C=heatCols(),sm=(arr,c)=>c.ix.reduce((s,i)=>s+arr[i],0);let mx=0;ALL.forEach(({rows})=>rows.forEach(r=>C.forEach(c=>mx=Math.max(mx,sm(r.o.m,c)))));
   const cell=v=>{const a=v>0?.08+.82*Math.sqrt(v/mx):0;return `<td class="num" style="background:${v>0?`rgba(${TH.rgb},${a.toFixed(3)})`:'#fff'};color:${a>.5?'#fff':v>0?TH.dk:'var(--faint)'}">${cel(v)}</td>`};
   const plain=arr=>C.map(c=>`<td class="num">${cel(sm(arr,c))}</td>`).join(''),sh=(v,t)=>t>0?Math.round(v/t*100)+'%':'–';
-  let h=`<div class="tbw"><table style="--tx:${TH.dk}"><thead><tr><th style="width:118px">금융그룹</th><th class="l">계열사</th>${C.map(c=>`<th>${c.h}</th>`).join('')}<th>Total</th><th style="width:86px">그룹 내 비중</th></tr></thead><tbody>`;
-  TM.forEach(({g,rows})=>{const own=isOwn(g),gt=G[g].t,span=rows.length+1+rows.reduce((s,x)=>s+(!pr&&S.open.has(x.key)?MO.filter(m=>x.o.md[m]>0).length:0),0);
+  let h=`<div class="tbw"><table style="--tx:${TH.dk}"><thead><tr><th style="width:118px">금융그룹</th><th class="l">관계사</th>${C.map(c=>`<th>${c.h}</th>`).join('')}<th>Total</th><th style="width:${S.hold?108:86}px">${S.hold?'은행·지주 내 비중':'그룹 내 비중'}</th></tr></thead><tbody>`;
+  TM.forEach(({g,rows,gt,gm})=>{const own=isOwn(g),span=rows.length+1+rows.reduce((s,x)=>s+(!pr&&S.open.has(x.key)?MO.filter(m=>x.o.md[m]>0).length:0),0);
     rows.forEach((x,j)=>{const o=x.o,op=!pr&&S.open.has(x.key);
       h+=`<tr class="${own?'own':''}">${j===0?`<td class="g" rowspan="${span}">${esc(gName(g))}${own?'<br><span class="bdg" style="margin:4px 0 0">자사</span>':''}</td>`:''}<td class="l"${pr?'':` data-o="${esc(x.key)}"`}>${pr?'':`<button class="tg" aria-label="${esc(x.name)} 매체별 ${op?'접기':'펼치기'}">${op?'▾':'▸'}</button>`}${esc(x.name)}<small>${esc(x.type)}</small></td>${C.map(c=>cell(sm(o.m,c))).join('')}<td class="num tot">${eok(o.t)}</td><td class="num shr">${sh(o.t,gt)}</td></tr>`;
       if(op)MO.filter(m=>o.md[m]>0).forEach(m=>{h+=`<tr class="mdr"><td class="l"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${MC[m]};margin-right:6px"></i>${S.meta.media[m]}</td>${plain(o.mm[m])}<td class="num tot">${eok(o.md[m])}</td><td class="num shr">${sh(o.md[m],o.t)}</td></tr>`});
     });
-    h+=`<tr class="gt${own?' own':''}"><td class="l">그룹 Total</td>${plain(G[g].m)}<td class="num tot">${eok(G[g].t)}</td><td class="num shr">100%</td></tr>`;
+    h+=`<tr class="gt${own?' own':''}"><td class="l">${S.hold?'은행·지주 Total':'그룹 Total'}</td>${plain(gm)}<td class="num tot">${eok(gt)}</td><td class="num shr">100%</td></tr>`;
   });
   return h+`</tbody></table></div>`;
 }
 /* ── 5대 금융그룹 월별 추이(영역 그래프): 자사만 하나 색, 경쟁사는 밝기만 다른 회색 ── */
 const MGR=['#2f3940','#5d6870','#8a959c','#b4bdc3','#cfd5d9'];
+const MGR2=['#1f252b','#4f5a66','#7f8a95','#a5aeb7','#b4bcc4']; /* 월별 추이: 흰 글자가 읽히도록 조금 더 진한 회색 */
 const niceStep=x=>{const p=Math.pow(10,Math.floor(Math.log10(x||1))),f=x/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p};
 function monthSeries(){let P=S.P,G=S.G;if(P.length<3){P=perList(S.ye,1,S.ye,closedRaw(S.ye));G=groupAgg(agg(P))}
   const cs=coreSet(),gs=Object.keys(G).filter(g=>cs.has(g)&&G[g].t>0).sort((a,b)=>G[b].t-G[a].t),col={};let k=0;gs.forEach(g=>col[g]=isOwn(g)?TH.yh[2]:MGR[Math.min(k++,MGR.length-1)]);
@@ -641,7 +639,7 @@ function bindTips(root){
     else if(k==='rk'){const x=rankData().find(z=>z.g===g);h=`<b>${esc(nm)} · ${perTxt()}</b>`+MO.filter(m=>x.md[m]>0).map(m=>`<div class="r"><span>${S.meta.media[m]}</span><span>${won(x.md[m])} (${Math.round(x.md[m]/x.t*100)}%)</span></div>`).join('')}
     else if(k==='tr')h=`<b>${esc(nm)} · ${a}년</b><div class="r"><span>광고비</span><span>${won(+v)}</span></div>`;
     else if(k==='av')h=`<b>${esc(nm)} · ${ys4()}</b><div class="r"><span>연평균</span><span>${won(+a)}</span></div>`;
-    else if(k==='dn'){const o=g==='_avg'?S.AVG:S.G[g],t=o.types[a]!=null?o.types[a]:null;const md=o.tmd[a]||{};h=`<b>${esc(nm)} · ${esc(a)}</b>`+(t!=null?`<div class="r"><span>광고비</span><span>${won(t)} (${Math.round(t/o.t*100)}%)</span></div>`:'')+Object.entries(md).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).map(([m,val])=>`<div class="r"><span>${S.meta.media[m]}</span><span>${won(val)}</span></div>`).join('')+(t!=null&&o.brands.length?`<div class="r"><span>계열사</span><span>${o.brands.filter(b=>S.meta.brands[b].type===a).join(', ')}</span></div>`:'')}
+    else if(k==='dn'){const o=g==='_avg'?S.AVG:S.G[g],t=o.types[a]!=null?o.types[a]:null;const md=o.tmd[a]||{};h=`<b>${esc(nm)} · ${esc(a)}</b>`+(t!=null?`<div class="r"><span>광고비</span><span>${won(t)} (${Math.round(t/o.t*100)}%)</span></div>`:'')+Object.entries(md).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).map(([m,val])=>`<div class="r"><span>${S.meta.media[m]}</span><span>${won(val)}</span></div>`).join('')+(t!=null&&o.brands.length?`<div class="r"><span>관계사</span><span>${o.brands.filter(b=>S.meta.brands[b].type===a).join(', ')}</span></div>`:'')}
     tip.innerHTML=h;tip.style.display='block';let x=e.clientX+14,y=e.clientY-tip.offsetHeight-10;if(x+tip.offsetWidth>innerWidth-8)x=e.clientX-tip.offsetWidth-14;if(y<8)y=e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px'};
     el.onmouseleave=()=>tip.style.display='none'});
 }
@@ -683,22 +681,22 @@ async function manTemplate(tab,btn){
     for(let r=6;r<=last;r++){const row=ws.getRow(r),o=mine[r-6];cols.forEach((c,i)=>{const x=row.getCell(i+1);if(o){const v=val(o,c[2]);x.value=v===''?null:v}
       x.font={name:F,size:10};x.alignment={horizontal:['n','p','note','per'].includes(c[2])?'left':(typeof x.value==='number'?'right':'center'),vertical:'middle'};
       if(['v','unit','imp','view','clk'].includes(c[2]))x.numFmt='#,##0';x.border={bottom:{style:'hair',color:{argb:'FFD9D9D9'}}}});}
-    const gs=ownFirst(Object.keys(S.meta.groups)),ls=wb.addWorksheet('계열사 목록');
-    ls.columns=[{header:'Brand(그룹)',width:18},{header:'사이트 계열사',width:22},{header:'유형',width:10}];ls.getRow(1).font={name:F,bold:true};
+    const gs=ownFirst(Object.keys(S.meta.groups)),ls=wb.addWorksheet('관계사 목록');
+    ls.columns=[{header:'Brand(그룹)',width:18},{header:'사이트 관계사',width:22},{header:'유형',width:10}];ls.getRow(1).font={name:F,bold:true};
     gs.forEach((g,i)=>ls.getCell(i+2,1).value=gName(g));
     let r=2;gs.forEach(g=>Object.keys(S.meta.brands).filter(b=>S.meta.brands[b].g===g).forEach(b=>{ls.getCell(r,2).value=b;ls.getCell(r,3).value=S.meta.brands[b].type;r++}));
     const ci=k=>cols.findIndex(c=>c[2]===k)+1,colL=i=>String.fromCharCode(64+i);
     for(let rr=6;rr<=last;rr++){
-      ws.getCell(rr,ci('g')).dataValidation={type:'list',allowBlank:true,showErrorMessage:false,formulae:[`'계열사 목록'!$A$2:$A$${gs.length+1}`]};
+      ws.getCell(rr,ci('g')).dataValidation={type:'list',allowBlank:true,showErrorMessage:false,formulae:[`'관계사 목록'!$A$2:$A$${gs.length+1}`]};
       ws.getCell(rr,ci('y')).dataValidation={type:'whole',operator:'between',allowBlank:true,showErrorMessage:true,errorTitle:'년도',error:'2000~2100 사이 숫자',formulae:[2000,2100]};
       ws.getCell(rr,ci('m')).dataValidation={type:'whole',operator:'between',allowBlank:true,showErrorMessage:true,errorTitle:'집행월',error:'1~12 사이 숫자',formulae:[1,12]};}
     ws.autoFilter={from:{row:5,column:1},to:{row:5,column:n}};
     const g=wb.addWorksheet('작성 안내');g.getColumn(1).width=110;
     [`${M.name} 광고비 템플릿 — 경쟁사 광고비 모니터 대시보드`,'',
      '1. [입력] 시트 6행부터 한 줄에 한 건씩 적습니다. 기존 파일의 표를 그대로 붙여 넣어도 됩니다(머리글 이름으로 열을 찾음).',
-     '2. 꼭 필요한 칸: Brand(그룹) · Campaign(계열사·상품) · 년도 · 집행월 · '+cols.find(c=>c[2]==='v')[0]+'(천원). 나머지는 참고용으로 함께 저장됩니다.',
+     '2. 꼭 필요한 칸: Brand(그룹) · Campaign(관계사·상품) · 년도 · 집행월 · '+cols.find(c=>c[2]==='v')[0]+'(천원). 나머지는 참고용으로 함께 저장됩니다.',
      '3. 금액은 천원 단위(gross, VAT 별도). 사이트에는 원 단위로 바꿔 들어갑니다.',
-     '4. Campaign 글자로 사이트 계열사를 자동으로 찾습니다(예: 나라사랑카드 → 신한카드, 삼성자산운용 → 삼성자산운용). 못 찾으면 그룹 대표(지주)로 넣고, 올린 뒤 [수정]에서 바꿀 수 있습니다.',
+     '4. Campaign 글자로 사이트 관계사를 자동으로 찾습니다(예: 나라사랑카드 → 신한카드, 삼성자산운용 → 삼성자산운용). 못 찾으면 그룹 대표(지주)로 넣고, 올린 뒤 [수정]에서 바꿀 수 있습니다.',
      '5. 사이트 설정 > '+M.name+' 광고비 입력 > [엑셀 업로드] → 미리보기에서 [추가](기존 목록 유지) 또는 [바꾸기](지금 공용 목록을 이 파일 내용으로 교체)를 고릅니다.',
      '6. 올린 뒤에는 설정 화면의 목록에서 바로 고치거나 지울 수 있습니다.','',
      '예시: '+M.sample.join(' | ')].forEach((t,i)=>{const c=g.getCell(i+1,1);c.value=t;c.font={name:F,size:i?10:13,bold:!i};c.alignment={wrapText:true,vertical:'top'}});
@@ -731,7 +729,7 @@ async function manUpload(tab,file){
       ok.push({y:Math.round(y),m:Math.round(m),b,n:String(g.n||'').trim(),v:Math.round(v*mult),x})}}
     const L=S.man[tab],nm=MAN[tab].name,tot=ok.reduce((s,o)=>s+o.v,0),fall=[...guess.keys()].filter(k=>k.endsWith('(그룹 대표)')).length;
     box.innerHTML=`<div class="oprev"><div class="oph"><b>${esc(file.name)}</b> · 정상 <b>${ok.length}건</b>(합계 ${won(tot)}) ${bad.length?`· <span style="color:var(--up)">오류 ${bad.length}건(빼고 반영)</span>`:''} · 단위 ${[...units].join('/')}${SH.length>1?` · 시트 ${SH.length}개(${SH.map(x=>esc(x.ws.name)).join(', ')})`:''}</div>
-      ${guess.size?`<div class="opg"><span>계열사 자동 연결${fall?` · 그룹 대표로 넣은 ${fall}종은 올린 뒤 [수정]에서 바꿀 수 있어요`:''}</span>${[...guess].slice(0,12).map(([k,c])=>`<i${k.endsWith('(그룹 대표)')?' class="w"':''}>${esc(k)} ${c}건</i>`).join('')}${guess.size>12?`<i>외 ${guess.size-12}종</i>`:''}</div>`:''}
+      ${guess.size?`<div class="opg"><span>관계사 자동 연결${fall?` · 그룹 대표로 넣은 ${fall}종은 올린 뒤 [수정]에서 바꿀 수 있어요`:''}</span>${[...guess].slice(0,12).map(([k,c])=>`<i${k.endsWith('(그룹 대표)')?' class="w"':''}>${esc(k)} ${c}건</i>`).join('')}${guess.size>12?`<i>외 ${guess.size-12}종</i>`:''}</div>`:''}
       ${bad.length?`<div class="opg"><span>오류 줄(엑셀 행 번호)</span>${bad.slice(0,12).map(([r,w])=>`<i class="w">${r}행 ${w}</i>`).join('')}${bad.length>12?`<i>외 ${bad.length-12}줄</i>`:''}</div>`:''}
       <div class="act" style="margin-top:10px"><button class="btn" id="pCan">취소</button>${ok.length?`<button class="btn" id="pRep" title="지금 목록 ${L.length}건을 엑셀 내용으로 바꿉니다">바꾸기 (지금 ${L.length}건 → ${ok.length}건)</button><button class="btn pri" id="pAdd">추가 (${ok.length}건)</button>`:''}</div></div>`;
     $('#pCan').onclick=()=>box.innerHTML='';
@@ -785,26 +783,23 @@ const xput=(ws,r,c,v,o={})=>{const x=ws.getCell(r,c);if(v!==undefined)x.value=v;
 const XM1=()=>[['지상파',['tv']],['케이블 및 종편',['catv']],['라디오',['radio']],['디지털 동영상(배너 포함)',['dvideo','dbanner']]].concat(['ooh','ott'].filter(hasM).map(m=>[S.meta.media[m],[m]]));
 const XM2=()=>[['신문',['news']],['잡지',['mag']]];
 const xmSet=MR=>new Set(MR.flatMap(r=>r[1]));
-const xlBasis=()=>'신문, 잡지 제외 순수매체비 기준';
+const XB1='신문, 잡지 제외 순수매체비 기준',XB2='신문, 잡지 매체비 기준',XT1='FF00745F',XT2='FF5CC2AE'; /* 시트 색: 신문·잡지 제외 = 하나 색을 조금 진하게, 신문·잡지 = 조금 연하게 */
 const XNOTE='* Nielsen ADEX 모니터링 시스템 상 금액 기준으로 보너스 내역이 포함되어, 실집행 금액과 다를 수 있습니다.';
 const e8=v=>+(v/1e8).toFixed(6);
 /* 브랜드 × 미디어 × 월 — 받은 엑셀의 '○○년 신문, 잡지 제외 순수매체비' / '신문, 잡지 매체비' 시트 서식.
-   그룹마다 지주(은행을 뺀 나머지 계열사 합) · 은행 · 그룹 TOTAL. 기간은 화면에서 고른 기간 그대로 */
-function sheetBrand(wb,name,basis,MR,note){
+   그룹마다 지주 · 은행만(다른 관계사는 더하지 않음) · 그룹 TOTAL. 기간은 화면에서 고른 기간 그대로 */
+function sheetBrand(wb,name,basis,MR,note,tone){
   const P=S.P,N=P.length,mu=multi(),by=agg(P,xmSet(MR)),cT=4+N,LT=colL(cT),LE=colL(cT-1);
   const per=mu?`${S.ys}년 ${S.ms}월~${S.ye}년 ${S.me}월`:S.ms===S.me?`${S.ye}년 ${S.me}월`:`${S.ye}년 ${S.ms}월~${S.me}월`;
-  const ws=wb.addWorksheet(name,{views:[{showGridLines:false,zoomScale:70}]});
+  const ws=wb.addWorksheet(name,{properties:{tabColor:{argb:tone}},views:[{showGridLines:false,zoomScale:70}]});
   ws.columns=[{width:2.1},{width:19},{width:22.1},...P.map(()=>({width:13.4})),{width:20.1}];
   const all=xbd(1,1,1,1),G1='FFF2F2F2',G2='FFD9D9D9';
-  ws.getRow(2).height=44.25;xput(ws,2,2,`주요 금융 브랜드별 ${per} 광고비 집행 규모 요약(${basis})`,{f:XF.B,sz:20,col:'FF009178'});
+  ws.getRow(2).height=44.25;xput(ws,2,2,`주요 금융 브랜드별 ${per} 광고비 집행 규모 요약(${basis})`,{f:XF.B,sz:20,col:tone});
   ws.getRow(3).height=22.2;xput(ws,3,2,XNOTE,{sz:16});xput(ws,4,2,note,{sz:11});xput(ws,4,cT,'(단위 : 억 원/VAT 별도)',{sz:11,b:1,h:'right'});
   ['브랜드','미디어',...P.map(([y,m])=>mu?`${String(y).slice(2)}.${m}`:m+'월'),'총합계'].forEach((t,i)=>xput(ws,5,2+i,t,{f:XF.M,col:'FFFFFFFF',fill:'FF7F7F7F',h:'center',bd:all}));ws.getRow(5).height=15.75;
   let r=6;
   Object.keys(S.meta.groups).forEach(g=>{
-    const B=Object.keys(S.meta.brands).filter(b=>S.meta.brands[b].g===g),bank=B.filter(b=>S.meta.brands[b].type==='은행'),rest=B.filter(b=>S.meta.brands[b].type!=='은행');
-    const hold=rest.find(b=>S.meta.brands[b].type==='지주'),blocks=[];
-    if(rest.length)blocks.push([hold||gName(g).replace(/금융그룹|그룹/,'')+' 계열사',rest]);
-    bank.forEach(b=>blocks.push([b,[b]]));if(!blocks.length)return;
+    const blocks=bhBrands(g).map(b=>[b,[b]]);if(!blocks.length)return;
     const tr=[],gm=Array(N).fill(0);
     blocks.forEach(([nm,bs])=>{const r0=r,bm=Array(N).fill(0);
       MR.forEach(([lab,keys],k)=>{xput(ws,r,3,lab,{bd:xbd(1,1,k===0,0)});let sm=0;
@@ -814,18 +809,19 @@ function sheetBrand(wb,name,basis,MR,note){
       for(let c=4;c<=cT;c++){const L=colL(c);xput(ws,r,c,{formula:`SUM(${L}${r0}:${L}${r-1})`,result:c<cT?bm[c-4]:bm.reduce((a,b)=>a+b,0)},{f:XF.M,nf:XNF,fill:G2,bd:xbd(1,1,0,1)})}
       for(let q=r0;q<=r;q++)xput(ws,q,2,q===r0?nm:undefined,{h:'center',bd:all});ws.mergeCells(r0,2,r,2);
       bm.forEach((v,i)=>gm[i]+=v);ws.getRow(r).height=15.75;tr.push(r);r++});
+    if(blocks.length<2){r++;return}
     xput(ws,r,2,gName(g)+' TOTAL',{f:XF.M,fill:G2,h:'center',bd:all});xput(ws,r,3,undefined,{f:XF.M,fill:G2,bd:all});ws.mergeCells(r,2,r,3);
     for(let c=4;c<=cT;c++){const L=colL(c);xput(ws,r,c,{formula:`SUM(${tr.map(t=>L+t).join(',')})`,result:c<cT?gm[c-4]:gm.reduce((a,b)=>a+b,0)},{f:XF.M,nf:XNF,fill:G2,bd:all})}
     ws.getRow(r).height=15.75;r+=2;
   });
 }
 const fmt1=v=>v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
-function sumRows(){const Y=S.years,GY={},MS=xmSet(XM1());Y.forEach(y=>GY[y]=groupAgg(agg(perList(y,1,y,closedRaw(y)),MS)));
-  const R=(S.cfg.core||Object.keys(S.meta.groups)).map(g=>{const v=Y.map(y=>e8(((GY[y][g]||{}).t)||0));return {g,v,t:v.reduce((a,b)=>a+b,0)}}).filter(o=>o.t>0).sort((a,b)=>b.t-a.t);
+function sumRows(MR){const Y=S.years,BY={},MS=xmSet(MR);Y.forEach(y=>BY[y]=agg(perList(y,1,y,closedRaw(y)),MS)); // 그룹 금액 = 지주 + 은행만
+  const R=(S.cfg.core||Object.keys(S.meta.groups)).map(g=>{const bs=bhBrands(g),v=Y.map(y=>e8(bs.reduce((s,b)=>s+((BY[y][b]||{}).t||0),0)));return {g,v,t:v.reduce((a,b)=>a+b,0)}}).filter(o=>o.t>0).sort((a,b)=>b.t-a.t);
   return {Y,R,own:R.find(o=>isOwn(o.g))}}
 /* 요약 시트에 넣는 그래프(그림) — 받은 엑셀의 그래프와 비슷한 모양: 연도별 묶음 막대 + 자사 대비 비율 선 + 합계 줄 */
-function sumChartPng(W,H){
-  const {Y,R,own}=sumRows(),k=2,c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.scale(k,k);
+function sumChartPng(W,H,MR){
+  const {Y,R,own}=sumRows(MR),k=2,c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.scale(k,k);
   const ff=getComputedStyle(document.body).fontFamily,F=(sz,w)=>{x.font=`${w||400} ${sz}px ${ff}`};
   x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle='#d9d9d9';x.lineWidth=1;x.strokeRect(.5,.5,W-1,H-1);
   const GR=['#d9d9d9','#a6a6a6','#7f7f7f','#595959'],GN=['#b7e0d2','#7fc9b2','#35aa8b','#00745f'],n=Y.length,ci=j=>Math.min(3,j+Math.max(0,4-n)),lineLb=(own?gName(own.g):'자사')+' 대비 매체비 투여율';
@@ -844,11 +840,11 @@ function sumChartPng(W,H){
   F(22);R.forEach((o,i)=>{x.fillText(fmt1(o.t),L+cw*i+cw/2,sy0+sh/2+1);if(i)x.fillText('>',L+cw*i,sy0+sh/2+1)});
   return c.toDataURL('image/png');
 }
-function sheetSummary(wb){ // 그룹 × 연도 요약 — 받은 엑셀의 '4개년 요약' 시트와 같은 배치(왼쪽 그래프 · 오른쪽 표)
-  const {Y,R,own}=sumRows(),n=Y.length,ly=Y[n-1],oi=R.indexOf(own),all=xbd(1,1,1,1),T0=14,C=T0+n+2; // 표: N열부터
-  const ws=wb.addWorksheet(`${n}개년 요약`,{views:[{showGridLines:false,zoomScale:70}]});
+function sheetSummary(wb,name,basis,MR,tone){ // 그룹(지주+은행) × 연도 요약 — 받은 엑셀의 '4개년 요약' 시트와 같은 배치(왼쪽 그래프 · 오른쪽 표)
+  const {Y,R,own}=sumRows(MR),n=Y.length,ly=Y[n-1],oi=R.indexOf(own),all=xbd(1,1,1,1),T0=14,C=T0+n+2; // 표: N열부터
+  const ws=wb.addWorksheet(`${n}개년 요약(${name})`,{properties:{tabColor:{argb:tone}},views:[{showGridLines:false,zoomScale:70}]});
   ws.columns=[{width:2.1},{width:25.6},{width:20.6},{width:15.4},{width:20.6},{width:15.4},{width:20.6},{width:15.4},{width:9},{width:8.43},{width:8.43},{width:8.43},{width:8.43},{width:18.5},...Y.map(()=>({width:17.7})),{width:19.5},{width:21}];
-  ws.getRow(2).height=44.25;xput(ws,2,2,`주요 금융 브랜드별 ${Y[0]}년~${ly}년(${n}개년) 광고비 집행 규모 요약(${xlBasis()})`,{f:XF.B,sz:20,col:'FF009178'});
+  ws.getRow(2).height=44.25;xput(ws,2,2,`주요 금융 브랜드별 ${Y[0]}년~${ly}년(${n}개년) 광고비 집행 규모 요약(${basis})`,{f:XF.B,sz:20,col:tone});
   ws.getRow(3).height=24.9;xput(ws,3,2,XNOTE,{sz:16});ws.getRow(4).height=24.9;xput(ws,4,2,`* ${ly}년 ${closedRaw(ly)}월까지 업데이트된 내역입니다 (${S.cfg.updatedAt} 기준)`,{sz:16});
   ws.getRow(5).height=30;xput(ws,5,12,'(단위 : 억 원/VAT 별도)',{sz:14,b:1,h:'right'});xput(ws,5,C,'(단위 : 억 원/VAT 별도)',{sz:14,b:1,h:'right'});
   ['구분',...Y.map(y=>y+'년'),`${n}개년 TOTAL`,own?gName(own.g)+' 대비':'비중'].forEach((t,i)=>xput(ws,6,T0+i,t,{f:XF.M,sz:14,col:'FFFFFFFF',fill:'FF7F7F7F',h:'center',bd:all}));ws.getRow(6).height=23.1;
@@ -858,8 +854,8 @@ function sheetSummary(wb){ // 그룹 × 연도 요약 — 받은 엑셀의 '4개
     o.v.forEach((v,j)=>xput(ws,r,T0+1+j,v,{sz:14,nf:XNF1,bd:bd(T0+1+j)}));
     xput(ws,r,C-1,{formula:`SUM(${colL(T0+1)}${r}:${colL(T0+n)}${r})`,result:o.t},{f:XF.M,sz:14,nf:XNF1,bd:bd(C-1)});
     xput(ws,r,C,own?{formula:`${colL(C-1)}${r}/$${colL(C-1)}$${7+oi}`,result:o.t/own.t}:null,{sz:14,nf:'0.00%',bd:bd(C)})});
-  try{const cw=1230,ch=Math.round((23.1+500)*96/72);ws.addImage(wb.addImage({base64:sumChartPng(cw,ch),extension:'png'}),{tl:{col:1,row:5},ext:{width:cw,height:ch}})}catch(e){console.error(e)}
-  const rr=8+R.length;ws.getRow(rr).height=46.35;xput(ws,rr+1,2,`* ${Y[0]}년~${ly}년(${n}개년) 광고비 집행 규모, ${xlBasis()}으로 비교 시 ${R.map(o=>gName(o.g)).join(' > ')} 순으로 나타났습니다.`,{f:XF.B,sz:19});ws.getRow(rr+1).height=46.35;
+  try{const cw=1230,ch=Math.round((23.1+500)*96/72);ws.addImage(wb.addImage({base64:sumChartPng(cw,ch,MR),extension:'png'}),{tl:{col:1,row:5},ext:{width:cw,height:ch}})}catch(e){console.error(e)}
+  const rr=8+R.length;ws.getRow(rr).height=46.35;xput(ws,rr+1,2,`* ${Y[0]}년~${ly}년(${n}개년) 광고비 집행 규모, ${basis}으로 비교 시 ${R.map(o=>gName(o.g)).join(' > ')} 순으로 나타났습니다.`,{f:XF.B,sz:19});ws.getRow(rr+1).height=46.35;
 }
 async function exportRaw(btn){
   const old=btn.innerHTML;btn.innerHTML='만드는 중…';btn.disabled=true;
@@ -872,18 +868,22 @@ function buildXL(){
   const wb=new ExcelJS.Workbook();wb.creator='SM C&C Media3';wb.calcProperties={fullCalcOnLoad:true};const raw=[];
   rows().forEach(([y,m,b,md,v])=>{const br=S.meta.brands[b];if(!br)return;const k=adjOf(y,md,b);raw.push({v:[y,m,gName(br.g),b,br.type,S.meta.media[md],Math.round(v),k,Math.round(v*k)],o:MO.indexOf(md)})});
   raw.sort((a,b)=>a.v[0]-b.v[0]||a.v[1]-b.v[1]||a.v[2].localeCompare(b.v[2])||a.v[3].localeCompare(b.v[3])||a.o-b.o);
-  const rawSheet=()=>{writeSheet(wb,{name:'raw data',title:'경쟁사 광고비 원본 데이터 (월 · 계열사 · 매체)',sub:`조사 금액(원) × 보정치 = 적용 금액(원) · 전체 기간 · 전체 매체 · ${S.cfg.updatedAt} 기준`,freezeRow:4,
-    cols:[{h:'연도',w:8,al:'center'},{h:'월',w:6,al:'center'},{h:'금융그룹',w:16},{h:'계열사',w:22},{h:'유형',w:10,al:'center'},{h:'매체',w:14,al:'center'},{h:'조사 금액(원)',w:17,fmt:'#,##0'},{h:'보정치',w:9,fmt:'0%'},{h:'적용 금액(원)',w:17,fmt:'#,##0',bold:true}],rows:raw});
-  wb.getWorksheet('raw data').autoFilter={from:{row:4,column:1},to:{row:4,column:9}}};
-  sheetSummary(wb); // 요약(그래프 + 표), 그리고 화면에서 고른 기간의 브랜드별 월별 시트 두 장
-  sheetBrand(wb,'순수매체비(신문·잡지 제외)','신문, 잡지 제외 순수매체비 기준',XM1(),'');
-  sheetBrand(wb,'신문·잡지 매체비','신문, 잡지 매체비 기준',XM2(),'* 신문·잡지는 공보비용이 합산된 금액입니다.');
+  const rawSheet=()=>{writeSheet(wb,{name:'raw data',title:'경쟁사 광고비 원본 데이터 (월 · 관계사 · 매체)',sub:`조사 금액(원) × 보정치 = 적용 금액(원) · 전체 기간 · 전체 매체 · ${S.cfg.updatedAt} 기준`,freezeRow:4,
+    cols:[{h:'연도',w:8,al:'center'},{h:'월',w:6,al:'center'},{h:'금융그룹',w:16},{h:'관계사',w:22},{h:'유형',w:10,al:'center'},{h:'매체',w:14,al:'center'},{h:'조사 금액(원)',w:17,fmt:'#,##0'},{h:'보정치',w:9,fmt:'0%'},{h:'적용 금액(원)',w:17,fmt:'#,##0',bold:true}],rows:raw});
+  const ws=wb.getWorksheet('raw data');ws.autoFilter={from:{row:4,column:1},to:{row:4,column:9}};
+    /* raw data는 색을 쓰지 않음(무채색) */
+    ws.getCell(1,1).font=Object.assign({},ws.getCell(1,1).font,{color:{argb:'FF000000'}});for(let c=1;c<=9;c++){const x=ws.getRow(4).getCell(c);x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF595959'}};x.border={right:{style:'thin',color:{argb:'FF7F7F7F'}}}}};
+  /* 요약 2장(지주+은행 기준) + 화면에서 고른 기간의 브랜드별 월별 2장(지주·은행만) */
+  sheetSummary(wb,'신문, 잡지 제외 순수매체비',XB1,XM1(),XT1);
+  sheetSummary(wb,'신문, 잡지',XB2,XM2(),XT2);
+  sheetBrand(wb,'순수매체비(신문·잡지 제외)',XB1,XM1(),'',XT1);
+  sheetBrand(wb,'신문·잡지 매체비',XB2,XM2(),'* 신문·잡지는 공보비용이 합산된 금액입니다.',XT2);
   rawSheet(); // raw data는 맨 뒤
   return wb;
 }
 /* ── PDF 내보내기: 하나 템플릿 16:9(1280×720) — 표지 · 본문 · E.O.D. 기간은 화면에서 보고 있는 그대로 ── */
 const PV={order:['sum','dn','tb'],on:{cover:1,sum:1,dn:1,tb:1,eod:1}};
-const PVN={sum:'요약 (주요 지표 · 순위 · 추이)',dn:'그룹별 계열사 유형 구성',tb:'계열사 × 월 표'};
+const PVN={sum:'요약 (주요 지표 · 순위 · 추이)',dn:'그룹별 관계사 유형 구성',tb:'관계사 × 월 표'};
 const SMCC_LOGO=''; // SM C&C 공식 로고 파일을 받으면 data URI로 넣기. 비어 있으면 글자로 표시
 const pvTitle=()=>`${S.ye}년 ${S.me}월 금융그룹 경쟁사 광고비 리포트`;
 const pvPer=()=>multi()?`${S.ys}년 ${S.ms}월 ~ ${S.ye}년 ${S.me}월`:S.ms===S.me?`${S.ye}년 ${S.me}월`:`${S.ye}년 ${S.ms}월 ~ ${S.me}월`;
@@ -930,10 +930,10 @@ function pvBuild(){
       <div><div class="ct"><h2>금융그룹 광고비 순위</h2><span class="d2">${perS}</span></div><div class="card pad">${leader()}<div style="margin-top:10px">${legendMedia()}</div></div></div>
       <div><div class="ct"><h2>${trendTitle()}</h2><span class="d2">${trendSub()} · 꼬리표 = 연평균</span></div><div class="card pad"><div class="legend pvLeg"></div><div class="trendW pvTrend"></div></div></div></div></div>`})},
    dn(){const {a,tot}=typeAgg(),it=dnList().map(g=>`<div class="card dn">${donut3d(g,'p')}</div>`).concat([typeSum()]);
-    for(let i=0;i<it.length;i+=4)P.push({t:'[ 광고비 ]&nbsp; 그룹별 계열사 유형 구성',src:srcA,lead:`${perS} 전체 그룹 합계 기준 유형별 비중은 ${a.slice(0,4).map(([k,v])=>`${esc(k)} <b>${Math.round(v/tot*100)}%</b>`).join(' · ')} 순`,h:`<div class="pg-dn">${it.slice(i,i+4).join('')}</div>`})},
+    for(let i=0;i<it.length;i+=4)P.push({t:'[ 광고비 ]&nbsp; 그룹별 관계사 유형 구성',src:srcA,lead:`${perS} 전체 그룹 합계 기준 유형별 비중은 ${a.slice(0,4).map(([k,v])=>`${esc(k)} <b>${Math.round(v/tot*100)}%</b>`).join(' · ')} 순`,h:`<div class="pg-dn">${it.slice(i,i+4).join('')}</div>`})},
    tb(){const CAP=20,TM=tableModel(),rc=x=>x.bs.length+1,tot=TM.reduce((s,x)=>s+rc(x),0),np=Math.max(1,Math.ceil(tot/CAP)),tg=tot/np;let cur=[],n=0;const out=[];
     TM.forEach(x=>{const k=rc(x);if(cur.length&&(n+k>CAP||(n>=tg-1&&out.length<np-1))){out.push(cur);cur=[];n=0}cur.push(x);n+=k});if(cur.length)out.push(cur);
-    out.forEach(c=>{const r=c.reduce((s,x)=>s+rc(x),0),rp=Math.max(3.5,Math.min(8,((462/r)-15.5)/2));P.push({t:`[ 광고비 ]&nbsp; 계열사 × ${heatUnit()}`,src:srcA,lead:`${perS} 계열사별 ${heatUnit()} 광고비 · 색이 진할수록 많이 집행 · 오른쪽은 그룹 안에서 차지하는 비중`,h:`<div class="card pg-tb${heatCols().length>12?' dense':''}" style="--rp:${rp.toFixed(1)}px">${heatTable(c,1)}</div>`})})}};
+    out.forEach(c=>{const r=c.reduce((s,x)=>s+rc(x),0),rp=Math.max(3.5,Math.min(8,((462/r)-15.5)/2));P.push({t:`[ 광고비 ]&nbsp; 관계사 × ${heatUnit()}`,src:srcA,lead:`${perS} 관계사별 ${heatUnit()} 광고비 · 색이 진할수록 많이 집행 · 오른쪽은 그룹 안에서 차지하는 비중`,h:`<div class="card pg-tb${heatCols().length>12?' dense':''}" style="--rp:${rp.toFixed(1)}px">${heatTable(c,1)}</div>`})})}};
   PV.order.forEach(k=>{if(PV.on[k])SEC[k]()});
   const pages=[];
   if(PV.on.cover)pages.push(`<section class="pg cover"><div class="cv-top"><div class="tab"><svg viewBox="0 0 2.4453 2.5195"><use href="#hsym"/></svg></div><h1>${S.ye}년 ${S.me}월<br>금융그룹 경쟁사 광고비 리포트</h1><p class="per">취합 기간&nbsp;&nbsp;${per}</p></div><div class="cv-bot">${SMCC_LOGO?`<img src="${SMCC_LOGO}" alt="SM C&amp;C">`:'<span class="smcc">SM C&amp;C</span>'}</div></section>`);
