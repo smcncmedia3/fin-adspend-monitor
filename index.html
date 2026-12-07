@@ -417,9 +417,9 @@ const coreSet=()=>new Set(S.cfg.core||Object.keys(S.meta.groups)); // 순위·�
 /* 자사 그룹 추가 보정: config.own = {g,from,pct,media} — 해당 그룹 계열사의 from년 이후 지정 매체에 한 번 더 곱함 */
 const ownK=(y,md,b)=>{const o=S.own,br=b&&S.meta.brands[b];return o&&br&&br.g===o.g&&y>=o.from&&o.media.includes(md)?o.pct/100:1};
 const adjOf=(y,md,b)=>((S.adj[y]||S.cfg.adjDefault)[md]??100)/100*ownK(y,md,b);
-function agg(P){ // P = [[연,월]…] → 계열사별 합계·월 배열(P 순서)
+function agg(P,MS=S.med){ // P = [[연,월]…], MS = 넣을 매체 → 계열사별 합계·월 배열(P 순서)
   const ix=new Map(P.map(([y,m],i)=>[y*100+m,i])),N=P.length,by={};
-  rows().forEach(([y,m,b,md,v])=>{const i=ix.get(y*100+m);if(i===undefined||!S.med.has(md)||!S.meta.brands[b])return;
+  rows().forEach(([y,m,b,md,v])=>{const i=ix.get(y*100+m);if(i===undefined||!MS.has(md)||!S.meta.brands[b])return;
     const o=by[b]||(by[b]={t:0,m:Array(N).fill(0),md:{},mm:{}});const a=v*adjOf(y,md,b);o.t+=a;o.m[i]+=a;o.md[md]=(o.md[md]||0)+a;(o.mm[md]=o.mm[md]||Array(N).fill(0))[i]+=a});
   return by;
 }
@@ -723,50 +723,85 @@ const XF={B:'하나2.0 B',L:'하나2.0 L',M:'하나2.0 M'},XNF='_-* #,##0.00_-;\
 const xbd=(l,r,t,b,st)=>{const o={},s={style:st||'thin'};if(l)o.left=s;if(r)o.right=s;if(t)o.top=s;if(b)o.bottom=s;return o};
 const colL=n=>{let s='';while(n>0){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26)}return s};
 const xput=(ws,r,c,v,o={})=>{const x=ws.getCell(r,c);if(v!==undefined)x.value=v;x.font={name:o.f||XF.L,size:o.sz||10,bold:!!o.b,color:{argb:o.col||'FF000000'}};x.alignment={horizontal:o.h,vertical:'middle'};if(o.nf)x.numFmt=o.nf;if(o.fill)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:o.fill}};if(o.bd)x.border=o.bd;return x};
-const xlMedia=()=>{const on=m=>S.med.has(m)&&hasM(m),R=[];if(on('tv'))R.push(['지상파',['tv']]);if(on('catv'))R.push(['케이블 및 종편',['catv']]);if(on('radio'))R.push(['라디오',['radio']]);
-  const dg=['dvideo','dbanner'].filter(on);if(dg.length)R.push([dg.length===2?'디지털 동영상(배너 포함)':S.meta.media[dg[0]],dg]);['ooh','ott','news','mag'].forEach(m=>{if(on(m))R.push([S.meta.media[m],[m]])});return R};
-const xlBasis=()=>!S.med.has('news')&&!S.med.has('mag')?'신문, 잡지 제외 순수매체비 기준':'선택 매체 기준';
+/* 엑셀 시트 기준(화면의 매체 선택과 무관): 순수매체비 = 신문·잡지 뺀 전부, 인쇄 = 신문·잡지 */
+const XM1=()=>[['지상파',['tv']],['케이블 및 종편',['catv']],['라디오',['radio']],['디지털 동영상(배너 포함)',['dvideo','dbanner']]].concat(['ooh','ott'].filter(hasM).map(m=>[S.meta.media[m],[m]]));
+const XM2=()=>[['신문',['news']],['잡지',['mag']]];
+const xmSet=MR=>new Set(MR.flatMap(r=>r[1]));
+const xlBasis=()=>'신문, 잡지 제외 순수매체비 기준';
 const XNOTE='* Nielsen ADEX 모니터링 시스템 상 금액 기준으로 보너스 내역이 포함되어, 실집행 금액과 다를 수 있습니다.';
 const e8=v=>+(v/1e8).toFixed(6);
-function sheetBrand(wb,y){ // 브랜드 × 미디어 × 월 (받은 엑셀의 'OO년 신문, 잡지 제외 순수매체비' 시트와 같은 서식)
-  const mx=closedRaw(y),by=agg(perList(y,1,y,mx)),MR=xlMedia(),ws=wb.addWorksheet(`${String(y).slice(2)}년 브랜드별 월별`,{views:[{showGridLines:false,zoomScale:70}]});
-  ws.columns=[{width:2.1},{width:19},{width:22.1},...Array.from({length:12},()=>({width:13.4})),{width:20.1}];
+/* 브랜드 × 미디어 × 월 — 받은 엑셀의 '○○년 신문, 잡지 제외 순수매체비' / '신문, 잡지 매체비' 시트 서식.
+   그룹마다 지주(은행을 뺀 나머지 계열사 합) · 은행 · 그룹 TOTAL. 기간은 화면에서 고른 기간 그대로 */
+function sheetBrand(wb,name,basis,MR,note){
+  const P=S.P,N=P.length,mu=multi(),by=agg(P,xmSet(MR)),cT=4+N,LT=colL(cT),LE=colL(cT-1);
+  const per=mu?`${S.ys}년 ${S.ms}월~${S.ye}년 ${S.me}월`:S.ms===S.me?`${S.ye}년 ${S.me}월`:`${S.ye}년 ${S.ms}월~${S.me}월`;
+  const ws=wb.addWorksheet(name,{views:[{showGridLines:false,zoomScale:70}]});
+  ws.columns=[{width:2.1},{width:19},{width:22.1},...P.map(()=>({width:13.4})),{width:20.1}];
   const all=xbd(1,1,1,1),G1='FFF2F2F2',G2='FFD9D9D9';
-  ws.getRow(2).height=44.25;xput(ws,2,2,`주요 금융 브랜드별 ${y}년 1월~${mx}월 광고비 집행 규모 요약(${xlBasis()})`,{f:XF.B,sz:20,col:'FF009178'});
-  ws.getRow(3).height=22.2;xput(ws,3,2,XNOTE,{sz:16});xput(ws,4,16,'(단위 : 억 원/VAT 별도)',{sz:11,b:1,h:'right'});
-  ['브랜드','미디어',...Array.from({length:12},(_,i)=>(i+1)+'월'),'총합계'].forEach((t,i)=>xput(ws,5,2+i,t,{f:XF.M,col:'FFFFFFFF',fill:'FF7F7F7F',h:'center',bd:all}));ws.getRow(5).height=15.75;
+  ws.getRow(2).height=44.25;xput(ws,2,2,`주요 금융 브랜드별 ${per} 광고비 집행 규모 요약(${basis})`,{f:XF.B,sz:20,col:'FF009178'});
+  ws.getRow(3).height=22.2;xput(ws,3,2,XNOTE,{sz:16});xput(ws,4,2,note,{sz:11});xput(ws,4,cT,'(단위 : 억 원/VAT 별도)',{sz:11,b:1,h:'right'});
+  ['브랜드','미디어',...P.map(([y,m])=>mu?`${String(y).slice(2)}.${m}`:m+'월'),'총합계'].forEach((t,i)=>xput(ws,5,2+i,t,{f:XF.M,col:'FFFFFFFF',fill:'FF7F7F7F',h:'center',bd:all}));ws.getRow(5).height=15.75;
   let r=6;
   Object.keys(S.meta.groups).forEach(g=>{
-    const bs=Object.keys(S.meta.brands).filter(b=>S.meta.brands[b].g===g&&by[b]&&by[b].t>0).sort((a,b)=>S.meta.brands[a].o-S.meta.brands[b].o||a.localeCompare(b));if(!bs.length)return;
-    const tr=[],gm=Array(12).fill(0);
-    bs.forEach(b=>{const r0=r,bm=Array(12).fill(0);
+    const B=Object.keys(S.meta.brands).filter(b=>S.meta.brands[b].g===g),bank=B.filter(b=>S.meta.brands[b].type==='은행'),rest=B.filter(b=>S.meta.brands[b].type!=='은행');
+    const hold=rest.find(b=>S.meta.brands[b].type==='지주'),blocks=[];
+    if(rest.length)blocks.push([hold||gName(g).replace(/금융그룹|그룹/,'')+' 계열사',rest]);
+    bank.forEach(b=>blocks.push([b,[b]]));if(!blocks.length)return;
+    const tr=[],gm=Array(N).fill(0);
+    blocks.forEach(([nm,bs])=>{const r0=r,bm=Array(N).fill(0);
       MR.forEach(([lab,keys],k)=>{xput(ws,r,3,lab,{bd:xbd(1,1,k===0,0)});let sm=0;
-        for(let m=1;m<=12;m++){const v=m<=mx?e8(keys.reduce((s,md)=>s+((by[b].mm[md]||[])[m-1]||0),0)):0;sm+=v;bm[m-1]+=v;xput(ws,r,3+m,v,{sz:11,nf:XNF,bd:xbd(1,1,k===0,0)})}
-        xput(ws,r,16,{formula:`SUM(D${r}:O${r})`,result:sm},{f:XF.M,nf:XNF,fill:G1,bd:xbd(1,1,k===0,0)});ws.getRow(r).height=15.75;r++});
+        for(let i=0;i<N;i++){const v=e8(bs.reduce((s,b)=>s+keys.reduce((q,md)=>q+((by[b]&&by[b].mm[md]||[])[i]||0),0),0));sm+=v;bm[i]+=v;xput(ws,r,4+i,v,{sz:11,nf:XNF,bd:xbd(1,1,k===0,0)})}
+        xput(ws,r,cT,{formula:`SUM(D${r}:${LE}${r})`,result:sm},{f:XF.M,nf:XNF,fill:G1,bd:xbd(1,1,k===0,0)});ws.getRow(r).height=15.75;r++});
       xput(ws,r,3,'TOTAL',{f:XF.M,fill:G2,bd:xbd(1,1,0,1)});
-      for(let c=4;c<=16;c++){const L=colL(c);xput(ws,r,c,{formula:`SUM(${L}${r0}:${L}${r-1})`,result:c<16?bm[c-4]:bm.reduce((a,b)=>a+b,0)},{f:XF.M,nf:XNF,fill:G2,bd:xbd(1,1,0,1)})}
-      for(let q=r0;q<=r;q++)xput(ws,q,2,q===r0?b:undefined,{h:'center',bd:all});ws.mergeCells(r0,2,r,2);
+      for(let c=4;c<=cT;c++){const L=colL(c);xput(ws,r,c,{formula:`SUM(${L}${r0}:${L}${r-1})`,result:c<cT?bm[c-4]:bm.reduce((a,b)=>a+b,0)},{f:XF.M,nf:XNF,fill:G2,bd:xbd(1,1,0,1)})}
+      for(let q=r0;q<=r;q++)xput(ws,q,2,q===r0?nm:undefined,{h:'center',bd:all});ws.mergeCells(r0,2,r,2);
       bm.forEach((v,i)=>gm[i]+=v);ws.getRow(r).height=15.75;tr.push(r);r++});
     xput(ws,r,2,gName(g)+' TOTAL',{f:XF.M,fill:G2,h:'center',bd:all});xput(ws,r,3,undefined,{f:XF.M,fill:G2,bd:all});ws.mergeCells(r,2,r,3);
-    for(let c=4;c<=16;c++){const L=colL(c);xput(ws,r,c,{formula:`SUM(${tr.map(t=>L+t).join(',')})`,result:c<16?gm[c-4]:gm.reduce((a,b)=>a+b,0)},{f:XF.M,nf:XNF,fill:G2,bd:all})}
+    for(let c=4;c<=cT;c++){const L=colL(c);xput(ws,r,c,{formula:`SUM(${tr.map(t=>L+t).join(',')})`,result:c<cT?gm[c-4]:gm.reduce((a,b)=>a+b,0)},{f:XF.M,nf:XNF,fill:G2,bd:all})}
     ws.getRow(r).height=15.75;r+=2;
   });
 }
-function sheetSummary(wb){ // 그룹 × 연도 요약 (받은 엑셀의 '4개년 요약' 표와 같은 서식 — 차트는 엑셀 파일에 넣지 못함)
-  const Y=S.years,n=Y.length,ly=Y[n-1],GY={};Y.forEach(y=>GY[y]=groupAgg(agg(perList(y,1,y,closedRaw(y)))));
+const fmt1=v=>v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+function sumRows(){const Y=S.years,GY={},MS=xmSet(XM1());Y.forEach(y=>GY[y]=groupAgg(agg(perList(y,1,y,closedRaw(y)),MS)));
   const R=(S.cfg.core||Object.keys(S.meta.groups)).map(g=>{const v=Y.map(y=>e8(((GY[y][g]||{}).t)||0));return {g,v,t:v.reduce((a,b)=>a+b,0)}}).filter(o=>o.t>0).sort((a,b)=>b.t-a.t);
-  const ws=wb.addWorksheet(`${n}개년 요약`,{views:[{showGridLines:false,zoomScale:70}]}),C=3+n+1,all=xbd(1,1,1,1),own=R.find(o=>isOwn(o.g)),oi=R.indexOf(own);
-  ws.columns=[{width:2.1},{width:25.6},...Y.map(()=>({width:17.7})),{width:19.5},{width:21}];
+  return {Y,R,own:R.find(o=>isOwn(o.g))}}
+/* 요약 시트에 넣는 그래프(그림) — 받은 엑셀의 그래프와 비슷한 모양: 연도별 묶음 막대 + 자사 대비 비율 선 + 합계 줄 */
+function sumChartPng(W,H){
+  const {Y,R,own}=sumRows(),k=2,c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.scale(k,k);
+  const ff=getComputedStyle(document.body).fontFamily,F=(sz,w)=>{x.font=`${w||400} ${sz}px ${ff}`};
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle='#d9d9d9';x.lineWidth=1;x.strokeRect(.5,.5,W-1,H-1);
+  const GR=['#d9d9d9','#a6a6a6','#7f7f7f','#595959'],GN=['#b7e0d2','#7fc9b2','#35aa8b','#00745f'],n=Y.length,ci=j=>Math.min(3,j+Math.max(0,4-n)),lineLb=(own?gName(own.g):'자사')+' 대비 매체비 투여율';
+  F(15);x.textBaseline='middle';x.textAlign='left';const its=Y.map(y=>y+'년'),lw=its.reduce((s,t)=>s+x.measureText(t).width+56,0)+(own?x.measureText(lineLb).width+70:0);let lx=(W-lw)/2;const ly=32;
+  its.forEach((t,j)=>{x.fillStyle=GN[ci(j)];x.fillRect(lx,ly-8,12,16);x.fillStyle=GR[ci(j)];x.fillRect(lx+12,ly-8,12,16);x.fillStyle='#262626';x.fillText(t,lx+30,ly+1);lx+=x.measureText(t).width+56});
+  if(own){x.strokeStyle='#a9d18e';x.lineWidth=3;x.beginPath();x.moveTo(lx,ly);x.lineTo(lx+56,ly);x.stroke();x.fillStyle='#009178';x.fillRect(lx+16,ly-8,24,16);x.fillStyle='#262626';x.fillText(lineLb,lx+64,ly+1)}
+  const L=44,Rr=44,T=128,B=H-150,cw=(W-L-Rr)/R.length,mx=Math.max(1,...R.flatMap(o=>o.v)),sy=v=>B-(B-T)*v/mx,bw=Math.min(48,cw*.7/n);
+  x.strokeStyle='#bfbfbf';x.lineWidth=1;x.beginPath();x.moveTo(L,B+.5);x.lineTo(W-Rr,B+.5);x.stroke();x.textAlign='center';
+  R.forEach((o,i)=>{const me=o===own,x0=L+cw*i+(cw-bw*n)/2;
+    o.v.forEach((v,j)=>{const y=sy(v);x.fillStyle=(me?GN:GR)[ci(j)];x.fillRect(x0+j*bw,y,bw-1,B-y);F(12.5);x.fillStyle='#404040';x.textBaseline='alphabetic';x.fillText(fmt1(v),x0+j*bw+bw/2,y-6-(j%2?13:0))});
+    F(16);x.fillStyle='#262626';x.fillText(gName(o.g),L+cw*i+cw/2,B+36)});
+  if(own){const rt=R.map(o=>o.t/own.t),rm=Math.max(...rt),P=rt.map((r,i)=>[L+cw*i+cw/2,T-58+(1-r/rm)*(B-T)*.82]);
+    x.strokeStyle='#a9d18e';x.lineWidth=3;x.lineJoin='round';x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();
+    F(15,700);x.textBaseline='middle';P.forEach(([a,b],i)=>{const t=(rt[i]*100).toFixed(2)+'%',w=x.measureText(t).width+14;x.fillStyle='#009178';x.fillRect(a-w/2,b-13,w,26);x.fillStyle='#fff';x.fillText(t,a,b+1)})}
+  const sy0=H-86,sh=54;x.strokeStyle='#d9d9d9';x.lineWidth=1;x.strokeRect(16.5,sy0+.5,W-33,sh);x.textBaseline='middle';x.fillStyle='#262626';F(12,700);x.fillText('매체비',44,sy0+18);x.fillText('TOTAL',44,sy0+37);
+  F(22);R.forEach((o,i)=>{x.fillText(fmt1(o.t),L+cw*i+cw/2,sy0+sh/2+1);if(i)x.fillText('>',L+cw*i,sy0+sh/2+1)});
+  return c.toDataURL('image/png');
+}
+function sheetSummary(wb){ // 그룹 × 연도 요약 — 받은 엑셀의 '4개년 요약' 시트와 같은 배치(왼쪽 그래프 · 오른쪽 표)
+  const {Y,R,own}=sumRows(),n=Y.length,ly=Y[n-1],oi=R.indexOf(own),all=xbd(1,1,1,1),T0=14,C=T0+n+2; // 표: N열부터
+  const ws=wb.addWorksheet(`${n}개년 요약`,{views:[{showGridLines:false,zoomScale:55}]});
+  ws.columns=[{width:2.1},{width:25.6},{width:20.6},{width:15.4},{width:20.6},{width:15.4},{width:20.6},{width:15.4},{width:9},{width:8.43},{width:8.43},{width:8.43},{width:8.43},{width:18.5},...Y.map(()=>({width:17.7})),{width:19.5},{width:21}];
   ws.getRow(2).height=44.25;xput(ws,2,2,`주요 금융 브랜드별 ${Y[0]}년~${ly}년(${n}개년) 광고비 집행 규모 요약(${xlBasis()})`,{f:XF.B,sz:20,col:'FF009178'});
   ws.getRow(3).height=24.9;xput(ws,3,2,XNOTE,{sz:16});ws.getRow(4).height=24.9;xput(ws,4,2,`* ${ly}년 ${closedRaw(ly)}월까지 업데이트된 내역입니다 (${S.cfg.updatedAt} 기준)`,{sz:16});
-  ws.getRow(5).height=30;xput(ws,5,C,'(단위 : 억 원/VAT 별도)',{sz:14,b:1,h:'right'});
-  ['구분',...Y.map(y=>y+'년'),`${n}개년 TOTAL`,own?gName(own.g)+' 대비':'비중'].forEach((t,i)=>xput(ws,6,2+i,t,{f:XF.M,sz:14,col:'FFFFFFFF',fill:'FF7F7F7F',h:'center',bd:all}));ws.getRow(6).height=23.1;
-  R.forEach((o,i)=>{const r=7+i,me=o===own,tk={style:'medium',color:{argb:'FF009178'}},bd=c=>{const b=xbd(1,1,1,1);if(me){b.top=tk;b.bottom=tk;if(c===2)b.left=tk;if(c===C)b.right=tk}return b};
-    ws.getRow(r).height=36;xput(ws,r,2,gName(o.g),{sz:14,fill:'FFF2F2F2',h:'center',bd:bd(2)});
-    o.v.forEach((v,j)=>xput(ws,r,3+j,v,{sz:14,nf:XNF1,bd:bd(3+j)}));
-    xput(ws,r,C-1,{formula:`SUM(${colL(3)}${r}:${colL(2+n)}${r})`,result:o.t},{f:XF.M,sz:14,nf:XNF1,bd:bd(C-1)});
+  ws.getRow(5).height=30;xput(ws,5,12,'(단위 : 억 원/VAT 별도)',{sz:14,b:1,h:'right'});xput(ws,5,C,'(단위 : 억 원/VAT 별도)',{sz:14,b:1,h:'right'});
+  ['구분',...Y.map(y=>y+'년'),`${n}개년 TOTAL`,own?gName(own.g)+' 대비':'비중'].forEach((t,i)=>xput(ws,6,T0+i,t,{f:XF.M,sz:14,col:'FFFFFFFF',fill:'FF7F7F7F',h:'center',bd:all}));ws.getRow(6).height=23.1;
+  const rh=500/Math.max(1,R.length);
+  R.forEach((o,i)=>{const r=7+i,me=o===own,tk={style:'medium',color:{argb:'FF009178'}},bd=c=>{const b=xbd(1,1,1,1);if(me){b.top=tk;b.bottom=tk;if(c===T0)b.left=tk;if(c===C)b.right=tk}return b};
+    ws.getRow(r).height=rh;xput(ws,r,T0,gName(o.g),{sz:14,fill:'FFF2F2F2',h:'center',bd:bd(T0)});
+    o.v.forEach((v,j)=>xput(ws,r,T0+1+j,v,{sz:14,nf:XNF1,bd:bd(T0+1+j)}));
+    xput(ws,r,C-1,{formula:`SUM(${colL(T0+1)}${r}:${colL(T0+n)}${r})`,result:o.t},{f:XF.M,sz:14,nf:XNF1,bd:bd(C-1)});
     xput(ws,r,C,own?{formula:`${colL(C-1)}${r}/$${colL(C-1)}$${7+oi}`,result:o.t/own.t}:null,{sz:14,nf:'0.00%',bd:bd(C)})});
-  const rr=8+R.length;ws.getRow(rr).height=46.35;xput(ws,rr,2,`* ${Y[0]}년~${ly}년(${n}개년) 광고비 집행 규모, ${xlBasis()}으로 비교 시 ${R.map(o=>gName(o.g)).join(' > ')} 순으로 나타났습니다.`,{f:XF.B,sz:15});
+  try{const cw=1230,ch=Math.round((23.1+500)*96/72);ws.addImage(wb.addImage({base64:sumChartPng(cw,ch),extension:'png'}),{tl:{col:1,row:5},ext:{width:cw,height:ch}})}catch(e){console.error(e)}
+  const rr=8+R.length;ws.getRow(rr).height=46.35;xput(ws,rr+1,2,`* ${Y[0]}년~${ly}년(${n}개년) 광고비 집행 규모, ${xlBasis()}으로 비교 시 ${R.map(o=>gName(o.g)).join(' > ')} 순으로 나타났습니다.`,{f:XF.B,sz:19});ws.getRow(rr+1).height=46.35;
 }
 async function exportRaw(btn){
   const old=btn.innerHTML;btn.innerHTML='만드는 중…';btn.disabled=true;
@@ -782,7 +817,10 @@ function buildXL(){
   writeSheet(wb,{name:'원본 데이터',title:'경쟁사 광고비 원본 데이터 (월 · 계열사 · 매체)',sub:`조사 금액(원) × 보정치 = 적용 금액(원) · 전체 기간 · 전체 매체 · ${S.cfg.updatedAt} 기준`,freezeRow:4,
     cols:[{h:'연도',w:8,al:'center'},{h:'월',w:6,al:'center'},{h:'금융그룹',w:16},{h:'계열사',w:22},{h:'유형',w:10,al:'center'},{h:'매체',w:14,al:'center'},{h:'조사 금액(원)',w:17,fmt:'#,##0'},{h:'보정치',w:9,fmt:'0%'},{h:'적용 금액(원)',w:17,fmt:'#,##0',bold:true}],rows:raw});
   wb.getWorksheet('원본 데이터').autoFilter={from:{row:4,column:1},to:{row:4,column:9}};
-  sheetSummary(wb);for(let y=S.ye;y>=S.ys;y--)sheetBrand(wb,y); // 요약 + 보고 있는 기간의 연도별 브랜드 시트(선택한 매체 기준)
+  sheetSummary(wb); // 요약(그래프 + 표), 그리고 화면에서 고른 기간의 브랜드별 월별 시트 두 장
+  const nt='* 지주 행은 은행을 뺀 나머지 계열사(지주·증권·카드·보험 등)를 합한 금액입니다.';
+  sheetBrand(wb,'순수매체비(신문·잡지 제외)','신문, 잡지 제외 순수매체비 기준',XM1(),nt);
+  sheetBrand(wb,'신문·잡지 매체비','신문, 잡지 매체비 기준',XM2(),nt+' 신문·잡지는 공보비용이 합산된 금액입니다.');
   return wb;
 }
 /* ── PDF 내보내기: 하나 템플릿 16:9(1280×720) — 표지 · 본문 · E.O.D. 기간은 화면에서 보고 있는 그대로 ── */
