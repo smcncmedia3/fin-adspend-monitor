@@ -164,6 +164,48 @@ select.ce:disabled{opacity:1;color:var(--ink)}input.ce:disabled{color:var(--ink)
 label.btn.off{opacity:.45;pointer-events:none}
 #oSt{font-style:normal;margin-left:8px;color:var(--hana-d)}#oSt.bad{color:var(--up)}
 .olist tr.busy td{opacity:.6}
+/* PDF 내보내기 */
+#pv{position:fixed;inset:0;z-index:200;background:#26343a;display:none;grid-template-columns:300px minmax(0,1fr)}
+#pv.on{display:grid}body.pv-on{overflow:hidden}
+.pvs{background:#fff;padding:22px 20px;overflow:auto;display:flex;flex-direction:column;gap:15px}
+.pvs h3{margin:0;font-size:18px;font-weight:700}
+.pvs .f{display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--ink2)}.pvs .f2{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+.pvck{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}.pvck.one{grid-template-columns:1fr}
+.pvck label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);padding:4px 0;cursor:pointer;white-space:nowrap}.pvck i{width:9px;height:9px;border-radius:3px}
+.pvinfo{font-size:12px;color:var(--hana-d);background:var(--tint);border-radius:8px;padding:8px 10px}
+.pvbt{display:flex;gap:8px}.pvbt .btn{flex:1}
+.pvm{overflow:auto;padding:24px}
+#pvPages{display:flex;flex-direction:column;align-items:center;gap:18px}
+.pg{width:1280px;height:720px;zoom:var(--z,1);background:#fff;padding:28px 44px 20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.3);flex:none}
+.pgh{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:11px;border-bottom:2px solid var(--hana-dd);margin-bottom:14px}
+.pgh h3{margin:4px 0 0;font-size:21px;font-weight:700;letter-spacing:-.5px}.pgh h3 em{font-style:normal;font-size:14px;font-weight:500;color:var(--hana-d);margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}
+.pgm{text-align:right;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px}.pgm b{font-size:14px;font-weight:700;color:var(--ink)}
+.pgb{flex:1;min-height:0;display:flex;flex-direction:column}
+.pgf{display:flex;justify-content:space-between;gap:20px;margin-top:10px;padding-top:7px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted);white-space:nowrap}
+.pg .card{box-shadow:none}.pg .bar{transition:none}
+.pg-sum{flex:1;min-height:0;display:flex;flex-direction:column}.pg-sum .kpis{margin-bottom:13px}.pg-sum .kpi{padding:12px 16px;background:#f7fafa}
+.pg-sum .kpis{grid-template-columns:repeat(4,1fr)!important}.pg-sum .kpi .s{font-size:10.8px;letter-spacing:-.2px}
+.pg-sum .row1{flex:1;min-height:0;margin:0;grid-template-columns:1.05fr 1fr!important}.pg-sum .ct{margin-bottom:7px;min-height:24px}.pg-sum .pad{padding:12px 16px}.pg-sum .lb{margin-top:2px}
+.pg .trendW{min-height:0}
+.pg-dn{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px}
+.pg-dn .dn{flex:none;padding:8px 6px 2px;display:flex;align-items:center;justify-content:center;min-height:0}.pg-dn .dn svg{width:auto!important;height:100%;max-width:100%}
+.tsum{flex-direction:column;align-items:stretch!important;justify-content:center!important;padding:14px 44px!important;gap:7px}
+.tsh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:4px}.tsh b{font-weight:700}.tsh span{font-weight:700;color:var(--hana-d)}
+.tsr{display:grid;grid-template-columns:70px 1fr 64px 38px;align-items:center;gap:10px;font-size:12px}.tsr div{height:12px;background:var(--gline);border-radius:4px;overflow:hidden}.tsr i{display:block;height:100%;background:#5b6672;border-radius:4px}
+.tsr b{text-align:right;font-weight:500}.tsr em{font-style:normal;text-align:right;color:var(--muted)}
+.pg .ct{margin-bottom:7px;min-height:22px}
+.pg-tb{overflow:hidden}.pg-tb .tbw{overflow:hidden}.pg-tb table{font-size:11.5px}.pg-tb th{position:static;padding:6px 8px}.pg-tb td{padding:var(--rp,4px) 8px;line-height:1.25}.pg-tb td.l small{font-size:10px}.pg-tb th:first-child{width:112px!important}.pg-tb td.g{white-space:nowrap}
+@page{size:1280px 720px;margin:0}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  html,body{background:#fff!important;overflow:visible!important;height:auto}
+  body.pv-on>*:not(#pv){display:none!important}
+  body.pv-on #pv{position:static;display:block;background:none}
+  body.pv-on .pvs{display:none}body.pv-on .pvm{padding:0;overflow:visible}
+  body.pv-on #pvPages{display:block}
+  body.pv-on .pg{zoom:1;box-shadow:none;break-after:page;page-break-after:always;break-inside:avoid}
+  body.pv-on .pg:last-child{break-after:auto;page-break-after:auto}
+}
 .empty{padding:16px;color:var(--muted);text-align:center;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){.bar{transition:none}}
 @media (max-width:1150px){.row1{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
@@ -180,12 +222,14 @@ label.btn.off{opacity:.45;pointer-events:none}
     <div class="chips" id="chips"></div>
     <span class="sp"></span>
     <select class="sel" id="ySel" aria-label="연도"></select>
+    <button class="btn" id="bPdf">PDF 내보내기</button>
     <button class="btn pri" id="bSet">설정</button>
   </div>
 </div></header>
 <main><div class="wrap" id="app"></div></main>
 <div id="tip"></div>
 <div class="ov" id="ovS"><div class="md" id="mdS"></div></div>
+<div id="pv"><aside class="pvs" id="pvS"></aside><div class="pvm"><div id="pvPages"></div></div></div>
 <script>
 'use strict';
 const $=(s,e)=>(e||document).querySelector(s);
@@ -241,6 +285,7 @@ async function load(){
   $('#ySel').innerHTML=S.years.slice().reverse().map(y=>`<option value="${y}">${y}년${closed(y)<12?' (1~'+closed(y)+'월)':''}</option>`).join('');
   $('#ySel').onchange=e=>{S.y=+e.target.value;S.rankM=0;render()};
   $('#bSet').onclick=()=>openSet('adj');
+  $('#bPdf').onclick=openPdf;
   document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ovS').classList.remove('on')});
   $('#ovS').addEventListener('mousedown',e=>{if(e.target.id==='ovS')$('#ovS').classList.remove('on')});
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{drawTrend();shelfNav()},120)});
@@ -264,7 +309,8 @@ const getCode=()=>{try{return localStorage.getItem(CODEK)||''}catch(e){return ''
 const setCode=c=>{try{c?localStorage.setItem(CODEK,c):localStorage.removeItem(CODEK)}catch(e){}};
 const rowOut=(k,o)=>({id:o.id,kind:k,y:o.y,m:o.m,b:o.b,n:o.n||'',v:o.v,x:o.x||{}});
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
-const closed=y=>S.cfg.closed[y]||12;
+const closedRaw=y=>S.cfg.closed[y]||12;
+const closed=y=>S.cut&&S.cut.y===y?Math.min(closedRaw(y),S.cut.m):closedRaw(y);
 const rows=()=>S.spend.concat(...Object.keys(MAN).map(k=>S.man[k].map(o=>[o.y,o.m,o.b,k,o.v])));
 const adjOf=(y,md)=>((S.adj[y]||S.cfg.adjDefault)[md]??100)/100;
 function agg(y,maxM){
@@ -289,7 +335,7 @@ function render(){
   document.querySelectorAll('#chips .chip').forEach(b=>b.onclick=()=>{const m=b.dataset.m;S.med.has(m)?S.med.size>1&&S.med.delete(m):S.med.add(m);render()});
   const cm=closed(S.y);
   $('#sub').innerHTML=`<span class="tag">출처</span>Nielsen ADEX · 디지털 리서치애드(연동 전 임시: 아덱스) · ${S.y}년 ${cm<12?'1~'+cm+'월':'연간'} · 매체별 보정치 적용 · 단위 억원(VAT 별도) · ${esc(S.cfg.updatedAt)} 업데이트`;
-  const by=agg(S.y),G=groupAgg(by),PG=groupAgg(agg(S.y-1,cm));
+  const by=agg(S.y,cm),G=groupAgg(by),PG=groupAgg(agg(S.y-1,cm));
   const rank=Object.keys(G).filter(g=>G[g].t>0).sort((a,b)=>G[b].t-G[a].t);
   const gcol={};let gi=0;rank.forEach(g=>gcol[g]=isOwn(g)?'var(--hana)':GRAY[Math.min(gi++,GRAY.length-1)]);
   Object.assign(S,{by,G,PG,rank,gcol,cm});
@@ -297,7 +343,7 @@ function render(){
   bind();drawTrend();shelfNav();
 }
 /* 상단 카드 */
-function kpis(){
+function kpis(nx=4){
   const {G,PG,rank,cm}=S,N=rank.length||1,total=rank.reduce((s,g)=>s+G[g].t,0),avg=total/N,ptotal=Object.values(PG).reduce((s,o)=>s+o.t,0);
   const h=G.hana||{t:0,m:Array(12).fill(0)},hr=rank.indexOf('hana')+1,hd=pct(h.t,avg);
   const md={};rank.forEach(g=>{for(const k in G[g].md)md[k]=(md[k]||0)+G[g].md[k]});const mr=Object.entries(md).sort((a,b)=>b[1]-a[1]);
@@ -305,7 +351,7 @@ function kpis(){
   return `<section class="kpis">
    <div class="card kpi"><div class="l">주요 금융그룹 광고비 합계</div><div class="v num">${eok(total)}<small>억원</small></div><div class="s">그룹 평균 <b>${won(avg)}</b> (${N}개 그룹) · 전년 동기 대비 ${dl(total,ptotal)}</div></div>
    <div class="card kpi"><div class="l">하나금융그룹 순위</div><div class="v num">${hr||'–'}<small>위 / ${N}</small><em class="d ${hd>=0?'u':'w'}">평균 대비 ${hd>=0?'+':''}${hd}%</em></div><div class="s">하나 <b>${won(h.t)}</b> · 그룹 평균 ${won(avg)} 대비 ${hd>=0?won(h.t-avg)+' 많음':won(avg-h.t)+' 적음'}</div></div>
-   <div class="card kpi"><div class="l">평균 집행 비중 1위 매체</div>${mr[0]?`<div class="v">${S.meta.media[mr[0][0]]}<em style="color:var(--hana-d)">${Math.round(mr[0][1]/total*100)}%</em></div><div class="s">그룹 평균 ${won(mr[0][1]/N)} · ${mr.slice(1,4).map(([k,v])=>`${S.meta.media[k]} ${Math.round(v/total*100)}%`).join(' · ')}</div>`:'<div class="v">–</div>'}</div>
+   <div class="card kpi"><div class="l">평균 집행 비중 1위 매체</div>${mr[0]?`<div class="v">${S.meta.media[mr[0][0]]}<em style="color:var(--hana-d)">${Math.round(mr[0][1]/total*100)}%</em></div><div class="s">그룹 평균 ${won(mr[0][1]/N)} · ${mr.slice(1,nx).map(([k,v])=>`${S.meta.media[k]} ${Math.round(v/total*100)}%`).join(' · ')}</div>`:'<div class="v">–</div>'}</div>
    <div class="card kpi"><div class="l">${cm}월 광고비 (최근 월)</div><div class="v num">${eok(mavg)}<small>억원</small><em style="color:var(--ink2)">그룹 평균</em></div><div class="s">하나금융그룹 <b>${won(hm)}</b> · 평균의 <b style="color:var(--hana-d)">${mavg?Math.round(hm/mavg*100):0}%</b></div></div>
   </section>`;
 }
@@ -334,22 +380,22 @@ function leader(){
 }
 /* 4개년: 그룹별 묶음 · 연도별 막대 */
 function trendData(){
-  const ys=S.years,GY={};ys.forEach(y=>GY[y]=groupAgg(agg(y)));
+  const ys=S.years,GY={};ys.forEach(y=>GY[y]=groupAgg(agg(y,closed(y))));
   const gs=ownFirst(Object.keys(S.meta.groups).filter(g=>ys.some(y=>(GY[y][g]||{}).t>0)));
   return {ys,GY,gs};
 }
-function drawTrend(){
-  const box=$('#trendW');if(!box)return;const {ys,GY,gs}=trendData();
-  $('#yLeg').innerHTML=ys.map((y,i)=>`<span><i style="background:${YG[i]}"></i>${y}년${closed(y)<12?' (1~'+closed(y)+'월)':''}</span>`).join('')+`<span style="margin-left:6px;color:var(--hana-d)"><i style="background:${YH[3]}"></i>하나금융그룹</span>`;
-  if(!box.clientWidth)return;const W=box.clientWidth,H=Math.max(300,box.clientHeight),L=4,R=4,T=86,B=40;
+function drawTrend(box=$('#trendW'),leg=$('#yLeg'),FW,FH){
+  if(!box)return;const {ys,GY,gs}=trendData();
+  leg.innerHTML=ys.map((y,i)=>`<span><i style="background:${YG[i]}"></i>${y}년${closed(y)<12?' (1~'+closed(y)+'월)':''}</span>`).join('')+`<span style="margin-left:6px;color:var(--hana-d)"><i style="background:${YH[3]}"></i>하나금융그룹</span>`;
+  if(!FW&&!box.clientWidth)return;const W=FW||box.clientWidth,H=FH||Math.max(300,box.clientHeight),L=4,R=4,T=86,B=40;
   const vals=gs.map(g=>ys.map(y=>(GY[y][g]||{}).t||0)),mx=Math.max(1,...vals.flat()),sy=v=>T+(H-T-B)*(1-v/(mx*1.03));
-  const cw=(W-L-R)/gs.length,bw=Math.min(26,cw*.82/ys.length),last=ys[ys.length-1],lf=12/closed(last);let s='';
+  const cw=(W-L-R)/gs.length,bw=Math.min(26,cw*.82/ys.length),last=ys[ys.length-1];let s='';
   s+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#c9d2d5"/>`;
   gs.forEach((g,i)=>{const own=isOwn(g),x0=L+cw*i+(cw-bw*ys.length)/2,ramp=own?YH:YG;
     let hi=H-B;
     vals[i].forEach((v,j)=>{const y=sy(v),h=H-B-y,x=x0+j*bw;s+=`<rect x="${x+1}" y="${y}" width="${bw-2}" height="${Math.max(0,h)}" rx="3" fill="${ramp[j]}" data-tip="tr:${g}:${ys[j]}:${v}"/>`;hi=Math.min(hi,y);
       const tx=eok(v),need=tx.length*6.6+10,fs=bw>=15?10.5:9.5;if(v>0&&bw>=11){const tx0=x+bw/2+fs*.36;if(h>=need)s+=`<text transform="translate(${tx0},${y+6}) rotate(-90)" text-anchor="end" font-size="${fs}" font-weight="500" fill="#fff" class="num">${tx}</text>`;else{hi=Math.min(hi,y-need);s+=`<text transform="translate(${tx0},${y-4}) rotate(-90)" font-size="${fs}" font-weight="500" fill="#3b4a4d" class="num">${tx}</text>`}}});
-    const full=vals[i].map((v,j)=>ys[j]===last?v*lf:v),avg=vals[i].reduce((a,b)=>a+b,0)/ys.length,n=ys.length-1,cagr=full[0]>0&&full[n]>0?(Math.pow(full[n]/full[0],1/n)-1)*100:null;
+    const full=vals[i].map((v,j)=>v*12/closed(ys[j])),avg=vals[i].reduce((a,b)=>a+b,0)/ys.length,n=ys.length-1,cagr=full[0]>0&&full[n]>0?(Math.pow(full[n]/full[0],1/n)-1)*100:null;
     const l1='평균 '+eok(avg)+'억',l2=cagr==null?'–':(cagr>=0?'▲':'▼')+' 연 '+Math.abs(cagr).toFixed(0)+'%',pf=cw>=86?11:9.5;
     const pw=Math.min(cw-4,Math.max(l1.length,l2.length)*pf*.72+16),cx=Math.min(W-R-pw/2,Math.max(L+pw/2,L+cw*i+cw/2)),py=Math.max(2,hi-44);
     s+=`<g data-tip="av:${g}:${avg}:${cagr==null?'':cagr.toFixed(1)}"><rect x="${cx-pw/2}" y="${py}" width="${pw}" height="36" rx="9" fill="${own?'#00696a':'#43535a'}"/><text x="${cx}" y="${py+15}" text-anchor="middle" font-size="${pf}" font-weight="500" fill="#fff">${l1}</text><text x="${cx}" y="${py+29}" text-anchor="middle" font-size="${pf-.5}" font-weight="500" fill="${cagr==null?'#cfe':cagr>=0?'#ffd1d9':'#cfe3ff'}">${l2}</text></g>`;
@@ -368,7 +414,7 @@ function donutSec(){
   <div class="shelf" style="margin-bottom:22px"><button class="nav l" data-dir="-1" aria-label="이전">‹</button><div class="track" id="track">${gs.map(g=>`<div class="card dn">${donut3d(g)}</div>`).join('')}</div><button class="nav r" data-dir="1" aria-label="다음">›</button></div>`;
 }
 function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return `rgb(${r},${g},${b})`}
-function donut3d(g){
+function donut3d(g,sfx=''){
   const o=S.G[g],own=isOwn(g),tot=o.t;let parts=Object.entries(o.types).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([t,v])=>({t,v,md:o.tmd[t]}));
   const small=parts.filter(p=>p.v/tot<.04);if(small.length>=2){parts=parts.filter(p=>p.v/tot>=.04);const md={};small.forEach(p=>{for(const k in p.md)md[k]=(md[k]||0)+p.md[k]});parts.push({t:'기타 '+small.length+'개',v:small.reduce((s,p)=>s+p.v,0),md,etc:small.map(p=>p.t)})}
   const ramp=own?['#00575a','#008485','#3fa7a8','#7cc4c4','#aedada','#d3ecec']:['#3f4a54','#5b6672','#7c8691','#9ea7b0','#bfc6cc','#dde1e5'];
@@ -377,8 +423,8 @@ function donut3d(g){
   const P=(a,rr,dy=0)=>[cx+rr*Math.cos(a),cy+rr*f*Math.sin(a)+dy];
   let a=-Math.PI/2;parts.forEach(p=>{p.a0=a;a+=p.v/tot*2*Math.PI;p.a1=a;p.am=(p.a0+p.a1)/2});
   const arc=(a0,a1,rr,dy,sweep)=>{const [x,y]=P(a1,rr,dy);return `A${rr} ${rr*f} 0 ${Math.abs(a1-a0)>Math.PI?1:0} ${sweep} ${x} ${y}`};
-  let s=`<defs><filter id="bl${g}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>`;
-  s+=`<ellipse cx="${cx}" cy="${cy+D+16}" rx="${R*1.02}" ry="${R*f*.5}" fill="#2c3e42" opacity=".16" filter="url(#bl${g})"/>`;
+  let s=`<defs><filter id="bl${g}${sfx}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>`;
+  s+=`<ellipse cx="${cx}" cy="${cy+D+16}" rx="${R*1.02}" ry="${R*f*.5}" fill="#2c3e42" opacity=".16" filter="url(#bl${g}${sfx})"/>`;
   const clip=(a0,a1,lo,hi)=>{const x0=Math.max(a0,lo),x1=Math.min(a1,hi);return x1>x0?[x0,x1]:null};
   const segs=(p,lo,hi)=>{const out=[];for(const k of [-2,0,2]){const c=clip(p.a0,p.a1,lo+k*Math.PI,hi+k*Math.PI);if(c)out.push(c)}return out};
   parts.forEach(p=>segs(p,Math.PI,2*Math.PI).forEach(([b0,b1])=>{const [x0,y0]=P(b0,r),[x1,y1]=P(b1,r,D);s+=`<path d="M${x0} ${y0}${arc(b0,b1,r,0,1)}L${x1} ${y1}${arc(b1,b0,r,D,0)}Z" fill="${shade(p.c,.55)}"/>`}));
@@ -401,13 +447,13 @@ function shelfNav(){const t=$('#track');if(!t)return;const l=$('.nav.l'),r=$('.n
 /* 하단 표 */
 function tableSec(){return `<div class="ct"><h2>계열사 × 월 히트맵</h2><span class="d2">억원 · 색이 진할수록 많이 집행 · ▸ 누르면 매체별로 펼침</span><span class="r">${xlBtn('table')}</span></div><div class="card">${heatTable()}</div>`}
 function tableModel(){const {by,G,rank}=S;return ownFirst(rank).map(g=>({g,bs:G[g].brands.filter(b=>by[b].t>0).sort((a,b)=>by[b].t-by[a].t)}))}
-function heatTable(){
+function heatTable(sub,pr){
   const {by,G,cm}=S,TM=tableModel();let mx=0;TM.forEach(({bs})=>bs.forEach(b=>by[b].m.forEach(v=>mx=Math.max(mx,v))));
   const cell=(v,i)=>{if(i>=cm)return `<td class="fut">–</td>`;const a=v>0?.08+.82*Math.sqrt(v/mx):0;return `<td class="num" style="background:${v>0?`rgba(0,132,133,${a.toFixed(3)})`:'#fff'};color:${a>.5?'#fff':v>0?'var(--ink)':'var(--faint)'}">${cel(v)}</td>`};
   let h=`<div class="tbw"><table><thead><tr><th style="width:96px">금융그룹</th><th class="l">계열사</th>${Array.from({length:12},(_,i)=>`<th>${i+1}월</th>`).join('')}<th>Total</th><th class="l">매체 비중</th></tr></thead><tbody>`;
-  TM.forEach(({g,bs})=>{const own=isOwn(g),span=bs.length+1+bs.reduce((s,x)=>s+(S.open.has(x)?MO.filter(m=>by[x].md[m]>0).length:0),0);
-    bs.forEach((b,j)=>{const o=by[b],op=S.open.has(b);
-      h+=`<tr class="${own?'own':''}">${j===0?`<td class="g" rowspan="${span}">${esc(gName(g))}${own?'<br><span class="bdg" style="margin:4px 0 0">자사</span>':''}</td>`:''}<td class="l"><button class="tg" data-o="${esc(b)}">${op?'▾':'▸'}</button>${esc(b)}<small>${S.meta.brands[b].type}</small></td>${o.m.map(cell).join('')}<td class="num tot">${eok(o.t)}</td><td><div class="mix">${MO.filter(m=>o.md[m]>0).map(m=>`<i style="width:${o.md[m]/o.t*100}%;background:${MC[m]}"></i>`).join('')}</div></td></tr>`;
+  (sub||TM).forEach(({g,bs})=>{const own=isOwn(g),span=bs.length+1+bs.reduce((s,x)=>s+(!pr&&S.open.has(x)?MO.filter(m=>by[x].md[m]>0).length:0),0);
+    bs.forEach((b,j)=>{const o=by[b],op=!pr&&S.open.has(b);
+      h+=`<tr class="${own?'own':''}">${j===0?`<td class="g" rowspan="${span}">${esc(gName(g))}${own?'<br><span class="bdg" style="margin:4px 0 0">자사</span>':''}</td>`:''}<td class="l">${pr?'':`<button class="tg" data-o="${esc(b)}">${op?'▾':'▸'}</button>`}${esc(b)}<small>${S.meta.brands[b].type}</small></td>${o.m.map(cell).join('')}<td class="num tot">${eok(o.t)}</td><td><div class="mix">${MO.filter(m=>o.md[m]>0).map(m=>`<i style="width:${o.md[m]/o.t*100}%;background:${MC[m]}"></i>`).join('')}</div></td></tr>`;
       if(op)MO.filter(m=>o.md[m]>0).forEach(m=>{h+=`<tr class="md"><td class="l"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${MC[m]};margin-right:6px"></i>${S.meta.media[m]}</td>${o.mm[m].map((v,i)=>i>=cm?'<td class="fut">–</td>':`<td class="num">${cel(v)}</td>`).join('')}<td class="num tot">${eok(o.md[m])}</td><td></td></tr>`});
     });
     h+=`<tr class="gt${own?' own':''}"><td class="l">그룹 Total</td>${G[g].m.map((v,i)=>i>=cm?'<td class="fut">–</td>':`<td class="num">${cel(v)}</td>`).join('')}<td class="num tot">${eok(G[g].t)}</td><td></td></tr>`;
@@ -566,6 +612,55 @@ async function manUpload(tab,file){
     if(ok.length){$('#pAdd').onclick=()=>fin('add');$('#pRep').onclick=()=>fin('rep')}
   }catch(e){console.error(e);box.innerHTML=`<div class="oprev" style="color:var(--up)">엑셀을 읽지 못했습니다: ${esc(e.message)}</div>`}
 }
+/* ── PDF 내보내기: 16:9(1280×720) 페이지로 다시 짜서 미리보기 → 인쇄 창에서 'PDF로 저장' ── */
+const PV={pages:{sum:1,dn:1,tb:1},title:'금융그룹 계열사별 광고비 현황'};
+function openPdf(){
+  PV.keep={y:S.y,med:new Set(S.med),rankM:S.rankM};PV.y=S.y;PV.m=closedRaw(S.y);PV.med=new Set(MO.filter(m=>S.med.has(m)&&hasM(m)));
+  document.body.classList.add('pv-on');$('#pv').classList.add('on');pvPanel();pvBuild();
+}
+function closePdf(){S.cut=null;S.y=PV.keep.y;S.med=PV.keep.med;S.rankM=PV.keep.rankM;$('#pv').classList.remove('on');document.body.classList.remove('pv-on');$('#pvPages').innerHTML='';render()}
+function pvPanel(){
+  const mN=closedRaw(PV.y);
+  $('#pvS').innerHTML=`<h3>PDF 내보내기</h3>
+   <label class="f">문서 제목<input class="fin" id="pvT" value="${esc(PV.title)}"></label>
+   <div class="f2"><label class="f">기준 연도<select class="fin" id="pvY">${S.years.slice().reverse().map(y=>`<option${y===PV.y?' selected':''}>${y}</option>`).join('')}</select></label>
+   <label class="f">데이터 기준월<select class="fin" id="pvM">${Array.from({length:mN},(_,i)=>`<option value="${i+1}"${i+1===PV.m?' selected':''}>${i+1}월${i?' (1~'+(i+1)+'월)':''}</option>`).join('')}</select></label></div>
+   <div class="f"><span>매체</span><div class="pvck">${MO.filter(hasM).map(m=>`<label><input type="checkbox" data-pm="${m}"${PV.med.has(m)?' checked':''}><i style="background:${MC[m]}"></i>${S.meta.media[m]}</label>`).join('')}</div></div>
+   <div class="f"><span>넣을 페이지</span><div class="pvck one">${[['sum','요약 (주요 지표 · 순위 · 연도별 추이)'],['dn','그룹별 계열사 유형 구성'],['tb','계열사 × 월 표']].map(([k,t])=>`<label><input type="checkbox" data-pp="${k}"${PV.pages[k]?' checked':''}>${t}</label>`).join('')}</div></div>
+   <div class="pvinfo" id="pvInfo"></div>
+   <div class="pvbt"><button class="btn pri" id="pvGo">PDF 저장</button><button class="btn" id="pvX">닫기</button></div>
+   <p class="hint" style="margin:0">[PDF 저장]을 누르면 인쇄 창이 열립니다. 대상(프린터)을 <b>'PDF로 저장'</b>으로 고르면 16:9 크기 그대로 저장됩니다. 버튼·필터 같은 화면 요소는 빠집니다.</p>`;
+  $('#pvT').oninput=e=>{PV.title=e.target.value;document.querySelectorAll('#pvPages .pgt').forEach(x=>x.textContent=PV.title)};
+  $('#pvY').onchange=e=>{PV.y=+e.target.value;PV.m=closedRaw(PV.y);pvPanel();pvBuild()};
+  $('#pvM').onchange=e=>{PV.m=+e.target.value;pvBuild()};
+  document.querySelectorAll('[data-pm]').forEach(c=>c.onchange=()=>{c.checked?PV.med.add(c.dataset.pm):PV.med.delete(c.dataset.pm);if(!PV.med.size){PV.med.add(c.dataset.pm);c.checked=true}pvBuild()});
+  document.querySelectorAll('[data-pp]').forEach(c=>c.onchange=()=>{PV.pages[c.dataset.pp]=c.checked?1:0;if(!Object.values(PV.pages).some(Boolean)){PV.pages[c.dataset.pp]=1;c.checked=true}pvBuild()});
+  $('#pvX').onclick=closePdf;
+  $('#pvGo').onclick=()=>{const t=document.title;document.title=`${PV.title}_${S.y}년 ${S.cm>1?'1-'+S.cm+'월':'1월'}`;window.print();document.title=t};
+}
+function typeSum(){
+  const T={};let tot=0;S.rank.forEach(g=>{for(const k in S.G[g].types){T[k]=(T[k]||0)+S.G[g].types[k];tot+=S.G[g].types[k]}});
+  const a=Object.entries(T).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]),mx=a.length?a[0][1]:1;
+  return `<div class="card dn tsum"><div class="tsh"><b>전체 그룹 유형별 합계</b><span>${won(tot)}</span></div>${a.map(([k,v])=>`<div class="tsr"><span>${esc(k)}</span><div><i style="width:${Math.max(1,v/mx*100)}%"></i></div><b class="num">${won(v)}</b><em class="num">${Math.round(v/tot*100)}%</em></div>`).join('')}</div>`;
+}
+function pvBuild(){
+  S.y=PV.y;S.med=new Set(PV.med);S.rankM=0;S.cut={y:PV.y,m:PV.m};render();
+  const per=`${S.y}년 ${S.cm>1?'1~'+S.cm+'월 누적':'1월'}`,meds=MO.filter(m=>S.med.has(m)&&hasM(m)).map(m=>S.meta.media[m]).join(' · '),P=[];
+  if(PV.pages.sum)P.push({t:'요약',h:`<div class="pg-sum">${kpis(3)}<div class="row1">
+    <div><div class="ct"><h2>금융그룹 광고비 순위</h2><span class="d2">${per} · 막대 색 = 매체 구성</span></div><div class="card pad">${leader()}<div style="margin-top:10px">${legendMedia()}</div></div></div>
+    <div><div class="ct"><h2>${S.years.length}개년 추이</h2><span class="d2">그룹별 연간 합계 · 억원 · 꼬리표 = 연평균과 연평균 성장률(12개월 환산)</span></div><div class="card pad"><div class="legend pvLeg"></div><div class="trendW pvTrend"></div></div></div></div></div>`});
+  if(PV.pages.dn){const gs=ownFirst(S.rank);for(let i=0;i<gs.length;i+=4){const c=gs.slice(i,i+4);P.push({t:'그룹별 계열사 유형 구성',h:`<div class="pg-dn">${c.map(g=>`<div class="card dn">${donut3d(g,'p')}</div>`).join('')}${c.length<4?typeSum():''}</div>`})}}
+  if(PV.pages.tb){const CAP=24,TM=tableModel(),rc=x=>x.bs.length+1,tot=TM.reduce((s,x)=>s+rc(x),0),np=Math.max(1,Math.ceil(tot/CAP)),tg=tot/np;let cur=[],n=0;const out=[];
+    TM.forEach(x=>{const k=rc(x);if(cur.length&&(n+k>CAP||(n>=tg-1&&out.length<np-1))){out.push(cur);cur=[];n=0}cur.push(x);n+=k});if(cur.length)out.push(cur);
+    out.forEach(c=>{const r=c.reduce((s,x)=>s+rc(x),0),rp=Math.max(4,Math.min(8,((510/r)-15.5)/2));P.push({t:'계열사 × 월 광고비',h:`<div class="ct"><span class="d2">억원 · 색이 진할수록 많이 집행 · 막대 = 매체 비중</span><span class="r">${legendMedia()}</span></div><div class="card pg-tb" style="--rp:${rp.toFixed(1)}px">${heatTable(c,1)}</div>`})})}
+  const src=`출처 Nielsen ADEX${['ooh','ott'].some(m=>S.med.has(m)&&hasM(m))?' · 옥외·OTT 집행 집계':''} · 매체별 보정치 적용 · 포함 매체: ${meds}`;
+  const box=$('#pvPages');box.style.setProperty('--z',1);
+  box.innerHTML=P.map((p,i)=>`<section class="pg"><header class="pgh"><div><div class="eyebrow"><i></i>FINANCIAL AD SPEND MONITOR</div><h3><span class="pgt">${esc(PV.title)}</span><em>${p.t}</em></h3></div><div class="pgm"><b>${per}</b><span>단위 억원 · VAT 별도</span></div></header><div class="pgb">${p.h}</div><footer class="pgf"><span>${src}</span><span>${i+1} / ${P.length}</span></footer></section>`).join('');
+  const tb=$('.pvTrend',box);if(tb)drawTrend(tb,$('.pvLeg',box),tb.clientWidth,tb.clientHeight);
+  $('#pvInfo').textContent=`${per} · 16:9 · ${P.length}쪽`;pvFit();
+}
+function pvFit(){const m=$('.pvm');if(m&&$('#pv').classList.contains('on'))$('#pvPages').style.setProperty('--z',Math.min(1,(m.clientWidth-48)/1280).toFixed(4))}
+addEventListener('resize',pvFit);
 /* ── 설정 ── */
 async function openSet(tab,keep){
   if(tab!=='adj'&&!keep){await sbLoad();render();if(getCode()&&S.unlocked==null){try{S.unlocked=!!(await rpc('fin_ok',{code:getCode()}))}catch(e){S.unlocked=false}if(!S.unlocked)setCode('')}if(S.codeSet==null){try{S.codeSet=!!(await rpc('fin_code_set',{}))}catch(e){S.codeSet=true}}}
