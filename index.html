@@ -324,7 +324,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const MC={tv:'#0b4a42',catv:'#3c9c88',dvideo:'#86cfae',dbanner:'#cdebd9',ott:'#1d7566',ooh:'#5f8e74',radio:'#a9d7c5',news:'#8ea79a',mag:'#d5e2da'};
 const MO=['tv','catv','dvideo','dbanner','ott','ooh','radio','news','mag'];
 /* 직접 입력 매체: 설정에서 광고비를 넣을 때만 화면에 나옴 */
-const MAN={ott:{name:'OTT',ph:'예: 티빙',title:'OTT Media Execution Data',
+const MAN={ott:{name:'OTT',ph:'예: 넷플릭스',title:'OTT Media Execution Data',
   cols:[['Brand',16,'g'],['Category',9,'cat'],['Campaign',18,'c'],['년도',7,'y'],['집행월',7,'m'],['집행기간',23,'per'],['매체',18,'n'],['소진광고비',14,'v'],['비고',22,'note']],
   sample:['KB금융그룹','금융','KB국민은행',2026,1,'2026.01.01~2026.01.31','티빙',25000,'']},
  ooh:{name:'옥외',ph:'예: 강남역 미디어폴',title:'OOH Media Execution Data',
@@ -475,7 +475,7 @@ function render(){
   rank.forEach(g=>{const o=G[g];AVG.t+=o.t/NA;for(const k in o.types){AVG.types[k]=(AVG.types[k]||0)+o.types[k]/NA;const tm=AVG.tmd[k]||(AVG.tmd[k]={});for(const m in o.tmd[k])tm[m]=(tm[m]||0)+o.tmd[k][m]/NA}});
   Object.assign(S,{by,G,PG,rank,rk,AVG,gcol,P});
   $('#app').innerHTML=ctxLine()+kpis()+row1()+donutSec()+tableSec()+monthSec()+`<div class="foot">· 신문·잡지는 공보비용이 합산된 금액이라 기본 화면에서는 빼고 봅니다(위쪽 매체 선택에서 포함). 순위·추이·주요 지표는 5대 금융그룹만 비교합니다. 추이는 한 해만 볼 때 모든 연도를 함께 보여 주며, 일부 월만 고르면 모든 연도를 같은 월 구간으로 비교합니다.
-   <span class="src">출처 · Nielsen ADEX(지상파·케이블·종편·라디오·신문·잡지, 닐슨추정보너스율) · 디지털 동영상·배너(PC+MO)는 리서치애드 — 연동 전까지 임시로 아덱스 디지털 금액 · 옥외·OTT는 집행 내역 직접 입력 · 화면 금액 = 조사 금액 × 연도·매체별 보정치(설정)${S.pc&&S.pc.length?` · PC 배너 공보비(800×125 이하 · 300px 이하 정방형) 제외`:''} · 단위 억 원(VAT 별도) · ${esc(S.cfg.updatedAt)} 업데이트</span></div>`;
+   <span class="src">출처 · Nielsen ADEX(지상파·케이블·종편·라디오·신문·잡지, 닐슨추정보너스율) · 디지털 동영상·배너(PC+MO)·OTT(티빙·웨이브 동영상)는 리서치애드 · 옥외와 그 밖의 OTT(넷플릭스·쿠팡플레이 등)는 집행 내역 직접 입력(OTT는 리서치애드 금액에 더해 집계) · 화면 금액 = 조사 금액 × 연도·매체별 보정치(설정)${S.pc&&S.pc.length?` · PC 배너 공보비(800×125 이하 · 300px 이하 정방형) 제외`:''} · 단위 억 원(VAT 별도) · ${esc(S.cfg.updatedAt)} 업데이트</span></div>`;
   bind();drawTrend();drawMonthly();shelfNav();document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px');
 }
 /* 상단 카드 */
@@ -947,7 +947,7 @@ function pvBuild(){
   if(!PV.med.size){box.innerHTML='<div class="oprev" style="margin-top:40px">매체를 하나 이상 선택해 주세요.</div>';$('#pvInfo').innerHTML=`<b>${esc(title)}</b>매체를 선택해 주세요`;go.disabled=true;return}
   go.disabled=false;TH=GREEN;
   const perS=perTxt(),meds=MO.filter(m=>S.med.has(m)&&hasM(m)).map(m=>S.meta.media[m]).join(' · ');
-  const srcA=`Nielsen ADEX 데이터 기반${['ooh','ott'].some(m=>S.med.has(m)&&hasM(m))?' · 옥외·OTT는 집행 내역 집계':''} · 포함 매체: ${meds} · 단위 억 원(VAT 별도)`,P=[];
+  const srcA=`Nielsen ADEX · 리서치애드 데이터 기반${['ooh','ott'].some(m=>S.med.has(m)&&hasM(m))?' · 옥외·OTT 일부는 집행 내역 집계':''} · 포함 매체: ${meds} · 단위 억 원(VAT 별도)`,P=[];
   const SEC={
    sum(){const N=S.rk.length||1,tot=S.rk.reduce((s,g)=>s+S.G[g].t,0),pt=S.rk.reduce((s,g)=>s+((S.PG[g]||{}).t||0),0),h=S.G.hana,hr=S.rk.indexOf('hana')+1;
     P.push({t:'[ 광고비 ]&nbsp; 요약',src:srcA,lead:`${perS} ${S.cfg.core?N+'대':'주요'} 금융그룹의 광고비 합계는 <b>${won(tot)}</b>${pt?` (${prevLb()} 대비 ${tot>=pt?'▲':'▼'} ${Math.abs(pct(tot,pt))}%)`:''}${h&&hr?` · 하나금융그룹은 <b>${won(h.t)}</b>, ${N}곳 중 ${hr}위`:''}`,
