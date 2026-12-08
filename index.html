@@ -349,8 +349,8 @@ function matchBrand(gTxt,cTxt){
   for(const[r,t,sub]of rule)if(r.test(cTxt||'')){const f=bs.filter(b=>B[b].type===t&&(!sub||sub.test(b)));if(f.length)return[f[0],1]}
   return[bs.find(b=>B[b].type==='지주')||bs[0],0];
 }
-const hasM=m=>!MAN[m]||S.man[m].length;
-const MDESC={tv:'KBS·MBC·SBS 본채널',catv:'지상파 외 채널(케이블·종편)',radio:'',dvideo:'리서치애드',dbanner:'리서치애드 · PC+MO',news:'공보비 합산',mag:'공보비 합산',ooh:'설정에서 직접 입력',ott:'설정에서 직접 입력'};
+const hasM=m=>!MAN[m]||S.man[m].length||(S.spend||[]).some(r=>r[3]===m);
+const MDESC={tv:'KBS·MBC·SBS 본채널',catv:'지상파 외 채널(케이블·종편)',radio:'',dvideo:'리서치애드',dbanner:'리서치애드 · PC+MO',news:'공보비 합산',mag:'공보비 합산',ooh:'설정에서 직접 입력',ott:'리서치애드(티빙·웨이브) + 직접 입력'};
 const GRAY=['#5b6672','#76808b','#929ba5','#adb4bc','#c4cad0','#d8dce0'];
 const YG=['#b3bac1','#959ea6','#76808a','#4f5a64'];
 /* 자사 색: 화면은 청록, PDF(하나 템플릿)는 녹색 */
