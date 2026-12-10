@@ -553,18 +553,26 @@ function drawStack(){
   const GRN=['#00594c','#007a68','#2a9a85','#55b19f','#83c8b8','#a9d9cd','#c9e8e0','#e1f2ee'],GRY=['#3d464d','#58626a','#737d85','#8e979e','#a8b0b6','#c0c6cb','#d4d9dc','#e4e7e9'];
   let s='';
   gs.forEach((g,gi)=>{const own=isOwn(g),o=S.G[g],tot=o.t,x=L+cw*gi+(cw-bw)/2,ramp=own?GRN:GRY;
-    let items=o.brands.map(b=>({b,v:(S.by[b]||{}).t||0})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
-    const big=items.filter(x=>x.v/tot*BH>=34),small=items.filter(x=>x.v/tot*BH<34);
-    if(small.length>1){items=big.concat([{b:`기타 ${small.length}개`,v:small.reduce((a,x)=>a+x.v,0),etc:small}])}
+    /* 쌓는 순서(아래부터): 은행 → 지주 → 나머지 관계사 광고비 순 */
+    const tr=b=>{const t=(S.meta.brands[b]||{}).type;return t==='은행'?0:t==='지주'?1:2};
+    let items=o.brands.map(b=>({b,v:(S.by[b]||{}).t||0,r:tr(b)})).filter(x=>x.v>0).sort((a,b)=>a.r-b.r||b.v-a.v);
+    const big=items.filter(x=>x.r<2||x.v/tot*BH>=34),small=items.filter(x=>x.r===2&&x.v/tot*BH<34);
+    if(small.length>1){items=big.concat([{b:`기타 ${small.length}개`,v:small.reduce((a,x)=>a+x.v,0),etc:small,r:2}])}
     let y=B;items.forEach((it,k)=>{const h=it.v/tot*BH,c=ramp[Math.min(k,ramp.length-1)],dk=k<3,y0=y-h;
       const tip=it.etc?it.etc.map(e=>`${e.b} ${eokR(e.v)}억 원(${Math.round(e.v/tot*100)}%)`).join('\n'):`${it.b} ${eokR(it.v)}억 원 · ${Math.round(it.v/tot*100)}%`;
-      s+=`<g><title>${esc(gName(g))}\n${esc(tip)}</title><rect x="${x}" y="${y0}" width="${bw}" height="${Math.max(0,h-1.5)}" rx="2" fill="${c}"/>`;
+      s+=`<g class="stg" data-st="${esc(gName(g)+'\n'+tip)}"><rect x="${x}" y="${y0}" width="${bw}" height="${Math.max(0,h-1.5)}" rx="2" fill="${c}"/>`;
       if(h>=34){const fc=dk?'#fff':'#26343a',p=Math.round(it.v/tot*100);s+=`<text x="${x+10}" y="${y0+h/2-3}" font-size="12" font-weight="700" fill="${fc}">${esc(it.b)}</text><text x="${x+10}" y="${y0+h/2+12}" font-size="11.5" fill="${fc}" opacity=".92" style="font-variant-numeric:tabular-nums">${eokR(it.v)}억 원 · ${p}%</text>`}
       s+=`</g>`;y=y0});
     s+=`<text x="${x+bw/2}" y="${T-12}" text-anchor="middle" font-size="13" font-weight="700" fill="${own?TH.dk:'#26343a'}" style="font-variant-numeric:tabular-nums">${eokR(tot)}억 원</text>`;
     s+=`<text x="${x+bw/2}" y="${B+22}" text-anchor="middle" font-size="13" font-weight="${own?700:500}" fill="${own?TH.dk:'#1c2b2d'}">${esc(gName(g))}</text>`;
   });
   box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${s}</svg>`;
+  /* 마우스 오버 = 상세 값 */
+  let tp=document.getElementById('stTip');if(!tp){tp=document.createElement('div');tp.id='stTip';tp.style.cssText='position:fixed;z-index:9999;pointer-events:none;background:rgba(31,44,61,.95);color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.6;white-space:pre;display:none;box-shadow:0 6px 18px rgba(0,0,0,.18)';document.body.appendChild(tp)}
+  box.querySelectorAll('.stg').forEach(el=>{const L=el.dataset.st.split('\n');
+    el.style.cursor='default';
+    el.onmousemove=e=>{tp.innerHTML='<b style="font-size:12.5px">'+L[0]+'</b>\n'+L.slice(1).join('\n');tp.style.display='block';const r=tp.getBoundingClientRect();let x=e.clientX+14,y=e.clientY-r.height-10;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y<8)y=e.clientY+16;tp.style.left=x+'px';tp.style.top=y+'px';box.querySelectorAll('.stg').forEach(o=>o.style.opacity=o===el?1:.55)};
+    el.onmouseleave=()=>{tp.style.display='none';box.querySelectorAll('.stg').forEach(o=>o.style.opacity=1)}});
 }
 /* 도넛 순서: 자사 → 전체 평균 → 경쟁사(많이 쓴 순) */
 function dnList(){const gs=ownFirst(S.rank);if(gs.length>1)gs.splice(isOwn(gs[0])?1:0,0,'_avg');return gs}
