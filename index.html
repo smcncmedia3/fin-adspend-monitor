@@ -486,10 +486,10 @@ function kpis(nx=4){
   const md={};rank.forEach(g=>{for(const k in G[g].md)md[k]=(md[k]||0)+G[g].md[k]});const mr=Object.entries(md).sort((a,b)=>b[1]-a[1]);
   const nm=S.P.length||1,mavg=avg/nm,hmA=h.t/nm; /* 열람 중인 기간 전체의 월 평균 */
   return `<section class="kpis">
-   <div class="card kpi"><div class="l">${S.cfg.core?N+"대":"주요"} 금융그룹 광고비 합계</div><div class="v num">${eok(total)}<small>억 원</small></div><div class="s">그룹 평균 <b>${won(avg)}</b> (${N}개 그룹)${ptotal?` · ${prevLb()} 대비 ${dl(total,ptotal)}`:''}</div></div>
-   <div class="card kpi"><div class="l">하나금융그룹 순위</div><div class="v num">${hr||'–'}<small>위 / ${N}</small><em class="d ${hd>=0?'u':'w'}">평균 대비 ${hd>=0?'+':''}${hd}%</em></div><div class="s">하나 <b>${won(h.t)}</b> · 그룹 평균 ${won(avg)} 대비 ${hd>=0?won(h.t-avg)+' 많음':won(avg-h.t)+' 적음'}</div></div>
-   <div class="card kpi"><div class="l">평균 집행 비중 1위 매체</div>${mr[0]?`<div class="v">${S.meta.media[mr[0][0]]}<em style="color:var(--hana-d)">${Math.round(mr[0][1]/total*100)}%</em><small class="vs">/ 그룹 평균 ${won(mr[0][1]/N)}</small></div><div class="s">${mr.slice(1,nx).map(([k,v])=>`${S.meta.media[k]} ${Math.round(v/total*100)}%`).join(' / ')}</div>`:'<div class="v">–</div>'}</div>
-   <div class="card kpi"><div class="l">하나금융그룹 월 평균 광고비</div><div class="v num">${eok(hmA)}<small>억 원</small><em class="d ${hd>=0?'u':'w'}">평균 대비 ${hd>=0?'+':''}${hd}%</em></div><div class="s">${perTxt()} ${nm}개월 평균 · 그룹 평균 월 ${won(mavg)} 대비 ${hd>=0?won(hmA-mavg)+' 많음':won(mavg-hmA)+' 적음'}</div></div>
+   <div class="card kpi"><div class="l">5대 금융그룹 광고비 합계</div><div class="v num">${eok(total)}<small>억 원</small></div><div class="s">평균 <b>${won(avg)}</b>${ptotal?` · ${prevLb()} 대비 ${dl(total,ptotal)}`:''}</div></div>
+   <div class="card kpi"><div class="l">하나금융그룹 순위</div><div class="v num">${hr||'–'}<small>위</small><em class="d ${hd>=0?'u':'w'}">평균 대비 ${hd>=0?'+':''}${hd}% 수준</em></div><div class="s">하나금융그룹 <b>${won(h.t)}</b> · 평균 ${won(avg)}</div></div>
+   <div class="card kpi"><div class="l">5대 금융그룹 평균 집행 1위 매체</div>${mr[0]?`<div class="v">${S.meta.media[mr[0][0]]}<em style="color:var(--hana-d)">${Math.round(mr[0][1]/total*100)}%</em><small class="vs">/ 평균 ${won(mr[0][1]/N)}</small></div><div class="s">${mr.slice(1,nx).map(([k,v])=>`${S.meta.media[k]} ${Math.round(v/total*100)}%`).join(' / ')}</div>`:'<div class="v">–</div>'}</div>
+   <div class="card kpi"><div class="l">5대 금융그룹 월 평균 광고비</div><div class="v num">${eok(mavg)}<small>억 원</small></div><div class="s">하나금융그룹 <b>${won(hmA)}</b> · 평균 대비 ${hd>=0?'+':''}${hd}% 수준</div></div>
   </section>`;
 }
 const legendMedia=()=>`<div class="legend">${MO.filter(m=>S.med.has(m)&&hasM(m)).map(m=>`<span><i style="background:${MC[m]}"></i>${S.meta.media[m]}</span>`).join('')}</div>`;
@@ -558,7 +558,7 @@ function drawStack(){
     if(small.length>1){items=big.concat([{b:`기타 ${small.length}개`,v:small.reduce((a,x)=>a+x.v,0),etc:small}])}
     let y=B;items.forEach((it,k)=>{const h=it.v/tot*BH,c=ramp[Math.min(k,ramp.length-1)],dk=k<3,y0=y-h;
       const tip=it.etc?it.etc.map(e=>`${e.b} ${eokR(e.v)}억 원(${Math.round(e.v/tot*100)}%)`).join('\n'):`${it.b} ${eokR(it.v)}억 원 · ${Math.round(it.v/tot*100)}%`;
-      s+=`<g><title>${esc(gName(g))}\n${esc(tip)}</title><rect x="${x}" y="${y0}" width="${bw}" height="${Math.max(0,h-1.5)}" rx="${k===items.length-1?6:2}" fill="${c}"/>`;
+      s+=`<g><title>${esc(gName(g))}\n${esc(tip)}</title><rect x="${x}" y="${y0}" width="${bw}" height="${Math.max(0,h-1.5)}" rx="2" fill="${c}"/>`;
       if(h>=34){const fc=dk?'#fff':'#26343a',p=Math.round(it.v/tot*100);s+=`<text x="${x+10}" y="${y0+h/2-3}" font-size="12" font-weight="700" fill="${fc}">${esc(it.b)}</text><text x="${x+10}" y="${y0+h/2+12}" font-size="11.5" fill="${fc}" opacity=".92" style="font-variant-numeric:tabular-nums">${eokR(it.v)}억 원 · ${p}%</text>`}
       s+=`</g>`;y=y0});
     s+=`<text x="${x+bw/2}" y="${T-12}" text-anchor="middle" font-size="13" font-weight="700" fill="${own?TH.dk:'#26343a'}" style="font-variant-numeric:tabular-nums">${eokR(tot)}억 원</text>`;
