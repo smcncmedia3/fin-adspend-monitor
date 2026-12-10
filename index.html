@@ -546,10 +546,13 @@ function donutSec(){
   ${dn?`<div class="shelf" style="margin-bottom:22px"><button class="nav l" data-dir="-1" aria-label="이전">‹</button><div class="track" id="track">${gs.map(g=>`<div class="card dn">${donut3d(g)}</div>`).join('')}</div><button class="nav r" data-dir="1" aria-label="다음">›</button></div>`:`<div class="card pad" style="margin-bottom:22px"><div id="stkW"></div></div>`}`;
 }
 /* 누적 막대(100% 기준): 그룹마다 관계사별 광고비를 쌓음 — 하나는 녹색 계열, 경쟁사는 회색 계열, 하나 → 경쟁사 광고비 순 */
+/* 그룹 순서(누적 막대·히트맵): 하나 고정 → 5대 그룹 광고비 순 → 그 외는 IBK·삼성·미래에셋 고정 순 */
+const NONCORE_ORDER=['ibk','samsung','mirae'];
+function grpOrder(){const cs=coreSet(),core=ownFirst(S.rank.filter(g=>cs.has(g))),rest=S.rank.filter(g=>!cs.has(g)).sort((a,b)=>{const ia=NONCORE_ORDER.indexOf(a),ib=NONCORE_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||S.G[b].t-S.G[a].t});return core.concat(rest)}
 const eokR=v=>{const e=v/1e8;return e>=1?Math.round(e).toLocaleString():e>0?e.toFixed(1):'0'};
 function drawStack(){
   const box=$('#stkW');if(!box)return;const W=Math.max(640,box.clientWidth),H=Math.round(Math.min(820,Math.max(560,innerHeight-170))),T=46,B=H-34,L=6,R=6;
-  const gs=ownFirst(S.rank.filter(g=>S.G[g].t>0)),n=gs.length,cw=(W-L-R)/n,bw=Math.min(190,cw*.86),BH=B-T;
+  const gs=grpOrder().filter(g=>S.G[g]&&S.G[g].t>0),n=gs.length,cw=(W-L-R)/n,bw=Math.min(190,cw*.86),BH=B-T;
   const GRN=['#00594c','#007a68','#2a9a85','#55b19f','#83c8b8','#a9d9cd','#c9e8e0','#e1f2ee'],GRY=['#3d464d','#58626a','#737d85','#8e979e','#a8b0b6','#c0c6cb','#d4d9dc','#e4e7e9'];
   let s='';
   gs.forEach((g,gi)=>{const own=isOwn(g),o=S.G[g],tot=o.t,x=L+cw*gi+(cw-bw)/2,ramp=own?GRN:GRY;
@@ -625,7 +628,7 @@ function heatRows(g){const {by,G}=S,bs=G[g].brands.filter(b=>by[b].t>0);
     rows.push({key:'R:'+g,name:'관계사',type:`그 외 ${rest.length}개`,o})}
   return rows}
 function tableSec(){return `<div class="ct"><h2>금융그룹 월별 히트맵</h2><span class="d2">VAT 별도</span><span class="r"><label class="sw"><input type="checkbox" id="hSw"${S.hold?' checked':''}><i></i>은행·지주·관계사로 보기</label></span></div><div class="card">${heatTable()}</div>`}
-function tableModel(){const N=S.P.length,cs=coreSet();return ownFirst(S.rank.filter(g=>cs.has(g)).concat(S.rank.filter(g=>!cs.has(g)))).map(g=>{const rows=heatRows(g);return {g,rows,bs:rows.map(r=>r.key),gm:S.G[g].m,gt:S.G[g].t}}).filter(x=>x.rows.length)}
+function tableModel(){const N=S.P.length,cs=coreSet();return grpOrder().map(g=>{const rows=heatRows(g);return {g,rows,bs:rows.map(r=>r.key),gm:S.G[g].m,gt:S.G[g].t}}).filter(x=>x.rows.length)}
 /* 표의 열: 18개월까지는 월, 그보다 길면 분기로 묶음 */
 const heatUnit=()=>S.P.length<=18?'월':'분기';
 function heatCols(){const P=S.P,mu=multi();if(P.length<=18)return P.map(([y,m],i)=>({h:mu?`${String(y).slice(2)}.${m}`:m+'월',ix:[i]}));
