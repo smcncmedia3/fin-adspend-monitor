@@ -489,7 +489,7 @@ function kpis(nx=4){
    <div class="card kpi"><div class="l">5대 금융그룹 광고비 합계</div><div class="v num">${eok(total)}<small>억 원</small></div><div class="s">평균 <b>${won(avg)}</b>${ptotal?` · ${prevLb()} 대비 ${dl(total,ptotal)}`:''}</div></div>
    <div class="card kpi"><div class="l">하나금융그룹 순위</div><div class="v num">${hr||'–'}<small>위</small><em class="d ${hd>=0?'u':'w'}">평균 대비 ${hd>=0?'+':''}${hd}% 수준</em></div><div class="s">하나금융그룹 <b>${won(h.t)}</b> · 평균 ${won(avg)}</div></div>
    <div class="card kpi"><div class="l">5대 금융그룹 평균 집행 1위 매체</div>${mr[0]?`<div class="v">${S.meta.media[mr[0][0]]}<em style="color:var(--hana-d)">${Math.round(mr[0][1]/total*100)}%</em><small class="vs">/ 평균 ${won(mr[0][1]/N)}</small></div><div class="s">${mr.slice(1,nx).map(([k,v])=>`${S.meta.media[k]} ${Math.round(v/total*100)}%`).join(' / ')}</div>`:'<div class="v">–</div>'}</div>
-   <div class="card kpi"><div class="l">5대 금융그룹 월 평균 광고비</div><div class="v num">${eok(mavg)}<small>억 원</small></div><div class="s">하나금융그룹 <b>${won(hmA)}</b> · 평균 대비 ${hd>=0?'+':''}${hd}% 수준</div></div>
+   <div class="card kpi"><div class="l">5대 금융그룹 월 평균 광고비</div><div class="v num">${eok(mavg)}<small>억 원</small></div><div class="s">하나금융그룹 <b>${won(hmA)}</b></div></div>
   </section>`;
 }
 const legendMedia=()=>`<div class="legend">${MO.filter(m=>S.med.has(m)&&hasM(m)).map(m=>`<span><i style="background:${MC[m]}"></i>${S.meta.media[m]}</span>`).join('')}</div>`;
@@ -507,7 +507,7 @@ function leader(){
   return `<div class="lb">${d.map((x,i)=>{const own=isOwn(x.g),p=(S.PG[x.g]||{}).t;
     return `<div class="it${own?' own':''}"><div class="rk">${i+1}</div><div class="nm">${esc(gName(x.g))}</div>
     <div class="bar" style="width:${Math.max(1.5,x.t/mx*100)}%" data-tip="rk:${x.g}">${MO.filter(m=>x.md[m]>0).map(m=>`<i style="width:${x.md[m]/(x.t||1)*100}%;background:${MC[m]}"></i>`).join('')}</div>
-    <div class="val num">${won(x.t)}</div><div class="x num">${own?'기준':ht?'하나 '+(x.t/ht).toFixed(1)+'배':''}</div>
+    <div class="val num">${won(x.t)}</div><div class="x num"></div>
     <div class="split">${x.types?(pb=>'은행 '+pb+'% · 지주 '+(100-pb)+'%')(x.t?Math.round((x.types['은행']||0)/x.t*100):0)+(p?' · '+prevLb()+' '+won(p)+' '+dl(x.t,p):''):MO.filter(m=>x.md[m]>0).sort((a,b)=>x.md[b]-x.md[a]).slice(0,3).map(m=>S.meta.media[m]+' '+won(x.md[m])).join(' · ')||'집행 없음'}</div></div>`}).join('')}</div>`;
 }
 /* 4개년: 그룹별 묶음 · 연도별 막대 */
@@ -563,7 +563,7 @@ function drawStack(){
     if(small.length>1){items=big.concat([{b:`기타 ${small.length}개`,v:small.reduce((a,x)=>a+x.v,0),etc:small,r:2}])}
     let y=B;items.forEach((it,k)=>{const h=it.v/tot*BH,c=ramp[Math.min(k,ramp.length-1)],dk=k<3,y0=y-h;
       const tip=it.etc?it.etc.map(e=>`${e.b} ${eokR(e.v)}억 원(${Math.round(e.v/tot*100)}%)`).join('\n'):`${it.b} ${eokR(it.v)}억 원 · ${Math.round(it.v/tot*100)}%`;
-      s+=`<g class="stg" data-st="${esc(gName(g)+'\n'+tip)}"><rect x="${x}" y="${y0}" width="${bw}" height="${Math.max(0,h-1.5)}" rx="2" fill="${c}"/>`;
+      s+=`<g class="stg" data-ty="${it.etc?'etc':esc((S.meta.brands[it.b]||{}).type||'')}" data-st="${esc(gName(g)+'\n'+tip)}"><rect x="${x}" y="${y0}" width="${bw}" height="${Math.max(0,h-1.5)}" rx="2" fill="${c}"/>`;
       if(h>=34){const fc=dk?'#fff':'#26343a',p=Math.round(it.v/tot*100);s+=`<text x="${x+10}" y="${y0+h/2-3}" font-size="12" font-weight="700" fill="${fc}">${esc(it.b)}</text><text x="${x+10}" y="${y0+h/2+12}" font-size="11.5" fill="${fc}" opacity=".92" style="font-variant-numeric:tabular-nums">${eokR(it.v)}억 원 · ${p}%</text>`}
       s+=`</g>`;y=y0});
     s+=`<text x="${x+bw/2}" y="${T-12}" text-anchor="middle" font-size="13" font-weight="700" fill="${own?TH.dk:'#26343a'}" style="font-variant-numeric:tabular-nums">${eokR(tot)}억 원</text>`;
@@ -574,8 +574,8 @@ function drawStack(){
   let tp=document.getElementById('stTip');if(!tp){tp=document.createElement('div');tp.id='stTip';tp.style.cssText='position:fixed;z-index:9999;pointer-events:none;background:rgba(31,44,61,.95);color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.6;white-space:pre;display:none;box-shadow:0 6px 18px rgba(0,0,0,.18)';document.body.appendChild(tp)}
   box.querySelectorAll('.stg').forEach(el=>{const L=el.dataset.st.split('\n');
     el.style.cursor='default';
-    el.onmousemove=e=>{tp.innerHTML='<b style="font-size:12.5px">'+L[0]+'</b>\n'+L.slice(1).join('\n');tp.style.display='block';const r=tp.getBoundingClientRect();let x=e.clientX+14,y=e.clientY-r.height-10;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y<8)y=e.clientY+16;tp.style.left=x+'px';tp.style.top=y+'px';box.querySelectorAll('.stg').forEach(o=>o.style.opacity=o===el?1:.55)};
-    el.onmouseleave=()=>{tp.style.display='none';box.querySelectorAll('.stg').forEach(o=>o.style.opacity=1)}});
+    el.onmousemove=e=>{tp.innerHTML='<b style="font-size:12.5px">'+L[0]+'</b>\n'+L.slice(1).join('\n');tp.style.display='block';const r=tp.getBoundingClientRect();let x=e.clientX+14,y=e.clientY-r.height-10;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y<8)y=e.clientY+16;tp.style.left=x+'px';tp.style.top=y+'px';const ty=el.dataset.ty;box.querySelectorAll('.stg').forEach(o=>{const on=o===el||(ty&&ty!=='etc'&&o.dataset.ty===ty);o.style.opacity=on?1:.28;const rc=o.querySelector('rect');rc.setAttribute('stroke',on&&o!==el?'#1c2b2d':'none');rc.setAttribute('stroke-width',on&&o!==el?1.5:0)})};
+    el.onmouseleave=()=>{tp.style.display='none';box.querySelectorAll('.stg').forEach(o=>{o.style.opacity=1;o.querySelector('rect').setAttribute('stroke','none')})}});
 }
 /* 도넛 순서: 자사 → 전체 평균 → 경쟁사(많이 쓴 순) */
 function dnList(){const gs=ownFirst(S.rank);if(gs.length>1)gs.splice(isOwn(gs[0])?1:0,0,'_avg');return gs}
