@@ -587,10 +587,15 @@ function shelfNav(){const t=$('#track');if(!t)return;const l=$('.nav.l'),r=$('.n
 /* 은행·지주사만: 그룹의 지주(유형 '지주')와 은행(유형 '은행'). config.bankHold[그룹]이 있으면 그 목록(예: 미래에셋 → 미래에셋증권) */
 function bhBrands(g){const o=(S.cfg.bankHold||{})[g],M=S.meta.brands;return (o||Object.keys(M).filter(b=>M[b].g===g&&(M[b].type==='지주'||M[b].type==='은행'))).filter(b=>M[b]&&M[b].g===g).sort((a,b)=>(M[a].o||0)-(M[b].o||0))}
 /* ── 히트맵 줄: 기본은 관계사 전부, '은행&지주사만 보기'면 지주·은행만 남기고 나머지는 숨김(합계에도 넣지 않음) ── */
-function heatRows(g){const {by,G}=S,keep=S.hold?new Set(bhBrands(g)):null;
-  return G[g].brands.filter(b=>by[b].t>0&&(!keep||keep.has(b))).map(b=>({key:b,name:b,type:S.meta.brands[b].type,o:by[b]})).sort((a,b)=>b.o.t-a.o.t)}
-function tableSec(){return `<div class="ct"><h2>관계사 × 월 히트맵</h2><span class="d2">${perTxt()}${heatUnit()==='분기'?' · 분기별':''} · 억 원 · 색이 진할수록 많이 집행 · 관계사를 누르면 매체별로 펼침</span><span class="r"><label class="sw"><input type="checkbox" id="hSw"${S.hold?' checked':''}><i></i>은행&amp;지주사만 보기</label></span></div><div class="card">${heatTable()}</div>`}
-function tableModel(){const N=S.P.length;return ownFirst(S.rank).map(g=>{const rows=heatRows(g),gm=S.hold?rows.reduce((a,r)=>(r.o.m.forEach((v,i)=>a[i]+=v),a),Array(N).fill(0)):S.G[g].m;return {g,rows,bs:rows.map(r=>r.key),gm,gt:S.hold?rows.reduce((s,r)=>s+r.o.t,0):S.G[g].t}}).filter(x=>x.rows.length)}
+function heatRows(g){const {by,G}=S,bs=G[g].brands.filter(b=>by[b].t>0);
+  if(!S.hold)return bs.map(b=>({key:b,name:b,type:S.meta.brands[b].type,o:by[b]})).sort((a,b)=>b.o.t-a.o.t);
+  const keep=new Set(bhBrands(g)),N=S.P.length,rest=bs.filter(b=>!keep.has(b));
+  const rows=bs.filter(b=>keep.has(b)).map(b=>({key:b,name:b,type:S.meta.brands[b].type,o:by[b]})).sort((a,b)=>(a.type==='지주'?0:1)-(b.type==='지주'?0:1));
+  if(rest.length){const o={t:0,m:Array(N).fill(0),md:{},mm:{}};rest.forEach(b=>{const x=by[b];o.t+=x.t;x.m.forEach((v,i)=>o.m[i]+=v);for(const k in x.md){o.md[k]=(o.md[k]||0)+x.md[k];const mm=o.mm[k]||(o.mm[k]=Array(N).fill(0));x.mm[k].forEach((v,i)=>mm[i]+=v)}});
+    rows.push({key:'R:'+g,name:'관계사',type:`그 외 ${rest.length}개`,o})}
+  return rows}
+function tableSec(){return `<div class="ct"><h2>관계사 × 월 히트맵</h2><span class="d2">${perTxt()}${heatUnit()==='분기'?' · 분기별':''} · 억 원 · 색이 진할수록 많이 집행 · 관계사를 누르면 매체별로 펼침</span><span class="r"><label class="sw"><input type="checkbox" id="hSw"${S.hold?' checked':''}><i></i>은행·지주·관계사로 보기</label></span></div><div class="card">${heatTable()}</div>`}
+function tableModel(){const N=S.P.length;return ownFirst(S.rank).map(g=>{const rows=heatRows(g);return {g,rows,bs:rows.map(r=>r.key),gm:S.G[g].m,gt:S.G[g].t}}).filter(x=>x.rows.length)}
 /* 표의 열: 18개월까지는 월, 그보다 길면 분기로 묶음 */
 const heatUnit=()=>S.P.length<=18?'월':'분기';
 function heatCols(){const P=S.P,mu=multi();if(P.length<=18)return P.map(([y,m],i)=>({h:mu?`${String(y).slice(2)}.${m}`:m+'월',ix:[i]}));
@@ -599,13 +604,13 @@ function heatTable(sub,pr){
   const {G}=S,ALL=tableModel(),TM=sub||ALL,C=heatCols(),sm=(arr,c)=>c.ix.reduce((s,i)=>s+arr[i],0);let mx=0;ALL.forEach(({rows})=>rows.forEach(r=>C.forEach(c=>mx=Math.max(mx,sm(r.o.m,c)))));
   const cell=v=>{const a=v>0?.08+.82*Math.sqrt(v/mx):0;return `<td class="num" style="background:${v>0?`rgba(${TH.rgb},${a.toFixed(3)})`:'#fff'};color:${a>.5?'#fff':v>0?TH.dk:'var(--faint)'}">${cel(v)}</td>`};
   const plain=arr=>C.map(c=>`<td class="num">${cel(sm(arr,c))}</td>`).join(''),sh=(v,t)=>{if(!(t>0))return '–';const q=v/t*100;return Math.round(q)===0&&v>0?(q<.05?'<0.1%':q.toFixed(1)+'%'):Math.round(q)+'%'};
-  let h=`<div class="tbw"><table style="--tx:${TH.dk}"><thead><tr><th style="width:118px">금융그룹</th><th class="l">관계사</th>${C.map(c=>`<th>${c.h}</th>`).join('')}<th>Total</th><th style="width:${S.hold?108:86}px">${S.hold?'은행·지주 내 비중':'그룹 내 비중'}</th></tr></thead><tbody>`;
+  let h=`<div class="tbw"><table style="--tx:${TH.dk}"><thead><tr><th style="width:118px">금융그룹</th><th class="l">관계사</th>${C.map(c=>`<th>${c.h}</th>`).join('')}<th>Total</th><th style="width:86px">그룹 내 비중</th></tr></thead><tbody>`;
   TM.forEach(({g,rows,gt,gm})=>{const own=isOwn(g),span=rows.length+1+rows.reduce((s,x)=>s+(!pr&&S.open.has(x.key)?MO.filter(m=>x.o.md[m]>0).length:0),0);
     rows.forEach((x,j)=>{const o=x.o,op=!pr&&S.open.has(x.key);
       h+=`<tr class="${own?'own':''}">${j===0?`<td class="g" rowspan="${span}">${esc(gName(g))}${own?'<br><span class="bdg" style="margin:4px 0 0">자사</span>':''}</td>`:''}<td class="l"${pr?'':` data-o="${esc(x.key)}"`}>${pr?'':`<button class="tg" aria-label="${esc(x.name)} 매체별 ${op?'접기':'펼치기'}">${op?'▾':'▸'}</button>`}${esc(x.name)}<small>${esc(x.type)}</small></td>${C.map(c=>cell(sm(o.m,c))).join('')}<td class="num tot">${eok(o.t)}</td><td class="num shr">${sh(o.t,gt)}</td></tr>`;
       if(op)MO.filter(m=>o.md[m]>0).forEach(m=>{h+=`<tr class="mdr"><td class="l"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${MC[m]};margin-right:6px"></i>${S.meta.media[m]}</td>${plain(o.mm[m])}<td class="num tot">${eok(o.md[m])}</td><td class="num shr">${sh(o.md[m],o.t)}</td></tr>`});
     });
-    h+=`<tr class="gt${own?' own':''}"><td class="l">${S.hold?'은행·지주 Total':'그룹 Total'}</td>${plain(gm)}<td class="num tot">${eok(gt)}</td><td class="num shr">100%</td></tr>`;
+    h+=`<tr class="gt${own?' own':''}"><td class="l">그룹 Total</td>${plain(gm)}<td class="num tot">${eok(gt)}</td><td class="num shr">100%</td></tr>`;
   });
   return h+`</tbody></table></div>`;
 }
