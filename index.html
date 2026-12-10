@@ -440,7 +440,7 @@ function trendYears(){
   if(!multi()){const sw=sameWin();return S.years.map(y=>({y,a:sw?S.ms:1,b:sw?Math.min(S.me,closedRaw(y)):closedRaw(y)}))}
   return S.years.filter(y=>y>=S.ys&&y<=S.ye).map(y=>({y,a:y===S.ys?S.ms:1,b:y===S.ye?S.me:closedRaw(y)}));
 }
-const trendTitle=()=>'금융그룹 '+(multi()?'연도별 추이':S.years.length+'개년 추이');
+const trendTitle=()=>'금융그룹 '+(multi()?'연도별 광고비 추이':S.years.length+'개년 광고비 추이');
 const trendSub=()=>multi()?'선택한 기간 안의 연도별 합계 · 억 원':sameWin()?`그룹별 ${mTxt(S.ms,S.me)} 합계(같은 기간끼리 비교) · 억 원`:'그룹별 연간 합계 · 억 원';
 const rows=()=>S.spend.concat(S.pcRows||[],...Object.keys(MAN).map(k=>S.man[k].map(o=>[o.y,o.m,o.b,k,o.v])));
 const coreSet=()=>new Set(S.cfg.core||Object.keys(S.meta.groups)); // 순위·추이·주요 지표에 넣는 그룹(5대 금융그룹)
@@ -495,9 +495,9 @@ function kpis(nx=4){
 const legendMedia=()=>`<div class="legend">${MO.filter(m=>S.med.has(m)&&hasM(m)).map(m=>`<span><i style="background:${MC[m]}"></i>${S.meta.media[m]}</span>`).join('')}</div>`;
 function row1(){
   return `<div class="row1">
-   <div><div class="ct"><h2>금융그룹 광고비 순위</h2><span class="d2">VAT 별도</span></div>
+   <div><div class="ct"><h2>금융그룹 광고비 순위</h2><span class="d2">VAT 별도 · 단위 억 원</span></div>
      <div class="card pad"><div id="lbBox" style="display:flex;flex-direction:column;flex:1">${leader()}</div><div style="margin-top:12px">${legendMedia()}</div></div></div>
-   <div><div class="ct"><h2>${trendTitle()}</h2><span class="d2">VAT 별도</span></div>
+   <div><div class="ct"><h2>${trendTitle()}</h2><span class="d2">VAT 별도 · 단위 억 원</span></div>
      <div class="card pad"><div class="legend" id="yLeg"></div><div class="trendW" id="trendW"></div></div></div>
   </div>`;
 }
@@ -542,7 +542,7 @@ function drawTrend(box=$('#trendW'),leg=$('#yLeg'),FW,FH){
 /* 도넛 진열대 — 그룹별 관계사 유형 구성 */
 function donutSec(){
   const gs=dnList(),dn=S.cmp==='donut';
-  return `<div class="ct"><h2>금융그룹 광고비 구성</h2><span class="d2">VAT 별도</span><span class="r"><label class="sw"><input type="checkbox" id="cmpSw"${dn?' checked':''}><i></i>도넛으로 보기</label></span></div>
+  return `<div class="ct"><h2>금융그룹 광고비 구성</h2><span class="d2">VAT 별도 · 단위 억 원</span><span class="r"><label class="sw"><input type="checkbox" id="cmpSw"${dn?' checked':''}><i></i>도넛으로 보기</label></span></div>
   ${dn?`<div class="shelf" style="margin-bottom:22px"><button class="nav l" data-dir="-1" aria-label="이전">‹</button><div class="track" id="track">${gs.map(g=>`<div class="card dn">${donut3d(g)}</div>`).join('')}</div><button class="nav r" data-dir="1" aria-label="다음">›</button></div>`:`<div class="card pad" style="margin-bottom:22px"><div id="stkW"></div></div>`}`;
 }
 /* 누적 막대(100% 기준): 그룹마다 관계사별 광고비를 쌓음 — 하나는 녹색 계열, 경쟁사는 회색 계열, 하나 → 경쟁사 광고비 순 */
@@ -550,8 +550,8 @@ function donutSec(){
 const NONCORE_ORDER=['ibk','samsung','mirae'];
 function grpOrder(){const cs=coreSet(),core=ownFirst(S.rank.filter(g=>cs.has(g))),rest=S.rank.filter(g=>!cs.has(g)).sort((a,b)=>{const ia=NONCORE_ORDER.indexOf(a),ib=NONCORE_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||S.G[b].t-S.G[a].t});return core.concat(rest)}
 const eokR=v=>{const e=v/1e8;return e>=1?Math.round(e).toLocaleString():e>0?e.toFixed(1):'0'};
-function drawStack(){
-  const box=$('#stkW');if(!box)return;const W=Math.max(640,box.clientWidth),H=Math.round(Math.min(820,Math.max(560,innerHeight-170))),T=46,B=H-34,L=6,R=6;
+function drawStack(bx,FW,FH){
+  const box=bx||$('#stkW');if(!box)return;const W=FW||Math.max(640,box.clientWidth),H=FH||Math.round(Math.min(820,Math.max(560,innerHeight-170))),T=46,B=H-34,L=6,R=6;
   const gs=grpOrder().filter(g=>S.G[g]&&S.G[g].t>0),n=gs.length,cw=(W-L-R)/n,bw=Math.min(190,cw*.86),BH=B-T;
   const GRN=['#00594c','#007a68','#2a9a85','#55b19f','#83c8b8','#a9d9cd','#c9e8e0','#e1f2ee'],GRY=['#3d464d','#58626a','#737d85','#8e979e','#a8b0b6','#c0c6cb','#d4d9dc','#e4e7e9'];
   let s='';
@@ -627,7 +627,7 @@ function heatRows(g){const {by,G}=S,bs=G[g].brands.filter(b=>by[b].t>0);
   if(rest.length){const o={t:0,m:Array(N).fill(0),md:{},mm:{}};rest.forEach(b=>{const x=by[b];o.t+=x.t;x.m.forEach((v,i)=>o.m[i]+=v);for(const k in x.md){o.md[k]=(o.md[k]||0)+x.md[k];const mm=o.mm[k]||(o.mm[k]=Array(N).fill(0));x.mm[k].forEach((v,i)=>mm[i]+=v)}});
     rows.push({key:'R:'+g,name:'관계사',type:`그 외 ${rest.length}개`,o})}
   return rows}
-function tableSec(){return `<div class="ct"><h2>금융그룹 월별 히트맵</h2><span class="d2">VAT 별도</span><span class="r"><label class="sw"><input type="checkbox" id="hSw"${S.hold?' checked':''}><i></i>은행·지주·관계사로 보기</label></span></div><div class="card">${heatTable()}</div>`}
+function tableSec(){return `<div class="ct"><h2>금융그룹 월별 광고비 히트맵</h2><span class="d2">VAT 별도 · 단위 억 원</span><span class="r"><label class="sw"><input type="checkbox" id="hSw"${S.hold?' checked':''}><i></i>은행·지주·관계사로 보기</label></span></div><div class="card">${heatTable()}</div>`}
 function tableModel(){const N=S.P.length,cs=coreSet();return grpOrder().map(g=>{const rows=heatRows(g);return {g,rows,bs:rows.map(r=>r.key),gm:S.G[g].m,gt:S.G[g].t}}).filter(x=>x.rows.length)}
 /* 표의 열: 18개월까지는 월, 그보다 길면 분기로 묶음 */
 const heatUnit=()=>S.P.length<=18?'월':'분기';
@@ -661,7 +661,7 @@ function smoothD(p){ // 단조 3차 보간(없는 값이 튀어나오지 않게)
   t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
   for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],q=a*a+b*b;if(q>9){const k=3/Math.sqrt(q);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
   let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${(p[i][0]+h).toFixed(1)},${(p[i][1]+t[i]*h).toFixed(1)} ${(p[i+1][0]-h).toFixed(1)},${(p[i+1][1]-t[i+1]*h).toFixed(1)} ${p[i+1][0].toFixed(1)},${p[i+1][1].toFixed(1)}`}return d}
-function monthSec(){return `<div class="ct" style="margin-top:22px"><h2>금융그룹 월별 광고비 추이</h2><span class="d2">VAT 별도</span><span class="r"><div class="legend" id="mLeg"></div></span></div><div class="card pad"><div id="mArea"></div></div>`}
+function monthSec(){return `<div class="ct" style="margin-top:22px"><h2>금융그룹 월별 광고비 추이</h2><span class="d2">VAT 별도 · 단위 억 원</span><span class="r"><div class="legend" id="mLeg"></div></span></div><div class="card pad"><div id="mArea"></div></div>`}
 /* 굵은 곡선(왼쪽은 옅게 → 오른쪽으로 진하게) + 선과 같은 색으로 채운 큰 동그라미(테두리 없음) 안에 그 달 금액(소수 1자리, 흰 글자). 0인 달도 선은 이어짐.
    동그라미는 모두 제자리에 두고, 겹치면 자사 → 금액 큰 순으로 위에 와서 아래 것은 자연스럽게 가려짐(숫자 자리까지 덮이면 숫자 생략). 달 간격이 좁으면(여러 해) 자사만 숫자 동그라미, 경쟁사는 작은 점 */
 function drawMonthly(){
@@ -992,20 +992,19 @@ function pvBuild(){
    sum(){const N=S.rk.length||1,tot=S.rk.reduce((s,g)=>s+S.G[g].t,0),pt=S.rk.reduce((s,g)=>s+((S.PG[g]||{}).t||0),0),h=S.G.hana,hr=S.rk.indexOf('hana')+1;
     P.push({t:'[ 광고비 ]&nbsp; 요약',src:srcA,lead:`${perS} ${S.cfg.core?N+'대':'주요'} 금융그룹의 광고비 합계는 <b>${won(tot)}</b>${pt?` (${prevLb()} 대비 ${tot>=pt?'▲':'▼'} ${Math.abs(pct(tot,pt))}%)`:''}${h&&hr?` · 하나금융그룹은 <b>${won(h.t)}</b>, ${N}곳 중 ${hr}위`:''}`,
      h:`<div class="pg-sum">${kpis(3)}<div class="row1">
-      <div><div class="ct"><h2>금융그룹 광고비 순위</h2><span class="d2">${perS}</span></div><div class="card pad">${leader()}<div style="margin-top:10px">${legendMedia()}</div></div></div>
-      <div><div class="ct"><h2>${trendTitle()}</h2><span class="d2">${trendSub()} · 꼬리표 = 하나금융그룹 대비 매체비 투여율</span></div><div class="card pad"><div class="legend pvLeg"></div><div class="trendW pvTrend"></div></div></div></div></div>`})},
-   dn(){const {a,tot}=typeAgg(),it=dnList().map(g=>`<div class="card dn">${donut3d(g,'p')}</div>`).concat([typeSum()]);
-    for(let i=0;i<it.length;i+=4)P.push({t:'[ 광고비 ]&nbsp; 금융그룹 광고비 구성',src:srcA,lead:`${perS} 전체 그룹 합계 기준 유형별 비중은 ${a.slice(0,4).map(([k,v])=>`${esc(k)} <b>${Math.round(v/tot*100)}%</b>`).join(' · ')} 순`,h:`<div class="pg-dn">${it.slice(i,i+4).join('')}</div>`})},
+      <div><div class="ct"><h2>금융그룹 광고비 순위</h2><span class="d2">VAT 별도 · 단위 억 원</span></div><div class="card pad">${leader()}<div style="margin-top:10px">${legendMedia()}</div></div></div>
+      <div><div class="ct"><h2>${trendTitle()}</h2><span class="d2">VAT 별도 · 단위 억 원</span></div><div class="card pad"><div class="legend pvLeg"></div><div class="trendW pvTrend"></div></div></div></div></div>`})},
+   dn(){const {a,tot}=typeAgg();P.push({t:'[ 광고비 ]&nbsp; 금융그룹 광고비 구성',src:srcA,lead:`${perS} 그룹별 관계사 광고비 구성 · 아래부터 은행 → 지주 → 그 밖의 관계사(광고비 순) · 칸 안 = 광고비 · 그룹 내 비중`,h:`<div class="card pad pg-stk" style="flex:1;min-height:0;padding:10px 14px"><div class="pvStk" style="height:100%"></div></div>`})},
    tb(){const CAP=20,TM=tableModel(),rc=x=>x.bs.length+1,tot=TM.reduce((s,x)=>s+rc(x),0),np=Math.max(1,Math.ceil(tot/CAP)),tg=tot/np;let cur=[],n=0;const out=[];
     TM.forEach(x=>{const k=rc(x);if(cur.length&&(n+k>CAP||(n>=tg-1&&out.length<np-1))){out.push(cur);cur=[];n=0}cur.push(x);n+=k});if(cur.length)out.push(cur);
-    out.forEach(c=>{const r=c.reduce((s,x)=>s+rc(x),0),rp=Math.max(3.5,Math.min(8,((462/r)-15.5)/2));P.push({t:`[ 광고비 ]&nbsp; 금융그룹 ${heatUnit()==='월'?'월별':heatUnit()+'별'} 히트맵`,src:srcA,lead:`${perS} 관계사별 ${heatUnit()} 광고비 · 색이 진할수록 많이 집행 · 오른쪽은 그룹 안에서 차지하는 비중`,h:`<div class="card pg-tb${heatCols().length>12?' dense':''}" style="--rp:${rp.toFixed(1)}px">${heatTable(c,1)}</div>`})})}};
+    out.forEach(c=>{const r=c.reduce((s,x)=>s+rc(x),0),rp=Math.max(3.5,Math.min(8,((462/r)-15.5)/2));P.push({t:`[ 광고비 ]&nbsp; 금융그룹 ${heatUnit()==='월'?'월별':heatUnit()+'별'} 광고비 히트맵`,src:srcA,lead:`${perS} 관계사별 ${heatUnit()} 광고비 · 색이 진할수록 많이 집행 · 오른쪽은 그룹 안에서 차지하는 비중`,h:`<div class="card pg-tb${heatCols().length>12?' dense':''}" style="--rp:${rp.toFixed(1)}px">${heatTable(c,1)}</div>`})})}};
   PV.order.forEach(k=>{if(PV.on[k])SEC[k]()});
   const pages=[];
   if(PV.on.cover)pages.push(`<section class="pg cover"><div class="cv-top"><div class="tab"><svg viewBox="0 0 2.4453 2.5195"><use href="#hsym"/></svg></div><h1>${S.ye}년 ${S.me}월<br>금융그룹 경쟁사 광고비 리포트</h1><p class="per">취합 기간&nbsp;&nbsp;${per}</p></div><div class="cv-bot">${SMCC_LOGO?`<img src="${SMCC_LOGO}" alt="SM C&amp;C">`:'<span class="smcc">SM C&amp;C</span>'}</div></section>`);
   P.forEach(p=>pages.push(`<section class="pg"><i class="st l"></i><i class="st r"></i><header class="pgh"><div class="bc">${esc(title)}</div><h3>${p.t}</h3><p>${p.lead||'&nbsp;'}</p></header><div class="pgb">${p.h}<div class="pgsrc">${p.src}</div></div><footer class="pgf"><svg viewBox="0 0 12.8438 2.5195"><use href="#hfgw"/></svg><span>${esc(title)}&nbsp;&nbsp;|&nbsp;&nbsp;${pages.length+1}p</span></footer></section>`));
   if(PV.on.eod)pages.push('<section class="pg eod"><b>E.O.D</b></section>');
   box.innerHTML=pages.join('')||'<div class="oprev" style="margin-top:40px">넣을 페이지를 하나 이상 선택해 주세요.</div>';go.disabled=!pages.length;
-  const tb=$('.pvTrend',box);if(tb)drawTrend(tb,$('.pvLeg',box),tb.clientWidth,tb.clientHeight);
+  const tb=$('.pvTrend',box);if(tb)drawTrend(tb,$('.pvLeg',box),tb.clientWidth,tb.clientHeight);const sk=$('.pvStk',box);if(sk)drawStack(sk,sk.clientWidth,sk.clientHeight);
   TH=TEAL;$('#pvInfo').innerHTML=`<b>${esc(title)}</b>취합 기간 ${per} · 16:9 · ${pages.length}쪽`;pvFit();
 }
 function pvFit(){const m=$('.pvm');if(m&&$('#pv').classList.contains('on'))$('#pvPages').style.setProperty('--z',Math.min(1,(m.clientWidth-48)/1280).toFixed(4))}
