@@ -905,8 +905,8 @@ function sheetBrand(wb,name,basis,MR,note,tone){
   });
 }
 const fmt1=v=>v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
-function sumRows(MR){const Y=S.years,BY={},MS=xmSet(MR);Y.forEach(y=>BY[y]=agg(perList(y,1,y,closedRaw(y)),MS)); // 그룹 금액 = 지주 + 은행만
-  const R=(S.cfg.core||Object.keys(S.meta.groups)).map(g=>{const bs=bhBrands(g),v=Y.map(y=>e8(bs.reduce((s,b)=>s+((BY[y][b]||{}).t||0),0)));return {g,v,t:v.reduce((a,b)=>a+b,0)}}).filter(o=>o.t>0).sort((a,b)=>b.t-a.t);
+function sumRows(MR){const Y=S.years,BY={},MS=xmSet(MR);Y.forEach(y=>BY[y]=agg(perList(y,1,y,closedRaw(y)),MS)); // 그룹 금액 = 지주 + 은행 + 관계사 전부
+  const R=(S.cfg.core||Object.keys(S.meta.groups)).map(g=>{const bs=Object.keys(S.meta.brands).filter(b=>S.meta.brands[b].g===g),v=Y.map(y=>e8(bs.reduce((s,b)=>s+((BY[y][b]||{}).t||0),0)));return {g,v,t:v.reduce((a,b)=>a+b,0)}}).filter(o=>o.t>0).sort((a,b)=>b.t-a.t);
   return {Y,R,own:R.find(o=>isOwn(o.g))}}
 /* 요약 시트에 넣는 그래프(그림) — 받은 엑셀의 그래프와 비슷한 모양: 연도별 묶음 막대 + 자사 대비 비율 선 + 합계 줄 */
 function sumChartPng(W,H,MR){
@@ -920,7 +920,7 @@ function sumChartPng(W,H,MR){
   const L=44,Rr=44,T=128,B=H-150,cw=(W-L-Rr)/R.length,mx=Math.max(1,...R.flatMap(o=>o.v)),sy=v=>B-(B-T)*v/mx,bw=Math.min(48,cw*.7/n);
   x.strokeStyle='#bfbfbf';x.lineWidth=1;x.beginPath();x.moveTo(L,B+.5);x.lineTo(W-Rr,B+.5);x.stroke();x.textAlign='center';
   R.forEach((o,i)=>{const me=o===own,x0=L+cw*i+(cw-bw*n)/2;
-    o.v.forEach((v,j)=>{const y=sy(v);x.fillStyle=(me?GN:GR)[ci(j)];x.fillRect(x0+j*bw,y,bw-1,B-y);F(12.5);x.fillStyle='#404040';x.textBaseline='alphabetic';x.fillText(fmt1(v),x0+j*bw+bw/2,y-6-(j%2?13:0))});
+    let pl=null;o.v.forEach((v,j)=>{const y=sy(v);x.fillStyle=(me?GN:GR)[ci(j)];x.fillRect(x0+j*bw,y,bw-1,B-y);F(v>=999.95?11:12.5);x.fillStyle='#404040';x.textBaseline='alphabetic';const lw2=x.measureText(fmt1(v)).width,lx2=x0+j*bw+bw/2;let ly2=y-6-(j%2?13:0);if(pl&&pl.r>lx2-lw2/2-3&&Math.abs(pl.y-ly2)<13)ly2=pl.y-13;x.fillText(fmt1(v),lx2,ly2);pl={r:lx2+lw2/2,y:ly2}});
     F(16);x.fillStyle='#262626';x.fillText(gName(o.g),L+cw*i+cw/2,B+36)});
   if(own){const rt=R.map(o=>o.t/own.t),rm=Math.max(...rt),P=rt.map((r,i)=>[L+cw*i+cw/2,T-58+(1-r/rm)*(B-T)*.82]);
     x.strokeStyle='#a9d18e';x.lineWidth=3;x.lineJoin='round';x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();
@@ -929,7 +929,7 @@ function sumChartPng(W,H,MR){
   F(22);R.forEach((o,i)=>{x.fillText(fmt1(o.t),L+cw*i+cw/2,sy0+sh/2+1);if(i)x.fillText('>',L+cw*i,sy0+sh/2+1)});
   return c.toDataURL('image/png');
 }
-function sheetSummary(wb,name,basis,MR,tone){ // 그룹(지주+은행) × 연도 요약 — 받은 엑셀의 '4개년 요약' 시트와 같은 배치(왼쪽 그래프 · 오른쪽 표)
+function sheetSummary(wb,name,basis,MR,tone){ // 그룹(지주+은행+관계사) × 연도 요약 — 받은 엑셀의 '4개년 요약' 시트와 같은 배치(왼쪽 그래프 · 오른쪽 표)
   const {Y,R,own}=sumRows(MR),n=Y.length,ly=Y[n-1],oi=R.indexOf(own),all=xbd(1,1,1,1),T0=14,C=T0+n+2; // 표: N열부터
   const ws=wb.addWorksheet(`${n}개년 요약(${name})`,{properties:{tabColor:{argb:tone}},views:[{showGridLines:false,zoomScale:70}]});
   ws.columns=[{width:2.1},{width:25.6},{width:20.6},{width:15.4},{width:20.6},{width:15.4},{width:20.6},{width:15.4},{width:9},{width:8.43},{width:8.43},{width:8.43},{width:8.43},{width:18.5},...Y.map(()=>({width:17.7})),{width:19.5},{width:21}];
@@ -1016,7 +1016,7 @@ function buildXL(){
   const ws=wb.getWorksheet('raw data');ws.autoFilter={from:{row:4,column:1},to:{row:4,column:10}};
     /* raw data는 색을 쓰지 않음(무채색) */
     ws.getCell(1,1).font=Object.assign({},ws.getCell(1,1).font,{color:{argb:'FF000000'}});for(let c=1;c<=10;c++){const x=ws.getRow(4).getCell(c);x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF595959'}};x.border={right:{style:'thin',color:{argb:'FF7F7F7F'}}}}};
-  /* 요약 2장(지주+은행 기준) + 화면에서 고른 기간의 브랜드별 월별 2장(지주·은행·관계사) */
+  /* 요약 2장(그룹 전체 기준) + 화면에서 고른 기간의 브랜드별 월별 2장(지주·은행·관계사) */
   sheetSummary(wb,'신문, 잡지 제외 순수매체비',XB1,XM1(),XT1);
   sheetSummary(wb,'신문, 잡지',XB2,XM2(),XT2);
   [...S.years].sort((a,b)=>b-a).forEach(y=>{sheetYear(wb,y,'신문, 잡지 제외 순수매체비',XB1,XM1(),XT1);sheetYear(wb,y,'신문, 잡지',XB2,XM2(),XT2)});
