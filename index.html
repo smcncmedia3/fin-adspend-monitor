@@ -338,6 +338,7 @@ const nz=s=>String(s||'').toLowerCase().replace(/amundi/g,'아문디').replace(/
 const ALIAS=[[/신한금융투자/,'신한투자증권'],[/땡겨요/,'신한은행'],[/나라사랑/,'신한카드'],[/NH\s*카드|농협\s*카드/i,'NH농협은행']];
 function matchBrand(gTxt,cTxt){
   const B=S.meta.brands,all=Object.keys(B);cTxt=String(cTxt||'').trim()||String(gTxt||'').trim(); // Campaign이 비면 Brand 글자로 찾음
+  if(/나라사랑/.test(cTxt)&&/하나/.test(gTxt||''))return['하나은행',1];
   for(const[r,t]of ALIAS)if(r.test(cTxt)&&B[t])return[t,1];
   const c=nz(cTxt);
   let hit=all.find(b=>nz(b)===c);if(hit)return[hit,1];
@@ -765,7 +766,7 @@ async function manTemplate(tab,btn){
      '1. [입력] 시트 6행부터 한 줄에 한 건씩 적습니다. 기존 파일의 표를 그대로 붙여 넣어도 됩니다(머리글 이름으로 열을 찾음).',
      '2. 꼭 필요한 칸: Brand(그룹) · Campaign(관계사·상품) · 년도 · 집행월 · '+cols.find(c=>c[2]==='v')[0]+'(천원). 나머지는 참고용으로 함께 저장됩니다.',
      '3. 금액은 천원 단위(gross, VAT 별도). 사이트에는 원 단위로 바꿔 들어갑니다.',
-     '4. Campaign 글자로 사이트 관계사를 자동으로 찾습니다(예: 나라사랑카드 → 신한카드, 삼성자산운용 → 삼성자산운용). 못 찾으면 그룹 대표(지주)로 넣고, 올린 뒤 [수정]에서 바꿀 수 있습니다.',
+     '4. Campaign 글자로 사이트 관계사를 자동으로 찾습니다(예: 신한 나라사랑카드 → 신한카드, 하나 나라사랑카드 → 하나은행, 삼성자산운용 → 삼성자산운용). 못 찾으면 그룹 대표(지주)로 넣고, 올린 뒤 [수정]에서 바꿀 수 있습니다.',
      '5. 사이트 설정 > '+M.name+' 광고비 입력 > [엑셀 업로드] → 미리보기에서 [추가](기존 목록 유지) 또는 [바꾸기](지금 공용 목록을 이 파일 내용으로 교체)를 고릅니다.',
      '6. 올린 뒤에는 설정 화면의 목록에서 바로 고치거나 지울 수 있습니다.','',
      '예시: '+M.sample.join(' | ')].forEach((t,i)=>{const c=g.getCell(i+1,1);c.value=t;c.font={name:F,size:i?10:13,bold:!i};c.alignment={wrapText:true,vertical:'top'}});
