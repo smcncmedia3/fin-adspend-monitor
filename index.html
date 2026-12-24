@@ -872,19 +872,24 @@ const XB1='신문, 잡지 제외 순수매체비 기준',XB2='신문, 잡지 매
 const XNOTE='* Nielsen ADEX 모니터링 시스템 상 금액 기준으로 보너스 내역이 포함되어, 실집행 금액과 다를 수 있습니다.';
 const e8=v=>+(v/1e8).toFixed(6);
 /* 브랜드 × 미디어 × 월 — 받은 엑셀의 '○○년 신문, 잡지 제외 순수매체비' / '신문, 잡지 매체비' 시트 서식.
-   그룹마다 지주 · 은행만(다른 관계사는 더하지 않음) · 그룹 TOTAL. 기간은 화면에서 고른 기간 그대로 */
+   그룹마다 지주 · 은행 · 관계사(그 외 전부) 3구분 · 그룹 TOTAL = 세 구분 합. 기간은 화면에서 고른 기간 그대로 */
+/* 유형으로 나눈 3구분 [이름, 관계사 목록]. 없는 구분은 '해당 없음'으로 자리만 둠 */
+function brand3(g,by){const M=S.meta.brands,bs=Object.keys(M).filter(b=>M[b].g===g),t=b=>(by[b]||{}).t||0;
+  const h=bs.filter(b=>M[b].type==='지주'),k=bs.filter(b=>M[b].type==='은행'),e=bs.filter(b=>!h.includes(b)&&!k.includes(b)),ty={};
+  e.forEach(b=>{ty[M[b].type]=(ty[M[b].type]||0)+t(b)});const tl=Object.keys(ty).filter(x=>ty[x]>0).sort((a,b)=>ty[b]-ty[a]);
+  return [[h.length?h.join('\n'):'지주\n(해당 없음)',h],[k.length?k.join('\n'):'은행\n(해당 없음)',k],[gName(g)+'\n관계사'+(tl.length?`\n(${tl.slice(0,3).join('·')}${tl.length>3?' 등':''})`:''),e]]}
 function sheetBrand(wb,name,basis,MR,note,tone){
   const P=S.P,N=P.length,mu=multi(),by=agg(P,xmSet(MR)),cT=4+N,LT=colL(cT),LE=colL(cT-1);
   const per=mu?`${S.ys}년 ${S.ms}월~${S.ye}년 ${S.me}월`:S.ms===S.me?`${S.ye}년 ${S.me}월`:`${S.ye}년 ${S.ms}월~${S.me}월`;
   const ws=wb.addWorksheet(name,{properties:{tabColor:{argb:tone}},views:[{showGridLines:false,zoomScale:70}]});
-  ws.columns=[{width:2.1},{width:19},{width:22.1},...P.map(()=>({width:13.4})),{width:20.1}];
+  ws.columns=[{width:2.1},{width:26},{width:22.1},...P.map(()=>({width:13.4})),{width:20.1}];
   const all=xbd(1,1,1,1),G1='FFF2F2F2',G2='FFD9D9D9';
   ws.getRow(2).height=44.25;xput(ws,2,2,`주요 금융 브랜드별 ${per} 광고비 집행 규모 요약(${basis})`,{f:XF.B,sz:20,col:tone});
   ws.getRow(3).height=22.2;xput(ws,3,2,XNOTE,{sz:16});xput(ws,4,2,note,{sz:11});xput(ws,4,cT,'(단위 : 억 원/VAT 별도)',{sz:11,b:1,h:'right'});
   ['브랜드','미디어',...P.map(([y,m])=>mu?`${String(y).slice(2)}.${m}`:m+'월'),'총합계'].forEach((t,i)=>xput(ws,5,2+i,t,{f:XF.M,col:'FFFFFFFF',fill:'FF7F7F7F',h:'center',bd:all}));ws.getRow(5).height=15.75;
   let r=6;
   Object.keys(S.meta.groups).forEach(g=>{
-    const blocks=bhBrands(g).map(b=>[b,[b]]);if(!blocks.length)return;
+    const blocks=brand3(g,by);
     const tr=[],gm=Array(N).fill(0);
     blocks.forEach(([nm,bs])=>{const r0=r,bm=Array(N).fill(0);
       MR.forEach(([lab,keys],k)=>{xput(ws,r,3,lab,{bd:xbd(1,1,k===0,0)});let sm=0;
@@ -892,9 +897,8 @@ function sheetBrand(wb,name,basis,MR,note,tone){
         xput(ws,r,cT,{formula:`SUM(D${r}:${LE}${r})`,result:sm},{f:XF.M,nf:XNF,fill:G1,bd:xbd(1,1,k===0,0)});ws.getRow(r).height=15.75;r++});
       xput(ws,r,3,'TOTAL',{f:XF.M,fill:G2,bd:xbd(1,1,0,1)});
       for(let c=4;c<=cT;c++){const L=colL(c);xput(ws,r,c,{formula:`SUM(${L}${r0}:${L}${r-1})`,result:c<cT?bm[c-4]:bm.reduce((a,b)=>a+b,0)},{f:XF.M,nf:XNF,fill:G2,bd:xbd(1,1,0,1)})}
-      for(let q=r0;q<=r;q++)xput(ws,q,2,q===r0?nm:undefined,{h:'center',bd:all});ws.mergeCells(r0,2,r,2);
+      for(let q=r0;q<=r;q++)xput(ws,q,2,q===r0?nm:undefined,{h:'center',bd:all});ws.mergeCells(r0,2,r,2);{const c0=ws.getCell(r0,2);c0.alignment={horizontal:'center',vertical:'middle',wrapText:true};if(!bs.length)c0.font=Object.assign({},c0.font,{color:{argb:'FF8C8C8C'}})}
       bm.forEach((v,i)=>gm[i]+=v);ws.getRow(r).height=15.75;tr.push(r);r++});
-    if(blocks.length<2){r++;return}
     xput(ws,r,2,gName(g)+' TOTAL',{f:XF.M,fill:G2,h:'center',bd:all});xput(ws,r,3,undefined,{f:XF.M,fill:G2,bd:all});ws.mergeCells(r,2,r,3);
     for(let c=4;c<=cT;c++){const L=colL(c);xput(ws,r,c,{formula:`SUM(${tr.map(t=>L+t).join(',')})`,result:c<cT?gm[c-4]:gm.reduce((a,b)=>a+b,0)},{f:XF.M,nf:XNF,fill:G2,bd:all})}
     ws.getRow(r).height=15.75;r+=2;
@@ -1012,7 +1016,7 @@ function buildXL(){
   const ws=wb.getWorksheet('raw data');ws.autoFilter={from:{row:4,column:1},to:{row:4,column:10}};
     /* raw data는 색을 쓰지 않음(무채색) */
     ws.getCell(1,1).font=Object.assign({},ws.getCell(1,1).font,{color:{argb:'FF000000'}});for(let c=1;c<=10;c++){const x=ws.getRow(4).getCell(c);x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF595959'}};x.border={right:{style:'thin',color:{argb:'FF7F7F7F'}}}}};
-  /* 요약 2장(지주+은행 기준) + 화면에서 고른 기간의 브랜드별 월별 2장(지주·은행만) */
+  /* 요약 2장(지주+은행 기준) + 화면에서 고른 기간의 브랜드별 월별 2장(지주·은행·관계사) */
   sheetSummary(wb,'신문, 잡지 제외 순수매체비',XB1,XM1(),XT1);
   sheetSummary(wb,'신문, 잡지',XB2,XM2(),XT2);
   [...S.years].sort((a,b)=>b-a).forEach(y=>{sheetYear(wb,y,'신문, 잡지 제외 순수매체비',XB1,XM1(),XT1);sheetYear(wb,y,'신문, 잡지',XB2,XM2(),XT2)});
