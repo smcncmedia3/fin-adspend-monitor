@@ -860,7 +860,7 @@ function openPer(){
   draw();dd.classList.add('open');
 }
 /* ── 엑셀: 원본 데이터 + 받은 엑셀과 같은 서식의 요약·브랜드별 시트 ── */
-const XF={B:'하나2.0 B',L:'하나2.0 L',M:'하나2.0 M'},XNF='_-* #,##0.00_-;\\-* #,##0.00_-;_-* "-"??_-;_-@_-',XNF1='_-* #,##0.0_-;\\-* #,##0.0_-;_-* "-"_-;_-@_-';
+const XF={B:'하나2.0 B',L:'하나2.0 L',M:'하나2.0 M'},XNF='_-* #,##0_-;\\-* #,##0_-;_-* "-"??_-;_-@_-',XNF1='_-* #,##0_-;\\-* #,##0_-;_-* "-"_-;_-@_-';
 const xbd=(l,r,t,b,st)=>{const o={},s={style:st||'thin'};if(l)o.left=s;if(r)o.right=s;if(t)o.top=s;if(b)o.bottom=s;return o};
 const colL=n=>{let s='';while(n>0){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26)}return s};
 const xput=(ws,r,c,v,o={})=>{const x=ws.getCell(r,c);if(v!==undefined)x.value=v;x.font={name:o.f||XF.L,size:o.sz||10,bold:!!o.b,color:{argb:o.col||'FF000000'}};x.alignment={horizontal:o.h,vertical:'middle'};if(o.nf)x.numFmt=o.nf;if(o.fill)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:o.fill}};if(o.bd)x.border=o.bd;return x};
@@ -904,7 +904,7 @@ function sheetBrand(wb,name,basis,MR,note,tone){
     ws.getRow(r).height=15.75;r+=2;
   });
 }
-const fmt1=v=>v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmt1=v=>v.toLocaleString('en-US',{maximumFractionDigits:0});
 function sumRows(MR){const Y=S.years,BY={},MS=xmSet(MR);Y.forEach(y=>BY[y]=agg(perList(y,1,y,closedRaw(y)),MS)); // 그룹 금액 = 지주 + 은행 + 관계사 전부
   const R=(S.cfg.core||Object.keys(S.meta.groups)).map(g=>{const bs=Object.keys(S.meta.brands).filter(b=>S.meta.brands[b].g===g),v=Y.map(y=>e8(bs.reduce((s,b)=>s+((BY[y][b]||{}).t||0),0)));return {g,v,t:v.reduce((a,b)=>a+b,0)}}).filter(o=>o.t>0).sort((a,b)=>b.t-a.t);
   return {Y,R,own:R.find(o=>isOwn(o.g))}}
@@ -920,11 +920,11 @@ function sumChartPng(W,H,MR){
   const L=44,Rr=44,T=128,B=H-150,cw=(W-L-Rr)/R.length,mx=Math.max(1,...R.flatMap(o=>o.v)),sy=v=>B-(B-T)*v/mx,bw=Math.min(48,cw*.7/n);
   x.strokeStyle='#bfbfbf';x.lineWidth=1;x.beginPath();x.moveTo(L,B+.5);x.lineTo(W-Rr,B+.5);x.stroke();x.textAlign='center';
   R.forEach((o,i)=>{const me=o===own,x0=L+cw*i+(cw-bw*n)/2;
-    let pl=null;o.v.forEach((v,j)=>{const y=sy(v);x.fillStyle=(me?GN:GR)[ci(j)];x.fillRect(x0+j*bw,y,bw-1,B-y);F(v>=999.95?11:12.5);x.fillStyle='#404040';x.textBaseline='alphabetic';const lw2=x.measureText(fmt1(v)).width,lx2=x0+j*bw+bw/2;let ly2=y-6-(j%2?13:0);if(pl&&pl.r>lx2-lw2/2-3&&Math.abs(pl.y-ly2)<13)ly2=pl.y-13;x.fillText(fmt1(v),lx2,ly2);pl={r:lx2+lw2/2,y:ly2}});
+    let pl=null;o.v.forEach((v,j)=>{const y=sy(v);x.fillStyle=(me?GN:GR)[ci(j)];x.fillRect(x0+j*bw,y,bw-1,B-y);F(v>=999.5?11:12.5);x.fillStyle='#404040';x.textBaseline='alphabetic';const lw2=x.measureText(fmt1(v)).width,lx2=x0+j*bw+bw/2;let ly2=y-6-(j%2?13:0);if(pl&&pl.r>lx2-lw2/2-3&&Math.abs(pl.y-ly2)<13)ly2=pl.y-13;x.fillText(fmt1(v),lx2,ly2);pl={r:lx2+lw2/2,y:ly2}});
     F(16);x.fillStyle='#262626';x.fillText(gName(o.g),L+cw*i+cw/2,B+36)});
   if(own){const rt=R.map(o=>o.t/own.t),rm=Math.max(...rt),P=rt.map((r,i)=>[L+cw*i+cw/2,T-58+(1-r/rm)*(B-T)*.82]);
     x.strokeStyle='#a9d18e';x.lineWidth=3;x.lineJoin='round';x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();
-    F(15,700);x.textBaseline='middle';P.forEach(([a,b],i)=>{const t=(rt[i]*100).toFixed(2)+'%',w=x.measureText(t).width+14;x.fillStyle='#009178';x.fillRect(a-w/2,b-13,w,26);x.fillStyle='#fff';x.fillText(t,a,b+1)})}
+    F(15,700);x.textBaseline='middle';P.forEach(([a,b],i)=>{const t=(rt[i]*100).toFixed(0)+'%',w=x.measureText(t).width+14;x.fillStyle='#009178';x.fillRect(a-w/2,b-13,w,26);x.fillStyle='#fff';x.fillText(t,a,b+1)})}
   const sy0=H-86,sh=54;x.strokeStyle='#d9d9d9';x.lineWidth=1;x.strokeRect(16.5,sy0+.5,W-33,sh);x.textBaseline='middle';x.fillStyle='#262626';F(12,700);x.fillText('매체비',44,sy0+18);x.fillText('TOTAL',44,sy0+37);
   F(22);R.forEach((o,i)=>{x.fillText(fmt1(o.t),L+cw*i+cw/2,sy0+sh/2+1);if(i)x.fillText('>',L+cw*i,sy0+sh/2+1)});
   return c.toDataURL('image/png');
@@ -942,7 +942,7 @@ function sheetSummary(wb,name,basis,MR,tone){ // 그룹(지주+은행+관계사)
     ws.getRow(r).height=rh;xput(ws,r,T0,gName(o.g),{sz:14,fill:'FFF2F2F2',h:'center',bd:bd(T0)});
     o.v.forEach((v,j)=>xput(ws,r,T0+1+j,v,{sz:14,nf:XNF1,bd:bd(T0+1+j)}));
     xput(ws,r,C-1,{formula:`SUM(${colL(T0+1)}${r}:${colL(T0+n)}${r})`,result:o.t},{f:XF.M,sz:14,nf:XNF1,bd:bd(C-1)});
-    xput(ws,r,C,own?{formula:`${colL(C-1)}${r}/$${colL(C-1)}$${7+oi}`,result:o.t/own.t}:null,{sz:14,nf:'0.00%',bd:bd(C)})});
+    xput(ws,r,C,own?{formula:`${colL(C-1)}${r}/$${colL(C-1)}$${7+oi}`,result:o.t/own.t}:null,{sz:14,nf:'0%',bd:bd(C)})});
   try{const cw=1230,ch=Math.round((23.1+500)*96/72);ws.addImage(wb.addImage({base64:sumChartPng(cw,ch,MR),extension:'png'}),{tl:{col:1,row:5},ext:{width:cw,height:ch}})}catch(e){console.error(e)}
   const rr=8+R.length;ws.getRow(rr).height=46.35;xput(ws,rr+1,2,`* ${Y[0]}년~${ly}년(${n}개년) 광고비 집행 규모, ${basis}으로 비교 시 ${R.map(o=>gName(o.g)).join(' > ')} 순으로 나타났습니다.`,{f:XF.B,sz:19});ws.getRow(rr+1).height=46.35;
 }
@@ -969,7 +969,7 @@ function yrChartPng(W,H,y,MR){
   if(own){x.strokeStyle='#a9d18e';x.lineWidth=3;x.beginPath();x.moveTo(lx,ly);x.lineTo(lx+56,ly);x.stroke();x.fillStyle='#009178';x.fillRect(lx+16,ly-8,24,16);x.fillStyle='#262626';x.fillText(lineLb,lx+64,ly+1)}
   const L=44,Rr=44,T=118,B=H-150,cw=(W-L-Rr)/Math.max(1,R.length),mx=Math.max(1e-9,...R.map(o=>o.t))*1.06,sy=v=>B-(B-T)*v/mx,bw=Math.min(130,cw*.42);
   x.strokeStyle='#bfbfbf';x.lineWidth=1;x.beginPath();x.moveTo(L,B+.5);x.lineTo(W-Rr,B+.5);x.stroke();x.textAlign='center';
-  const pc=(v,t)=>(t?v/t*100:0).toFixed(2)+'%',SIDE=[];
+  const pc=(v,t)=>(t?v/t*100:0).toFixed(0)+'%',SIDE=[];
   R.forEach((o,i)=>{const me=o===own,cx=L+cw*i+cw/2,x0=cx-bw/2;let yb=B,side=[];
     SEG.forEach(([key],j)=>{const v=o[key];if(!(v>0))return;const top=B-(B-T)*((B-yb)/(B-T)*mx+v)/mx,h=yb-top;
       x.fillStyle=(me?GN:GR)[j];x.fillRect(x0,top,bw,h-.5);
@@ -981,7 +981,7 @@ function yrChartPng(W,H,y,MR){
     F(16);x.fillStyle='#262626';x.textBaseline='alphabetic';x.fillText(gName(o.g),cx,B+36)});
   if(own){const P=R.map((o,i)=>[L+cw*i+cw/2,Math.max(T-34,sy(o.t)-26),o.t/own.t]);
     x.strokeStyle='#a9d18e';x.lineWidth=3;x.lineJoin='round';x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();
-    F(15,700);x.textBaseline='middle';P.forEach(([a,b,r])=>{const t=(r*100).toFixed(2)+'%',w=x.measureText(t).width+14;x.fillStyle='#009178';x.fillRect(a-w/2,b-13,w,26);x.fillStyle='#fff';x.fillText(t,a,b+1)})}
+    F(15,700);x.textBaseline='middle';P.forEach(([a,b,r])=>{const t=(r*100).toFixed(0)+'%',w=x.measureText(t).width+14;x.fillStyle='#009178';x.fillRect(a-w/2,b-13,w,26);x.fillStyle='#fff';x.fillText(t,a,b+1)})}
   /* 얇은 칸 값: 선 위에 흰 바탕으로 */
   F(11.5);x.textAlign='left';x.textBaseline='middle';SIDE.forEach(([t1,t2,sx,yy])=>{const w=Math.max(x.measureText(t1).width,x.measureText(t2).width)+8;x.fillStyle='rgba(255,255,255,.92)';x.fillRect(sx-4,yy-15,w,30);x.fillStyle='#595959';x.fillText(t1,sx,yy-7);x.fillText(t2,sx,yy+7)});x.textAlign='center';
   const sy0=H-86,sh=54;x.strokeStyle='#d9d9d9';x.lineWidth=1;x.strokeRect(16.5,sy0+.5,W-33,sh);x.textBaseline='middle';x.fillStyle='#262626';F(12,700);x.fillText('매체비',44,sy0+18);x.fillText('TOTAL',44,sy0+37);
@@ -1000,9 +1000,9 @@ function sheetYear(wb,y,name,basis,MR,tone){
   R.forEach((o,i)=>{const r=7+i,me=o===own,tk={style:'medium',color:{argb:'FF009178'}},bd=c=>{const b=xbd(1,1,1,1);if(me){b.top=tk;b.bottom=tk;if(c===T0)b.left=tk;if(c===C)b.right=tk}return b};
     ws.getRow(r).height=rh;xput(ws,r,T0,gName(o.g),{sz:14,fill:'FFF2F2F2',h:'center',bd:bd(T0)});
     const tf=`${cL(7)}${r}`;
-    [['h',1],['k',3],['e',5]].forEach(([key,j])=>{xput(ws,r,T0+j,o[key],{sz:14,nf:XNF1,bd:bd(T0+j)});xput(ws,r,T0+j+1,{formula:`IF(${tf}=0,0,${cL(j)}${r}/${tf})`,result:o.t?o[key]/o.t:0},{sz:14,nf:'0.00%',bd:bd(T0+j+1)})});
+    [['h',1],['k',3],['e',5]].forEach(([key,j])=>{xput(ws,r,T0+j,o[key],{sz:14,nf:XNF1,bd:bd(T0+j)});xput(ws,r,T0+j+1,{formula:`IF(${tf}=0,0,${cL(j)}${r}/${tf})`,result:o.t?o[key]/o.t:0},{sz:14,nf:'0%',bd:bd(T0+j+1)})});
     xput(ws,r,T0+7,{formula:`${cL(1)}${r}+${cL(3)}${r}+${cL(5)}${r}`,result:o.t},{f:XF.M,sz:14,nf:XNF1,bd:bd(T0+7)});
-    xput(ws,r,C,own?{formula:`${tf}/$${cL(7)}$${7+oi}`,result:o.t/own.t}:null,{sz:14,nf:'0.00%',bd:bd(C)})});
+    xput(ws,r,C,own?{formula:`${tf}/$${cL(7)}$${7+oi}`,result:o.t/own.t}:null,{sz:14,nf:'0%',bd:bd(C)})});
   try{const cw=1230,ch=Math.round((23.1+500)*96/72);ws.addImage(wb.addImage({base64:yrChartPng(cw,ch,y,MR),extension:'png'}),{tl:{col:1,row:5},ext:{width:cw,height:ch}})}catch(e){console.error(e)}
   const rr=8+R.length;ws.getRow(rr).height=46.35;xput(ws,rr+1,2,`* ${per} 광고비 집행 규모, ${basis}으로 비교 시 ${R.map(o=>gName(o.g)).join(' > ')} 순으로 나타났습니다.`,{f:XF.B,sz:19});ws.getRow(rr+1).height=46.35;
 }
