@@ -540,7 +540,7 @@ function drawTrend(box=$('#trendW'),leg=$('#yLeg'),FW,FH){
     const pw=Math.min(cw-4,l1.length*pf*.72+18),cx=Math.min(W-R-pw/2,Math.max(L+pw/2,L+cw*i+cw/2)),py=Math.max(2,hi-30);
     s+=`<g data-tip="rt:${g}"><rect x="${cx-pw/2}" y="${py}" width="${pw}" height="22" rx="9" fill="${own?TH.dk:'#43535a'}"/><text x="${cx}" y="${py+15}" text-anchor="middle" font-size="${pf}" font-weight="500" fill="#fff">${l1}</text></g>`;
     const gx=L+cw*i+cw/2;
-    const gn=gName(g).replace('그룹',''),gf=cw>=80?12:cw>=64?11:10;
+    const gn=gName(g),gf=fitName(cw>=80?12:cw>=64?11:10,cw-6);
     s+=`<text x="${gx}" y="${H-B+18}" text-anchor="middle" font-size="${gf}" font-weight="${own?700:500}" fill="${own?TH.dk:'#1c2b2d'}">${esc(gn)}</text>`;
     s+=`<text x="${gx}" y="${H-B+33}" text-anchor="middle" font-size="${gf-1.5}" fill="#8b999d">합계 ${eok(vals[i].reduce((a,b)=>a+b,0))}억 원</text><text x="${gx}" y="${H-B+48}" text-anchor="middle" font-size="${gf-1.5}" fill="#8b999d">평균 ${eok(avg)}억 원</text>`;
   });
@@ -555,6 +555,8 @@ function donutSec(){
 }
 /* 누적 막대(100% 기준): 그룹마다 관계사별 광고비를 쌓음 — 하나는 녹색 계열, 경쟁사는 회색 계열, 하나 → 경쟁사 광고비 순 */
 /* 그룹 순서(누적 막대·히트맵): 하나 고정 → 5대 그룹 광고비 순 → 그 외는 IBK·삼성·미래에셋 고정 순 */
+let _mc;function fitName(f,w){const c=(_mc=_mc||document.createElement('canvas').getContext('2d')),ff=getComputedStyle(document.body).fontFamily;
+  const mx=z=>{c.font=`700 ${z}px ${ff}`;return Math.max(...S.rk.map(g=>c.measureText(gName(g)).width))};while(f>8.5&&mx(f)>w)f-=.5;return f}
 function split3(x){const k=x.types['은행']||0,h=x.types['지주']||0,v=[k,h,x.t-k-h].map(n=>x.t?Math.max(0,n)/x.t*100:0),p=v.map(Math.floor);
   if(x.t){let r=100-p.reduce((a,n)=>a+n,0);v.map((n,i)=>[n-p[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(r>0){p[i]++;r--}})}
   return `은행 ${p[0]}% · 지주 ${p[1]}% · 관계사 ${p[2]}%`}
