@@ -516,7 +516,7 @@ function leader(){
     return `<div class="it${own?' own':''}"><div class="rk">${i+1}</div><div class="nm">${esc(gName(x.g))}</div>
     <div class="bar" style="width:${Math.max(1.5,x.t/mx*100)}%" data-tip="rk:${x.g}">${MO.filter(m=>x.md[m]>0).map(m=>`<i style="width:${x.md[m]/(x.t||1)*100}%;background:${MC[m]}"></i>`).join('')}</div>
     <div class="val num">${won(x.t)}</div><div class="x num"></div>
-    <div class="split">${x.types?(pb=>'은행 '+pb+'% · 지주 '+(100-pb)+'%')(x.t?Math.round((x.types['은행']||0)/x.t*100):0)+(p?' · '+prevLb()+' '+won(p)+' '+dl(x.t,p):''):MO.filter(m=>x.md[m]>0).sort((a,b)=>x.md[b]-x.md[a]).slice(0,3).map(m=>S.meta.media[m]+' '+won(x.md[m])).join(' · ')||'집행 없음'}</div></div>`}).join('')}</div>`;
+    <div class="split">${x.types?split3(x)+(p?' · '+prevLb()+' '+won(p)+' '+dl(x.t,p):''):MO.filter(m=>x.md[m]>0).sort((a,b)=>x.md[b]-x.md[a]).slice(0,3).map(m=>S.meta.media[m]+' '+won(x.md[m])).join(' · ')||'집행 없음'}</div></div>`}).join('')}</div>`;
 }
 /* 4개년: 그룹별 묶음 · 연도별 막대 */
 function trendData(){
@@ -555,6 +555,9 @@ function donutSec(){
 }
 /* 누적 막대(100% 기준): 그룹마다 관계사별 광고비를 쌓음 — 하나는 녹색 계열, 경쟁사는 회색 계열, 하나 → 경쟁사 광고비 순 */
 /* 그룹 순서(누적 막대·히트맵): 하나 고정 → 5대 그룹 광고비 순 → 그 외는 IBK·삼성·미래에셋 고정 순 */
+function split3(x){const k=x.types['은행']||0,h=x.types['지주']||0,v=[k,h,x.t-k-h].map(n=>x.t?Math.max(0,n)/x.t*100:0),p=v.map(Math.floor);
+  if(x.t){let r=100-p.reduce((a,n)=>a+n,0);v.map((n,i)=>[n-p[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(r>0){p[i]++;r--}})}
+  return `은행 ${p[0]}% · 지주 ${p[1]}% · 관계사 ${p[2]}%`}
 const NONCORE_ORDER=['ibk','samsung','mirae'];
 function grpOrder(){const cs=coreSet(),core=ownFirst(S.rank.filter(g=>cs.has(g))),rest=S.rank.filter(g=>!cs.has(g)).sort((a,b)=>{const ia=NONCORE_ORDER.indexOf(a),ib=NONCORE_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||S.G[b].t-S.G[a].t});return core.concat(rest)}
 const eokR=v=>{const e=v/1e8;return e>=1?Math.round(e).toLocaleString():e>0?e.toFixed(1):'0'};
