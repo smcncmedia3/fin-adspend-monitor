@@ -91,7 +91,8 @@ main{padding:20px 0 56px}
 .shelf{position:relative}
 .track{display:flex;gap:13px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
 .track::-webkit-scrollbar{display:none}
-.dn{flex:0 0 540px;scroll-snap-align:start;padding:12px 6px 6px}
+.dn{flex:0 0 calc((100% - 26px)/3);scroll-snap-align:start;padding:14px 10px 10px}
+@media(max-width:1100px){.dn{flex-basis:calc((100% - 13px)/2)}}@media(max-width:700px){.dn{flex-basis:100%}}
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(28,43,45,.55);color:#fff;font-size:20px;z-index:3;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 .nav:hover{background:rgba(0,105,106,.85)}
 .nav.l{left:-14px}.nav.r{right:-14px}.nav[disabled]{opacity:0;pointer-events:none}
@@ -557,6 +558,7 @@ function donutSec(){
 /* 그룹 순서(누적 막대·히트맵): 하나 고정 → 5대 그룹 광고비 순 → 그 외는 IBK·삼성·미래에셋 고정 순 */
 let _mc;function fitName(f,w){const c=(_mc=_mc||document.createElement('canvas').getContext('2d')),ff=getComputedStyle(document.body).fontFamily;
   const mx=z=>{c.font=`700 ${z}px ${ff}`;return Math.max(...S.rk.map(g=>c.measureText(gName(g)).width))};while(f>8.5&&mx(f)>w)f-=.5;return f}
+function fitTx(t,f,wt,w){const c=(_mc=_mc||document.createElement('canvas').getContext('2d')),ff=getComputedStyle(document.body).fontFamily;c.font=`${wt} ${f}px ${ff}`;const m=c.measureText(t).width;return m<=w?f:Math.max(7.5,Math.floor(f*w/m*4)/4)}
 function split3(x){const k=x.types['은행']||0,h=x.types['지주']||0,v=[k,h,x.t-k-h].map(n=>x.t?Math.max(0,n)/x.t*100:0),p=v.map(Math.floor);
   if(x.t){let r=100-p.reduce((a,n)=>a+n,0);v.map((n,i)=>[n-p[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(r>0){p[i]++;r--}})}
   return `은행 ${p[0]}% · 지주 ${p[1]}% · 관계사 ${p[2]}%`}
@@ -565,22 +567,22 @@ function grpOrder(){const cs=coreSet(),core=ownFirst(S.rank.filter(g=>cs.has(g))
 const eokR=v=>{const e=v/1e8;return e>=1?Math.round(e).toLocaleString():e>0?e.toFixed(1):'0'};
 function drawStack(bx,FW,FH){
   const box=bx||$('#stkW');if(!box)return;const W=FW||Math.max(640,box.clientWidth),H=FH||Math.round(Math.min(820,Math.max(560,innerHeight-170))),T=46,B=H-34,L=6,R=6;
-  const gs=grpOrder().filter(g=>S.G[g]&&S.G[g].t>0),n=gs.length,cw=(W-L-R)/n,bw=Math.min(190,cw*.86),BH=B-T;
-  const GRN=['#00594c','#007a68','#2a9a85','#55b19f','#83c8b8','#a9d9cd','#c9e8e0','#e1f2ee'],GRY=['#3d464d','#58626a','#737d85','#8e979e','#a8b0b6','#c0c6cb','#d4d9dc','#e4e7e9'];
+  const gs=grpOrder().filter(g=>S.G[g]&&S.G[g].t>0).concat(S.AVG&&S.AVG.t>0?['_avg']:[]),n=gs.length,cw=(W-L-R)/n,bw=Math.min(190,cw*.86),BH=B-T;
+  const GRN=['#00594c','#007a68','#2a9a85','#55b19f','#83c8b8','#a9d9cd','#c9e8e0','#e1f2ee'],AVR=['#5f7482','#768a97','#8fa1ac','#a6b5be','#bbc7ce','#cdd6db','#dce3e6','#e9edef'],GRY=['#3d464d','#58626a','#737d85','#8e979e','#a8b0b6','#c0c6cb','#d4d9dc','#e4e7e9'];
   let s='';
-  gs.forEach((g,gi)=>{const own=isOwn(g),o=S.G[g],tot=o.t,x=L+cw*gi+(cw-bw)/2,ramp=own?GRN:GRY;
+  gs.forEach((g,gi)=>{const av=g==='_avg',own=!av&&isOwn(g),o=av?S.AVG:S.G[g],tot=o.t,x=L+cw*gi+(cw-bw)/2,ramp=own?GRN:av?AVR:GRY,nm=av?'전체 평균':gName(g);if(av)s+=`<line x1="${L+cw*gi}" x2="${L+cw*gi}" y1="${T-30}" y2="${B+26}" stroke="#c3ccd0" stroke-dasharray="4 4"/>`;
     /* 쌓는 순서(아래부터): 은행 → 지주 → 나머지 관계사 광고비 순 */
     const tr=b=>{const t=(S.meta.brands[b]||{}).type;return t==='은행'?0:t==='지주'?1:2};
-    let items=o.brands.map(b=>({b,v:(S.by[b]||{}).t||0,r:tr(b)})).filter(x=>x.v>0).sort((a,b)=>a.r-b.r||b.v-a.v);
+    let items=(av?Object.entries(o.types).map(([b,v])=>({b,v,r:b==='은행'?0:b==='지주'?1:2,ty:b})):o.brands.map(b=>({b,v:(S.by[b]||{}).t||0,r:tr(b)}))).filter(x=>x.v>0).sort((a,b)=>a.r-b.r||b.v-a.v);
     const big=items.filter(x=>x.r<2||x.v/tot*BH>=34),small=items.filter(x=>x.r===2&&x.v/tot*BH<34);
     if(small.length>1){items=big.concat([{b:`기타 ${small.length}개`,v:small.reduce((a,x)=>a+x.v,0),etc:small,r:2}])}
     let y=B;items.forEach((it,k)=>{const h=it.v/tot*BH,c=ramp[Math.min(k,ramp.length-1)],dk=k<3,y0=y-h;
       const tip=it.etc?it.etc.map(e=>`${e.b} ${eokR(e.v)}억 원(${Math.round(e.v/tot*100)}%)`).join('\n'):`${it.b} ${eokR(it.v)}억 원 · ${Math.round(it.v/tot*100)}%`;
-      s+=`<g class="stg" data-ty="${it.etc?'etc':esc((S.meta.brands[it.b]||{}).type||'')}" data-st="${esc(gName(g)+'\n'+tip)}"><rect x="${x}" y="${y0}" width="${bw}" height="${Math.max(0,h-1.5)}" rx="2" fill="${c}"/>`;
-      if(h>=34){const fc=dk?'#fff':'#26343a',p=Math.round(it.v/tot*100);s+=`<text x="${x+10}" y="${y0+h/2-3}" font-size="12" font-weight="700" fill="${fc}">${esc(it.b)}</text><text x="${x+10}" y="${y0+h/2+12}" font-size="11.5" fill="${fc}" opacity=".92" style="font-variant-numeric:tabular-nums">${eokR(it.v)}억 원 · ${p}%</text>`}
+      s+=`<g class="stg" data-ty="${it.etc?'etc':esc(it.ty||(S.meta.brands[it.b]||{}).type||'')}" data-st="${esc(nm+(av?`(${o.n}개 그룹)`:'')+'\n'+tip)}"><rect x="${x}" y="${y0}" width="${bw}" height="${Math.max(0,h-1.5)}" rx="2" fill="${c}"/>`;
+      if(h>=34){const fc=dk?'#fff':'#26343a',p=Math.round(it.v/tot*100),pd=bw<110?6:10,z1=fitTx(it.b,12,700,bw-pd-4),z2=fitTx(`${eokR(it.v)}억 원 · ${p}%`,11.5,400,bw-pd-4);s+=`<text x="${x+pd}" y="${y0+h/2-3}" font-size="${z1}" font-weight="700" fill="${fc}">${esc(it.b)}</text><text x="${x+pd}" y="${y0+h/2+12}" font-size="${z2}" fill="${fc}" opacity=".92" style="font-variant-numeric:tabular-nums">${eokR(it.v)}억 원 · ${p}%</text>`}
       s+=`</g>`;y=y0});
     s+=`<text x="${x+bw/2}" y="${T-12}" text-anchor="middle" font-size="13" font-weight="700" fill="${own?TH.dk:'#26343a'}" style="font-variant-numeric:tabular-nums">${eokR(tot)}억 원</text>`;
-    s+=`<text x="${x+bw/2}" y="${B+22}" text-anchor="middle" font-size="13" font-weight="${own?700:500}" fill="${own?TH.dk:'#1c2b2d'}">${esc(gName(g))}</text>`;
+    s+=`<text x="${x+bw/2}" y="${B+22}" text-anchor="middle" font-size="13" font-weight="${own?700:500}" fill="${own?TH.dk:'#1c2b2d'}">${esc(nm)}${av?`<tspan font-size="11" font-weight="400" fill="#8b999d" dx="4">${o.n}개 그룹</tspan>`:''}</text>`;
   });
   box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${s}</svg>`;
   /* 마우스 오버 = 상세 값 */
@@ -590,43 +592,47 @@ function drawStack(bx,FW,FH){
     el.onmousemove=e=>{tp.innerHTML='<b style="font-size:12.5px">'+L[0]+'</b>\n'+L.slice(1).join('\n');tp.style.display='block';const r=tp.getBoundingClientRect();let x=e.clientX+14,y=e.clientY-r.height-10;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y<8)y=e.clientY+16;tp.style.left=x+'px';tp.style.top=y+'px';const ty=el.dataset.ty;box.querySelectorAll('.stg').forEach(o=>{const on=o===el||(ty&&ty!=='etc'&&o.dataset.ty===ty);o.style.opacity=on?1:.28;const rc=o.querySelector('rect');rc.setAttribute('stroke',on&&o!==el?'#1c2b2d':'none');rc.setAttribute('stroke-width',on&&o!==el?1.5:0)})};
     el.onmouseleave=()=>{tp.style.display='none';box.querySelectorAll('.stg').forEach(o=>{o.style.opacity=1;o.querySelector('rect').setAttribute('stroke','none')})}});
 }
-/* 도넛 순서: 자사 → 전체 평균 → 경쟁사(많이 쓴 순) */
-function dnList(){const gs=ownFirst(S.rank);if(gs.length>1)gs.splice(isOwn(gs[0])?1:0,0,'_avg');return gs}
+/* 도넛 순서 = 누적 막대 순서(하나 → 5대 광고비 순 → IBK·삼성·미래에셋) → 전체 평균 */
+function dnList(){return grpOrder().filter(g=>S.G[g]&&S.G[g].t>0).concat(S.AVG&&S.AVG.t>0?['_avg']:[])}
 
 function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return `rgb(${r},${g},${b})`}
-function donut3d(g,sfx=''){
-  const av=g==='_avg',o=av?S.AVG:S.G[g],own=!av&&isOwn(g),tot=o.t;let parts=Object.entries(o.types).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([t,v])=>({t,v,md:o.tmd[t]}));
-  const small=parts.filter(p=>p.v/tot<.04);if(small.length>=2){parts=parts.filter(p=>p.v/tot>=.04);const md={};small.forEach(p=>{for(const k in p.md)md[k]=(md[k]||0)+p.md[k]});parts.push({t:'기타 '+small.length+'개',v:small.reduce((s,p)=>s+p.v,0),md,etc:small.map(p=>p.t)})}
-  const ramp=own?TH.ramp:['#3f4a54','#5b6672','#7c8691','#9ea7b0','#bfc6cc','#dde1e5'];
-  parts.forEach((p,i)=>p.c=ramp[Math.min(i,ramp.length-1)]);
-  const W=580,HB=272,H=304,cx=290,cy=132,R=84,r=R*.52,f=.56,D=18;
+function dnParts(o){const tot=o.t;let parts=Object.entries(o.types).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([t,v])=>({t,v,md:o.tmd[t]}));
+  let k=parts.filter(p=>p.v/tot>=.04).length;if(parts.length-k===1&&parts[k].v/tot<.01&&k>2)k--;if(parts.length>6)k=Math.min(k,5);
+  const small=parts.slice(k);if(small.length>=2)parts=parts.slice(0,k).concat([{t:'기타 '+small.length+'개',v:small.reduce((z,p)=>z+p.v,0),etc:small}]);return parts}
+/* 도넛 묶음: 4% 미만은 기타로, 1% 미만이 하나뿐이면 바로 위와 함께, 최대 6칸 */
+function donut3d(g){
+  const av=g==='_avg',o=av?S.AVG:S.G[g],own=!av&&isOwn(g),tot=o.t;let parts;
+  parts=dnParts(o);
+  const ramp=own?TH.ramp:['#3f4a54','#5b6672','#7c8691','#9ea7b0','#bfc6cc','#dde1e5'];parts.forEach((p,i)=>p.c=ramp[Math.min(i,ramp.length-1)]);
+  const W=450,H=400,cx=225,cy=158,R=178,D=26;
+  const r=R*.5,f=.6,INK=own?TH.dk:'#2b3437';
   const P=(a,rr,dy=0)=>[cx+rr*Math.cos(a),cy+rr*f*Math.sin(a)+dy];
-  let a=-Math.PI/2;parts.forEach(p=>{p.a0=a;a+=p.v/tot*2*Math.PI;p.a1=a;p.am=(p.a0+p.a1)/2});
-  const arc=(a0,a1,rr,dy,sweep)=>{const [x,y]=P(a1,rr,dy);return `A${rr} ${rr*f} 0 ${Math.abs(a1-a0)>Math.PI?1:0} ${sweep} ${x} ${y}`};
-  let s=`<defs><filter id="bl${g}${sfx}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>`;
-  s+=`<ellipse cx="${cx}" cy="${cy+D+16}" rx="${R*1.02}" ry="${R*f*.5}" fill="#2c3e42" opacity=".16" filter="url(#bl${g}${sfx})"/>`;
-  const clip=(a0,a1,lo,hi)=>{const x0=Math.max(a0,lo),x1=Math.min(a1,hi);return x1>x0?[x0,x1]:null};
-  const segs=(p,lo,hi)=>{const out=[];for(const k of [-2,0,2]){const c=clip(p.a0,p.a1,lo+k*Math.PI,hi+k*Math.PI);if(c)out.push(c)}return out};
+  let a=-Math.PI/2;parts.forEach(p=>{p.a0=a;a+=p.v/tot*2*Math.PI;p.a1=a;p.am=(p.a0+p.a1)/2;p.pc=Math.round(p.v/tot*100)});
+  const arc=(a0,a1,rr,dy,sw)=>{const [x,y]=P(a1,rr,dy);return `A${rr} ${rr*f} 0 ${Math.abs(a1-a0)>Math.PI?1:0} ${sw} ${x} ${y}`};
+  let s=`<defs><filter id="bz${g}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter></defs><ellipse cx="${cx}" cy="${cy+D+R*f*.42}" rx="${R}" ry="${R*f*.62}" fill="#2c3e42" opacity=".18" filter="url(#bz${g})"/>`;
+  const segs=(p,lo,hi)=>{const out=[];for(const k of [-2,0,2]){const x0=Math.max(p.a0,lo+k*Math.PI),x1=Math.min(p.a1,hi+k*Math.PI);if(x1>x0)out.push([x0,x1])}return out};
   parts.forEach(p=>segs(p,Math.PI,2*Math.PI).forEach(([b0,b1])=>{const [x0,y0]=P(b0,r),[x1,y1]=P(b1,r,D);s+=`<path d="M${x0} ${y0}${arc(b0,b1,r,0,1)}L${x1} ${y1}${arc(b1,b0,r,D,0)}Z" fill="${shade(p.c,.55)}"/>`}));
   parts.forEach(p=>segs(p,0,Math.PI).forEach(([b0,b1])=>{const [x0,y0]=P(b0,R),[x1,y1]=P(b1,R,D);s+=`<path d="M${x0} ${y0}${arc(b0,b1,R,0,1)}L${x1} ${y1}${arc(b1,b0,R,D,0)}Z" fill="${shade(p.c,.78)}"/>`}));
-  parts.forEach(p=>{const [x0,y0]=P(p.a0,R),[x2,y2]=P(p.a1,r);const full=p.a1-p.a0>=2*Math.PI-1e-6;
+  parts.forEach(p=>{const [x0,y0]=P(p.a0,R),[x2,y2]=P(p.a1,r),full=p.a1-p.a0>=2*Math.PI-1e-6;
     const d=full?`M${cx-R} ${cy}A${R} ${R*f} 0 1 1 ${cx+R} ${cy}A${R} ${R*f} 0 1 1 ${cx-R} ${cy}ZM${cx-r} ${cy}A${r} ${r*f} 0 1 0 ${cx+r} ${cy}A${r} ${r*f} 0 1 0 ${cx-r} ${cy}Z`:`M${x0} ${y0}${arc(p.a0,p.a1,R,0,1)}L${x2} ${y2}${arc(p.a1,p.a0,r,0,0)}Z`;
-    s+=`<path d="${d}" fill="${p.c}" fill-rule="evenodd" stroke="#fff" stroke-width=".8" data-tip="dn:${g}:${esc(p.t)}"/>`});
-  const nm=av?`전체 평균(${o.n}개 그룹)`:gName(g),tt=Math.round(tot/1e8).toLocaleString()+'억 원',pw=nm.length*12.5+tt.length*8+40;s+=`<rect x="${cx-pw/2}" y="2" width="${pw}" height="28" rx="14" fill="${own?TH.dk:av?'#6b7680':'#2b3437'}"/><text x="${cx}" y="20.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">${esc(nm)}<tspan dx="8" font-weight="500" fill="${own?TH.lt:'#c9d2d5'}">${tt}</tspan></text>`;
-  const CW=188,CH=40,GAP=46;const side={L:[],R:[]};parts.forEach(p=>{const [x,y]=P(p.am,R);p.px=x;p.py=y;(Math.cos(p.am)>=0?side.R:side.L).push(p)});
-  for(const k of ['L','R']){const arr=side[k].sort((a,b)=>a.py-b.py);const n=arr.length;if(!n)continue;let y0=cy-((n-1)*GAP)/2+8;arr.forEach((p,i)=>{p.ly=Math.max(36,Math.min(HB-CH,y0+i*GAP))-CH/2})}
-  parts.forEach(p=>{const right=Math.cos(p.am)>=0,cxl=right?W-CW-2:2,ex=right?cx+R+16:cx-R-16,ly=p.ly+CH/2;
-    s+=`<polyline points="${p.px},${p.py} ${ex},${ly} ${right?cxl:cxl+CW},${ly}" fill="none" stroke="#9aa5a9" stroke-width=".9" opacity=".7"/>`;
-    s+=`<g data-tip="dn:${g}:${esc(p.t)}"><rect x="${cxl}" y="${p.ly}" width="${CW}" height="${CH}" rx="8" fill="#fff" stroke="#e3e8ea"/><rect x="${cxl+8}" y="${p.ly+9}" width="8" height="8" rx="2" fill="${p.c}"/><text x="${cxl+21}" y="${p.ly+17}" font-size="12" font-weight="700" fill="#1c2b2d">${esc(p.t)}</text><text x="${cxl+21}" y="${p.ly+32}" font-size="10.5" fill="#6b7a7e">${Math.round(p.v/1e8).toLocaleString()}억 원</text><text x="${cxl+CW-10}" y="${p.ly+28}" text-anchor="end" font-size="19" font-weight="700" fill="${own?TH.dk:'#2b3437'}" style="font-variant-numeric:tabular-nums">${Math.round(p.v/tot*100)}<tspan font-size="12" dx="1">%</tspan></text></g>`});
-  /* 은행과 그 외 관계사 비중(100% 막대) */
-  {const bk=tot?(o.types['은행']||0)/tot:0,pb=Math.round(bk*100),bx=118,bw=W-236,by=H-21,bh=13;
-   s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="5" fill="${own?TH.lt:'#dfe4e8'}"/>${bk>0?`<rect x="${bx}" y="${by}" width="${Math.max(6,bw*bk)}" height="${bh}" rx="5" fill="${own?TH.ramp[1]:'#5b6672'}"/>`:''}<text x="${bx-9}" y="${by+10.5}" text-anchor="end" font-size="11.5" font-weight="700" fill="${own?TH.dk:'#1c2b2d'}">은행 ${pb}%</text><text x="${bx+bw+9}" y="${by+10.5}" font-size="11.5" fill="#55666a">그 외 ${100-pb}%</text>`}
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${s}</svg>`;
-}
+    s+=`<path d="${d}" fill="${p.c}" fill-rule="evenodd" stroke="#fff" stroke-width="1" data-tip="dn:${g}:${esc(p.t)}"/>`});
+  const nm=av?`전체 평균(${o.n}개 그룹)`:gName(g),tt=Math.round(tot/1e8).toLocaleString()+'억 원',pw=nm.length*13+tt.length*8.5+40,hx=W/2;
+  s+=`<rect x="${hx-pw/2}" y="2" width="${pw}" height="30" rx="15" fill="${own?TH.dk:av?'#6b7680':'#2b3437'}"/><text x="${hx}" y="21.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">${esc(nm)}<tspan dx="8" font-weight="500" fill="${own?TH.lt:'#c9d2d5'}">${tt}</tspan></text>`;
+  const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)};
+  const eokT=v=>Math.round(v/1e8).toLocaleString()+'억';
+  /* 조각 위 글자 */
+  parts.forEach(p=>{if(p.v/tot<.06)return;const [x,y]=P(p.am,(R+r)/2),fc=lum(p.c)>165?'#26343a':'#fff';
+    s+=`<g pointer-events="none"><text x="${x}" y="${y-3}" text-anchor="middle" font-size="12" font-weight="500" fill="${fc}">${esc(p.t)}</text><text x="${x}" y="${y+15}" text-anchor="middle" font-size="17" font-weight="700" fill="${fc}">${p.pc}<tspan font-size="11.5">%</tspan></text></g>`;});
+  {const col=3,cw=(W-24)/col,y0=310;parts.forEach((p,i)=>{const x=14+(i%col)*cw,y=y0+Math.floor(i/col)*22;s+=`<g data-tip="dn:${g}:${esc(p.t)}"><rect x="${x}" y="${y-9}" width="9" height="9" rx="2" fill="${p.c}"/><text x="${x+14}" y="${y}" font-size="12.5" font-weight="700" fill="#1c2b2d">${esc(p.t)} <tspan fill="${INK}">${p.pc}%</tspan><tspan dx="5" font-size="11.5" font-weight="400" fill="#6b7a7e">${eokT(p.v)}</tspan></text></g>`})}
+  /* 은행·지주·관계사 비중 막대 */
+  {const k=o.types['은행']||0,h=o.types['지주']||0,v=[k,h,tot-k-h],q=split3({t:tot,types:o.types}).match(/\d+(?=%)/g),c=own?[TH.ramp[0],TH.ramp[2],TH.lt]:['#4a5560','#8e99a3','#d5dadf'],by=H-36,bw=W-20;let x=10;const N=['은행','지주','관계사'];
+   v.forEach((n,i)=>{const w=bw*n/tot;if(w>.5)s+=`<rect x="${x}" y="${by}" width="${Math.max(1,w-1.5)}" height="13" rx="3" fill="${c[i]}"/>`;x+=w});
+   N.forEach((t,i)=>{const lx=i===0?10:i===1?W/2:W-10,an=['start','middle','end'][i];s+=`<text x="${lx}" y="${by+29}" text-anchor="${an}" font-size="12" fill="#55666a">${`<tspan fill="${c[i]}">■</tspan> `}${t} <tspan font-weight="700" fill="${INK}">${q[i]}%</tspan></text>`})}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${s}</svg>`}
 function shelfNav(){const t=$('#track');if(!t)return;const l=$('.nav.l'),r=$('.nav.r');const cards=()=>[...t.children],x0=()=>t.firstElementChild?t.firstElementChild.offsetLeft:0;
   const upd=()=>{l.disabled=t.scrollLeft<4;r.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4};upd();t.onscroll=upd;let tgt=null,tm;
   const go=dir=>{const cs=cards();if(!cs.length)return;const pos=cs.map(c=>c.offsetLeft-x0()),maxL=t.scrollWidth-t.clientWidth;let cur=tgt!=null?tgt:pos.reduce((bi,p,i)=>Math.abs(p-t.scrollLeft)<Math.abs(pos[bi]-t.scrollLeft)?i:bi,0);
-    const per=Math.max(1,Math.floor((t.clientWidth+13)/(cs[0].offsetWidth+13)));let n=Math.min(cs.length-1,Math.max(0,cur+dir*per));tgt=n;
+    const per=Math.max(1,Math.floor((t.clientWidth+13)/(cs[0].offsetWidth+13)+.05));let n=Math.min(cs.length-1,Math.max(0,cur+dir*per));tgt=n;
     t.style.scrollSnapType='none';t.scrollTo({left:Math.min(maxL,pos[n]),behavior:'smooth'});clearTimeout(tm);tm=setTimeout(()=>{t.style.scrollSnapType='';tgt=null;upd()},650)};
   [l,r].forEach(b=>{b.onclick=null;b.onpointerdown=e=>{e.preventDefault();go(+b.dataset.dir)}})}
 /* 하단 표 */
@@ -715,7 +721,7 @@ function bindTips(root){
     else if(k==='rk'){const x=rankData().find(z=>z.g===g);h=`<b>${esc(nm)} · ${perTxt()}</b>`+MO.filter(m=>x.md[m]>0).map(m=>`<div class="r"><span>${S.meta.media[m]}</span><span>${won(x.md[m])} (${Math.round(x.md[m]/x.t*100)}%)</span></div>`).join('')}
     else if(k==='tr')h=`<b>${esc(nm)} · ${a}년</b><div class="r"><span>광고비</span><span>${won(+v)}</span></div>`;
     else if(k==='av')h=`<b>${esc(nm)} · ${ys4()}</b><div class="r"><span>연평균</span><span>${won(+a)}</span></div>`;
-    else if(k==='dn'){const o=g==='_avg'?S.AVG:S.G[g],t=o.types[a]!=null?o.types[a]:null;const md=o.tmd[a]||{};h=`<b>${esc(nm)} · ${esc(a)}</b>`+(t!=null?`<div class="r"><span>광고비</span><span>${won(t)} (${Math.round(t/o.t*100)}%)</span></div>`:'')+Object.entries(md).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).map(([m,val])=>`<div class="r"><span>${S.meta.media[m]}</span><span>${won(val)}</span></div>`).join('')+(t!=null&&o.brands.length?`<div class="r"><span>관계사</span><span>${o.brands.filter(b=>S.meta.brands[b].type===a).join(', ')}</span></div>`:'')}
+    else if(k==='dn'){const o=g==='_avg'?S.AVG:S.G[g],t=o.types[a]!=null?o.types[a]:null;const md=o.tmd[a]||{},ex=t==null?(dnParts(o).find(p=>p.t===a)||{}).etc:null;h=`<b>${esc(nm)} · ${esc(a)}</b>`+(ex?ex.map(p=>`<div class="r"><span>${esc(p.t)}</span><span>${won(p.v)} (${Math.round(p.v/o.t*100)}%)</span></div>`).join(''):'')+(t!=null?`<div class="r"><span>광고비</span><span>${won(t)} (${Math.round(t/o.t*100)}%)</span></div>`:'')+Object.entries(md).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).map(([m,val])=>`<div class="r"><span>${S.meta.media[m]}</span><span>${won(val)}</span></div>`).join('')+(t!=null&&o.brands.length?`<div class="r"><span>관계사</span><span>${o.brands.filter(b=>S.meta.brands[b].type===a).join(', ')}</span></div>`:'')}
     tip.innerHTML=h;tip.style.display='block';let x=e.clientX+14,y=e.clientY-tip.offsetHeight-10;if(x+tip.offsetWidth>innerWidth-8)x=e.clientX-tip.offsetWidth-14;if(y<8)y=e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px'};
     el.onmouseleave=()=>tip.style.display='none'});
   root.querySelectorAll('[data-tip^="rt:"]').forEach(el=>{const g=el.dataset.tip.slice(3),hT=(S.G.hana||{}).t||0,gT=(S.G[g]||{}).t||0;el.removeAttribute('data-tip');el.innerHTML+=`<title>${gName(g)} ${perTxt()} ${won(gT)} · 하나금융그룹 ${won(hT)} 대비 ${hT?Math.round(gT/hT*100):'–'}% (하나금융그룹 대비 매체비 투여율)</title>`})
